@@ -2544,14 +2544,75 @@ Note the circularity: $\nq$ depends on $e$, which depends on $k=C+\nq$. It is so
 
 
 \begin{example}[Recomputing the paper's Table 3, big matrix, 4096 ballots, $\Delta=3$]
-$\tau N=2^{12}\cdot 2^{12}=2^{24}$, $C=2^{16}=65536$, rate $1/4$, so $n=2^{18}=262144$.
-After iteration $\nq=309$, so $k=65845$, $d=n-k+1=196300$, $e=\lfloor 196299/3\rfloor=65433$,
-$e/n\approx 0.2496$, and $(1-0.2496)^{309}\approx 2^{-128.01}\le 2^{-128}$ while $308$ queries would not
-suffice. The number of rows is $3\cdot 2^{24}/2^{16}=768$ data rows plus $6$ mask rows (three
-$\F$-rows, each stored as two $\Zq$-rows) $=774$. All match the paper's table.
+\emph{Fixed numbers.} $\tau N=2^{12}\cdot 2^{12}=2^{24}$ entries per witness table, $C=2^{16}=65536$
+data symbols per row, rate $1/4$, so $n=4C=2^{18}=262144$.
 
-For the small matrix ($C=1024$, $n=4096$): $\nq=356$, $k=1380$, $d=2717$, $e=905$.
-For $\Delta=2$ at 4096 ballots ($C=32768$, $n=2^{17}$): $e=49057$, $e/n\approx 0.374$, $\nq=190$, $k=32958$.
+\smallskip\noindent\emph{One query.} A word at distance more than $e$ from the code differs from every
+codeword in more than $e$ of the $n$ columns. One random column misses all of these with probability
+less than $1-e/n$, and $t$ independent columns with probability less than $(1-e/n)^t$. Each query
+therefore gives $-\log_2(1-e/n)$ bits, and $128$ bits need
+\[
+ t\ \ge\ \frac{128}{-\log_2(1-e/n)}\quad\text{queries.}
+\]
+
+\smallskip\noindent\emph{The iteration.} For a guess of $\nq$: compute $k=C+\nq$, $d=n-k+1$,
+$e=\lfloor(d-1)/3\rfloor$, and the number of queries needed for this $e$. If it is larger than the
+guess, take it as the new guess. (The driver starts from the guess $1$.)
+\begin{center}\small
+\begin{tabular}{@{}rrrrccr@{}}
+\toprule
+guess $\nq$ & $k$ & $d$ & $e$ & $e/n$ & bits per query & needed\\
+\midrule
+1 & 65537 & 196608 & 65535 & 0.24999 & 0.41503 & $\lceil 308.41\rceil=309$\\
+309 & 65845 & 196300 & 65433 & 0.24961 & 0.41428 & $\lceil 308.97\rceil=309$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The second line reproduces its own guess: $\nq=309$. The pads lowered $e$ by $102$, which was not
+enough to need one more query.
+
+\smallskip\noindent\emph{The result.} $\nq=309$, $k=65845$, $d=196300$, $e=\lfloor196299/3\rfloor=65433$,
+$e/n\approx0.2496$. Check: $309\cdot0.41428=128.01$ bits, so $(1-e/n)^{309}\approx2^{-128.01}\le2^{-128}$,
+while $308$ queries give only $127.60$ bits.
+
+\smallskip\noindent\emph{The rows.} Three witness tables of $2^{24}$ entries, $2^{16}$ per row:
+$3\cdot2^{24}/2^{16}=768$ data rows. Plus $6$ mask rows (three $\F$-rows, each stored as two
+$\Zq$-rows): $774$ rows. The values of $n$, $\nq$, $k$, $e$ and the number of rows all match the
+paper's table. (A column has $774$ entries of 10 bytes, so a leaf hashes $16+7740=7756$ bytes.)
+
+\smallskip\noindent\emph{The small matrix} ($C=1024$, $n=4096$). Here the pads are a large part of the
+row and the iteration takes longer:
+\begin{center}\small
+\begin{tabular}{@{}rrrrccr@{}}
+\toprule
+guess $\nq$ & $k$ & $d$ & $e$ & $e/n$ & bits per query & needed\\
+\midrule
+1 & 1025 & 3072 & 1023 & 0.24976 & 0.41457 & 309\\
+309 & 1333 & 2764 & 921 & 0.22485 & 0.36746 & 349\\
+349 & 1373 & 2724 & 907 & 0.22144 & 0.36111 & 355\\
+355 & 1379 & 2718 & 905 & 0.22095 & 0.36021 & 356\\
+356 & 1380 & 2717 & 905 & 0.22095 & 0.36021 & 356\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each new pad makes $k$ larger, so $d$ and $e$ smaller, so each query weaker, so more queries are
+needed: this is the circularity. It stops at $\nq=356$, $k=1380$, $d=2717$, $e=905$.
+
+\smallskip\noindent\emph{$\Delta=2$ at 4096 ballots} ($C=32768$, $n=2^{17}=131072$). Now
+$e=\lfloor(d-1)/2\rfloor$:
+\begin{center}\small
+\begin{tabular}{@{}rrrrccr@{}}
+\toprule
+guess $\nq$ & $k$ & $d$ & $e$ & $e/n$ & bits per query & needed\\
+\midrule
+1 & 32769 & 98304 & 49151 & 0.37499 & 0.67805 & 189\\
+189 & 32957 & 98116 & 49057 & 0.37427 & 0.67640 & 190\\
+190 & 32958 & 98115 & 49057 & 0.37427 & 0.67640 & 190\\
+\bottomrule
+\end{tabular}
+\end{center}
+So $e=49057$, $e/n\approx0.374$, $\nq=190$, $k=32958$: each query gives $0.68$ bits instead of
+$0.41$.
 \end{example}
 
 \begin{why}[Why $\Delta=2$ needs fewer queries]
@@ -2569,6 +2630,56 @@ at a column by opening that single column.
 
 \inrocq 
 \rocq{s052}
+
+\begin{example}[A committed matrix modulo 17]
+Use the code of Section~\ref{sec:rs}: $q=17$, $n=8$, $\omega=2$, rows with $C=2$ data symbols and
+$\nq=1$ pad, $k=3$.
+
+\smallskip\noindent\emph{From a table to rows.} A table of $4$ numbers, $(4,9,1,2)$, is cut into
+$4/C=2$ rows of data, $(4,9)$ and $(1,2)$. The prover draws one pad per row, here $6$ and $3$:
+\[
+ \text{row }0:\ (4,9\mid 6),\qquad \text{row }1:\ (1,2\mid 3).
+\]
+
+\smallskip\noindent\emph{Encoding.} Each row is encoded (Section~\ref{sec:rs}); the two codewords are the
+rows of the committed matrix, which has $n=8$ columns:
+\begin{center}\small
+\begin{tabular}{@{}l*{8}{c}@{}}
+\toprule
+column $j$ & 0&1&2&3&4&5&6&7\\
+\midrule
+row 0: $\RS(4,9,6)$ & 2&12&0&1&1&10&13&10\\
+row 1: $\RS(1,2,3)$ & 6&0&6&5&2&9&7&7\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent\emph{Hashing columns.} Leaf $j$ is the hash of a salt and column $j$: leaf $5$ is
+$\mathrm{SHA256}(s_5\,\|\,10\,\|\,9)$. With 10 bytes per entry that is $16+2\cdot10=36$ bytes. The
+$8$ leaves are the leaves of a Merkle tree of depth $3$ (Section~\ref{sec:merkle} computes such a
+tree for the first four columns), and the prover sends its root: $32$ bytes for $16$ entries here, and
+still $32$ bytes for the $774\times262144$ entries of the paper's big matrix.
+
+\smallskip\noindent\emph{Why columns.} Later the prover will claim that a \emph{combination} of the
+rows is a certain message, for example row $0$ plus $5$ times row $1$:
+\[
+ (4,9,6)+5\cdot(1,2,3)=(9,19,21)\equiv(9,2,4).
+\]
+The verifier checks this claim at a random column, say column $5$, where $\omega^5=15$:
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item it encodes the claimed message itself at that one position:
+  $9+2\cdot15+4\cdot15^2=9+30+900=939\equiv 4$;
+\item the prover opens column $5$, the two entries $(10,9)$ with the salt and a Merkle path of $3$
+  hashes, and the verifier combines them: $10+5\cdot9=55\equiv 4$.
+\end{itemize}
+The two agree, as they must by linearity of the code. One opened leaf gave the entry of
+\emph{every} row at column $5$, which is exactly what a combination of rows needs. With a tree over
+rows, the same check would need one opening per row.
+
+\smallskip\noindent\emph{What the opening reveals.} Column $5$ shows one entry of each row. Each row
+has one pad, so one opened column is uniformly random and says nothing about the data $(4,9)$ and
+$(1,2)$ (Section~\ref{sec:hiding}). This is why the number of pads equals the number of queries.
+\end{example}
 
 
 \subsection{What is committed in the shuffle proof}
@@ -2594,8 +2705,14 @@ the coefficients of the three sumcheck masks $g_A,g_B,g_C$ (Section~\ref{sec:zks
 Tables (coefficient $y$ of ballot $i$ at index $y+4i$):
 $W_r=(0,0,1,1,\,0,1,0,0)$, $W_{e_1}=(0,-1,0,1,\,1,0,1,1)$, $W_{e_2}=(-1,0,0,0,\,1,1,0,1)$, $\sigma=(1,0)$.
 Big matrix: $C_1=8$ data symbols, $\nq=3$ pads, $n=32$; small matrix: $C_2=128$, $\nq=3$, $n=512$.
-(Toy security $q$-bits $=1$, hence only 3 queries.) Each table fits in one row. The prover sends two
-32-byte roots.
+Each table fits in one row. The prover sends two 32-byte roots.
+
+\smallskip\noindent\emph{Where $\nq=3$ comes from.} The toy asks for $1$ bit of security in the
+query phase instead of $128$. Big matrix, $n=4C_1=32$, $\Delta=3$: the guess $\nq=1$ gives $k=9$,
+$d=24$, $e=\lfloor23/3\rfloor=7$, $e/n=7/32$, so $-\log_2(1-7/32)=0.356$ bits per query and
+$\lceil1/0.356\rceil=\lceil2.81\rceil=3$ queries. The guess $3$ gives $k=11$, $d=22$,
+$e=\lfloor21/3\rfloor=7$ again, so $3$ queries: stable. Small matrix, $n=512$: $k=129$, $e=127$,
+$0.411$ bits per query, $\lceil2.43\rceil=3$; then $k=131$, $e=127$, stable at $3$.
 \end{toyrun}
 
 %% =====================================================================================
@@ -2651,22 +2768,151 @@ and for every matrix one more mask row $m_{\mathsf{prox}}$.
 
 
 \begin{example}[An opening with one row and one claim, modulo 17]
-Code: $n=8$, $\omega=2$, $C=2$, one pad, $k=3$. Committed row $\mathit{row}=(4,9,6)$ (data $4,9$, pad $6$),
-codeword $(2,12,0,1,1,10,13,10)$. Claim: $\ip{\mathit{row}}{L}=V$ with $L=(2,3)$, so
-$V=8+27=35\equiv 1$. Mask row $m=(5,1,12)$, codeword $\RS(m)=(1,4,14,16,16,0,6,0)$. (One claim, so we skip
-$\kappa$ and the proximity vector.)
-\begin{itemize}[leftmargin=1.2em]
-\item $P$ sends $\mu=\ip{(5,1)}{(2,3)}=13$.
-\item $V$ sends $c=10$.
-\item $P$ sends $\bar u=m+c\cdot\mathit{row}=(5+40,\,1+90,\,12+60)\equiv(11,6,4)$.
-\item Value check: $\ip{(11,6)}{(2,3)}=40\equiv 6$ and $\mu+cV=13+10=23\equiv 6$. \checkmark
-\item $V$ queries column 3. Opened entries: $\mathrm{col}_3[m]=16$, $\mathrm{col}_3[\mathit{row}]=1$.
-  $\RS(\bar u)=(4,5,14,9,9,15,0,15)$, so $\RS(\bar u)[3]=9$, and $16+10\cdot 1=26\equiv 9$. \checkmark
-\end{itemize}
-\emph{A cheater} who claims $V=2$ must pass $\ip{\bar u'}{L}=\mu+2c=33\equiv 16$, e.g.\ with
-$\bar u'=(16,6,4)$. Its encoding $(9,10,2,14,14,3,5,3)$ agrees with the true combination
-$\RS(m)+c\RS(\mathit{row})=(4,5,14,9,9,15,0,15)$ in \emph{none} of the 8 columns: every query catches it.
-(It could instead have changed $\mu$, but $\mu$ is sent before $c$; see below.)
+Code: $n=8$, $\omega=2$, $C=2$, one pad, $k=3$ (Section~\ref{sec:rs}). One claim, so $\kappa$ and the
+proximity vector are skipped here; the next example has them.
+
+\smallskip\noindent\emph{What is committed.} Two rows of one matrix, each with a fresh pad:
+\begin{center}\small
+\begin{tabular}{@{}llc@{}}
+\toprule
+row & message (data $\mid$ pad) & codeword, columns $0,\dots,7$\\
+\midrule
+$\mathit{row}$ (secret data) & $(4,9\mid 6)$ & $(2,12,0,1,1,10,13,10)$\\
+$m$ (mask, uniformly random) & $(5,1\mid 12)$ & $(1,4,14,16,16,0,6,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The verifier holds only the Merkle root of the eight columns.
+
+\smallskip\noindent\emph{The claim.} $\ip{\mathit{row}}{L}=V$ with the public vector $L=(2,3)$: the
+prover says $V=4\cdot2+9\cdot3=8+27=35\equiv 1$. Only the $C=2$ data symbols enter; the pad does not.
+
+\smallskip\noindent\emph{Step 2, the mask value.} $P$ sends $\mu=\ip{(5,1)}{(2,3)}=10+3=13$.
+
+\smallskip\noindent\emph{Step 3, the challenge.} $V$ sends $c=10$.
+
+\smallskip\noindent\emph{Step 4, the vector.} $P$ sends all $k=3$ coordinates of
+\[
+ \bar u=m+c\cdot\mathit{row}=(5+40,\ 1+90,\ 12+60)=(45,91,72)\equiv(11,6,4).
+\]
+
+\smallskip\noindent\emph{Step 5, the value check.} On the first $C=2$ coordinates,
+$\ip{(11,6)}{(2,3)}=22+18=40\equiv 6$, and $\mu+cV=13+10\cdot1=23\equiv 6$. \checkmark\ 
+It must hold: $\ip{m+c\,\mathit{row}}{L}=\ip{m}{L}+c\,\ip{\mathit{row}}{L}$.
+
+\smallskip\noindent\emph{Step 6, the query.} $V$ asks for column 3. $P$ opens it: the entries
+$\mathrm{col}_3[\mathit{row}]=1$ and $\mathrm{col}_3[m]=16$, with the salt and the Merkle path, which
+$V$ checks against the root.
+
+\smallskip\noindent\emph{Step 7, the consistency check.} $V$ encodes $\bar u$ itself at column 3,
+where $\omega^3=8$ and $8^2=64\equiv13$:
+\[
+ \RS(\bar u)[3]=11+6\cdot8+4\cdot13=11+48+52=111=6\cdot17+9\equiv 9 ,
+\]
+and combines the opened entries in the same way as $\bar u$ was formed:
+\[
+ \mathrm{col}_3[m]+c\cdot\mathrm{col}_3[\mathit{row}]=16+10\cdot1=26\equiv 9 .\ \checkmark
+\]
+They agree at every column, because encoding is linear:
+\[
+\begin{array}{r@{\;}l}
+ \RS(\bar u)=&(4,5,14,9,9,15,0,15),\\
+ \RS(m)+10\,\RS(\mathit{row})=&(1+20,\ 4+120,\ 14+0,\ 16+10,\ \dots)\equiv(4,5,14,9,9,15,0,15).
+\end{array}
+\]
+
+\smallskip\noindent\emph{What the verifier learned.} The vector $\bar u=(11,6,4)$: the row
+multiplied by $c$ and shifted by the uniform mask $m$, hence uniform, whatever the row is. And
+column 3: the entry $1$ of the row, which is uniform because of the row's pad
+(Section~\ref{sec:hiding}), and the entry $16$ of the mask, which is then fixed by the check
+($16=9-10\cdot1$). Nothing depends on the data $(4,9)$ except the claimed value $V$ itself.
+
+\smallskip\noindent\emph{A cheater, first attempt.} The prover claims $V=2$ instead of $1$, with the
+same $\mu=13$. The value check now demands $\ip{\bar u'}{L}=\mu+2c=33\equiv16$ instead of $6$: the
+honest $\bar u$ fails, and the vector must be changed by some $\delta$ with
+$\ip{\delta}{L}=16-6=10$. Simplest choice $\delta=(5,0,0)$:
+$\bar u'=(16,6,4)$, and $\ip{(16,6)}{(2,3)}=32+18=50\equiv16$. \checkmark\ 
+But its encoding is $\RS(\bar u)+\RS(\delta)$, and $\RS(5,0,0)=(5,5,5,5,5,5,5,5)$:
+\[
+ \RS(\bar u')=(9,10,2,14,14,3,5,3)\quad\text{against}\quad\RS(m)+c\,\RS(\mathit{row})=(4,5,14,9,9,15,0,15).
+\]
+They agree in \emph{none} of the 8 columns. Whatever column is queried, the opened entries (which
+are fixed by the Merkle root) give the right-hand value, and the check fails.
+
+\smallskip\noindent\emph{A cheater, best attempt.} The difference $\RS(\delta)$ is zero at column $j$
+when the polynomial $\delta$ has the root $\omega^j$. A nonzero polynomial of degree at most $2$ has at
+most $2$ roots. Take the roots $\omega^0=1$ and $\omega^1=2$: $(X-1)(X-2)=2-3X+X^2$ has
+$\ip{(2,-3)}{(2,3)}=-5$, so $\delta=-2\cdot(2,-3,1)=(-4,6,-2)$ has $\ip{\delta}{L}=10$ as required:
+\[
+ \bar u''=(11-4,\ 6+6,\ 4-2)=(7,12,2),\qquad \ip{(7,12)}{(2,3)}=14+36=50\equiv16.\ \checkmark
+\]
+Its encoding $(4,5,2,10,14,8,8,5)$ agrees with $(4,5,14,9,9,15,0,15)$ in columns $0$ and $1$ only.
+This cheater survives one query with probability $2/8$ and is caught with probability $6/8$; no
+$\delta$ does better. Here $d=n-k+1=6$: a wrong vector is wrong on at least $d$ columns. With $\nq$
+queries the chance of escaping is at most $(1-d/n)^{\nq}$ (in the real protocol the committed rows
+may also be slightly off the code, which replaces $d$ by $d-e$, Lemma~\ref{lem:cons}).
+
+\smallskip\noindent\emph{A cheater who changes $\mu$ instead.} Keeping the honest $\bar u$, the value
+check with $V=2$ reads $6=\mu'+2c$, so $\mu'=6-2c$. But $\mu'$ is sent \emph{before} $c$: the
+prover must guess $c$, and succeeds for one value of $c$ out of $17$.
+\end{example}
+
+\begin{example}[Two rows, two claims: batching and the proximity vector]
+Same code. The matrix now has two data rows and two mask rows:
+\begin{center}\small
+\begin{tabular}{@{}llc@{}}
+\toprule
+row & message & codeword\\
+\midrule
+$\mathit{row}_0$ & $(4,9\mid 6)$ & $(2,12,0,1,1,10,13,10)$\\
+$\mathit{row}_1$ & $(1,2\mid 3)$ & $(6,0,6,5,2,9,7,7)$\\
+$m$ (mask of the slot) & $(5,1\mid 12)$ & $(1,4,14,16,16,0,6,0)$\\
+$m_{\mathsf{prox}}$ & $(3,8\mid 1)$ & $(12,6,0,12,13,8,4,3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Two claims with the same vector $L=(2,3)$, so one slot:
+\[
+ \ip{\mathit{row}_0}{L}=V_0=35\equiv1,\qquad \ip{\mathit{row}_1}{L}=V_1=2+6=8 .
+\]
+
+\smallskip\noindent\emph{Step 1, batching.} $V$ sends $\kappa=(3,5)$. Both parties know the batched
+value $V=3\cdot1+5\cdot8=43\equiv9$. The prover knows the combined row
+\[
+ u=3\,\mathit{row}_0+5\,\mathit{row}_1=(12+5,\ 27+10,\ 18+15)=(17,37,33)\equiv(0,3,16),
+\]
+and indeed $\ip{(0,3)}{(2,3)}=9$. Two claims have become one.
+
+\smallskip\noindent\emph{Steps 2 and 3.} $P$ sends $\mu=13$ as before. $V$ sends $c=10$ and
+$\gamma=(2,7)$, one $\gamma$ per data row.
+
+\smallskip\noindent\emph{Step 4, the vectors.}
+\begin{align*}
+ \bar u&=m+c\,u=(5+0,\ 1+30,\ 12+160)=(5,31,172)\equiv(5,14,2),\\
+ p&=m_{\mathsf{prox}}+2\,\mathit{row}_0+7\,\mathit{row}_1=(3+8+7,\ 8+18+14,\ 1+12+21)=(18,40,34)\equiv(1,6,0).
+\end{align*}
+
+\smallskip\noindent\emph{Step 5, the value check.} $\ip{(5,14)}{(2,3)}=10+42=52\equiv1$ and
+$\mu+cV=13+90=103=6\cdot17+1\equiv1$. \checkmark
+
+\smallskip\noindent\emph{Step 6, the query.} Column 3 is opened: one leaf, four entries,
+\[
+ \mathrm{col}_3=(\mathit{row}_0:1,\quad \mathit{row}_1:5,\quad m:16,\quad m_{\mathsf{prox}}:12).
+\]
+
+\smallskip\noindent\emph{Step 7, the two consistency checks.} With $\omega^3=8$ and $8^2\equiv13$:
+\begin{align*}
+ \RS(\bar u)[3]&=5+14\cdot8+2\cdot13=143\equiv7, &
+ \mathrm{col}_3[m]+c\,(3\cdot1+5\cdot5)&=16+280=296\equiv7,\ \checkmark\\
+ \RS(p)[3]&=1+6\cdot8+0=49\equiv15, &
+ \mathrm{col}_3[m_{\mathsf{prox}}]+2\cdot1+7\cdot5&=12+37=49\equiv15.\ \checkmark
+\end{align*}
+The first check ties $\bar u$ to the committed rows, with the weights $\kappa$ of the batch. The second
+does the same for a combination with fresh weights $\gamma$ of \emph{all} rows of the matrix, whether
+or not they occur in a claim: it tests that the committed rows are (close to) codewords at all.
+
+\smallskip\noindent\emph{Cost.} However many rows and claims there are, the prover sends one $\mu$,
+one vector $\bar u$ per slot, one vector $p$ per matrix, and $\nq$ columns.
 \end{example}
 
 \subsection{Why each step is there}
@@ -2706,6 +2952,13 @@ oracle queries.
 \texttt{ExecCompose.v} this is the hypothesis \texttt{agrees}). The combinatorial part is stated,
 without proof, as \texttt{merkle\_binding} in Section~\ref{sec:merkle}.
 
+\begin{example}[Binding in numbers]
+A cheater who wants to open leaf $j$ to two different columns needs two different inputs with the same
+hash somewhere on the path (Section~\ref{sec:merkle}). With $t$ hash evaluations there are about
+$t^2/2$ pairs of inputs, each a collision with probability $2^{-256}$, hence the bound $t^2/2^{256}$.
+For $t=2^{64}$ evaluations (far beyond any computation done so far) it is $2^{128}/2^{256}=2^{-128}$.
+\end{example}
+
 
 \begin{lemma}[Proximity; paper 4.2]\label{lem:prox}
 Let $M$ be the rows of a matrix other than $m_{\mathsf{prox}}$. Suppose there is no set of $n-e$ columns
@@ -2735,6 +2988,52 @@ a random combination is far from the code. Notes on this lemma:
   $c_0,c_1$ are $\Zq$-codewords, the row equals $c_0$ on those columns and $c_1$ is zero there.
 \end{itemize}
 
+\begin{example}[Proximity on the code of Section~\ref{sec:rs}]
+$q=17$, $n=8$, $k=3$, $d=6$, $\Delta=3$, so $e=\lfloor5/3\rfloor=1$. Here $\F=\Z_{17}$, so the
+bound is $\epsprox=(e+2)/17=3/17$. The proximity mask is the codeword
+$m_{\mathsf{prox}}=\RS(3,8,1)=(12,6,0,12,13,8,4,3)$.
+
+\smallskip\noindent\emph{Two rows, each close, with different bad columns.} Take the codewords
+$\RS(4,9,6)$ and $\RS(1,2,3)$ and change one entry in each, in \emph{different} columns:
+\begin{center}\small
+\begin{tabular}{@{}l*{8}{c}@{}}
+\toprule
+column & 0&1&2&3&4&5&6&7\\
+\midrule
+$\mathit{row}_0$ & 2&12&$\mathbf{5}$&1&1&10&13&10\\
+$\mathit{row}_1$ & 6&0&6&5&2&9&$\mathbf{3}$&7\\
+\bottomrule
+\end{tabular}
+\end{center}
+($\RS(4,9,6)$ has $0$ in column 2; $\RS(1,2,3)$ has $7$ in column 6.) Each row alone is at distance
+$1=e$ from the code. But there is no \emph{common} set of $n-e=7$ columns on which both rows agree with
+codewords: such a set would have to avoid both column 2 and column 6. So the hypothesis of the lemma
+holds.
+
+\smallskip\noindent\emph{A random combination is far.} With $\gamma=(2,7)$, column by column
+$m_{\mathsf{prox}}+2\,\mathit{row}_0+7\,\mathit{row}_1$ is
+\[
+ (7,13,1,15,12,6,0,4),
+\]
+while the same combination of the original codewords is $(7,13,8,15,12,6,11,4)$. Column 2:
+$0+2\cdot5+7\cdot6=52\equiv1$ instead of $0+0+42\equiv8$; column 6: $4+2\cdot13+7\cdot3=51\equiv0$
+instead of $4+26+49=79\equiv11$. Both errors survive: the combination is at distance $2>e$ from the
+code (no codeword is closer, checked over all $17^3$ codewords). The test on $p$ then fails at columns
+2 and 6.
+
+\smallskip\noindent\emph{How often is the combination close?} Going through all $289$ pairs
+$(\gamma_0,\gamma_1)$: the combination is within distance $1$ exactly when $\gamma_0=0$ or
+$\gamma_1=0$, because then only one row, with one error, enters. That is $17+17-1=33$ pairs:
+probability $33/289\approx0.114$, below the bound $3/17=51/289$. For every other $\gamma$ the two errors
+add up to distance $2$.
+
+\smallskip\noindent\emph{The same, with a common bad column.} Move the error of $\mathit{row}_1$ to
+column 2 as well ($6\to3$ there). Now both rows agree with codewords on the $7$ columns other than 2,
+the hypothesis fails, and indeed all $289$ combinations are within distance $1$: every combination
+has its only error in column 2. This is the case the extractor can handle: it decodes every row from
+the $7$ good columns.
+\end{example}
+
 \begin{lemma}[Consistency; paper 4.3]\label{lem:cons}
 Suppose the rows agree with codewords outside a set of at most $e$ columns, and some $\bar u_v$ differs
 from $m_v+c\,u_v$ computed on the decoded rows. Then a uniformly random column passes the check of step 7
@@ -2752,6 +3051,42 @@ check fails on at least $d-e$ columns.
 Since $d-1\ge\Delta e\ge 2e$, we have $d-e>e$, so this is at most $1-e/n$ per query; $\nq$ independent
 queries all miss with probability at most $(1-e/n)^{\nq}\le 2^{-128}$.
 
+\begin{example}[Consistency on the code of Section~\ref{sec:rs}]
+Take the best cheater of the opening example: committed $\mathit{row}=\RS(4,9,6)$, mask
+$m=\RS(5,1,12)$, $c=10$, and the wrong vector $\bar u''=(7,12,2)$ in place of the honest
+$(11,6,4)$.
+
+\smallskip\noindent\emph{Rows that are codewords ($e=0$).}
+\begin{center}\small
+\begin{tabular}{@{}l*{8}{c}@{}}
+\toprule
+column & 0&1&2&3&4&5&6&7\\
+\midrule
+$\RS(\bar u'')$ & 4&5&2&10&14&8&8&5\\
+$\mathrm{col}[m]+10\,\mathrm{col}[\mathit{row}]$ & 4&5&14&9&9&15&0&15\\
+\bottomrule
+\end{tabular}
+\end{center}
+The check passes at columns 0 and 1 only: probability $2/8$, which is exactly the bound
+$1-(d-e)/n=1-6/8$.
+
+\smallskip\noindent\emph{Rows with one bad column ($e=1$).} The cheater may also commit a row that is
+not a codeword, chosen to make one more column pass. At column 2 it needs
+$\mathrm{col}_2[m]+10\cdot x=2$, that is $14+10x\equiv2$, $10x\equiv5$, $x=5\cdot10^{-1}=5\cdot12=60\equiv9$
+($10\cdot12=120\equiv1$). So it commits the row with $9$ in column 2 instead of $0$:
+\[
+ (2,12,\mathbf{9},1,1,10,13,10),
+\]
+at distance $1$ from $\RS(4,9,6)$, which is still its decoding. Now the check passes at columns 0, 1, 2:
+probability $3/8=1-(6-1)/8$, again exactly the bound. It cannot do better: a second changed column
+would put the row at distance $2>e$, where the proximity test of the previous example takes over.
+
+\smallskip\noindent\emph{Several queries.} With $\nq=3$ distinct columns the cheater passes only if all
+three are among the $3$ good ones: $1/\binom{8}{3}=1/56$. The text's bound $(1-e/n)^{\nq}=(7/8)^3\approx0.67$
+is much weaker here, because at these toy sizes $d-e=5$ is far above $e=1$; at the paper's sizes the
+two are close.
+\end{example}
+
 \begin{lemma}[Hiding; paper 4.4]
 For every set $J$ of at most $\nq$ columns, the entries of a row at $J$ are uniform and independent of
 its data symbols.
@@ -2759,6 +3094,18 @@ its data symbols.
 
 \inrocq A bijection, not a statement about distributions; exactly nq columns.
 \rocq{s060}
+
+\begin{example}[Hiding at one column]
+One pad, $\nq=1$, the row $(4,9\mid\pi)$, the opened set $J=\{3\}$. With $\omega^3=8$ and
+$\omega^6=64\equiv13$, the entry at column 3 is
+\[
+ 4+9\cdot8+13\pi=76+13\pi\equiv 8+13\pi .
+\]
+Since $13\cdot4=52\equiv1$, each value $v$ comes from the single pad $\pi=4(v-8)$: as $\pi$ is uniform,
+so is the entry, whatever the data. For instance the value $1$ (the entry of $\RS(4,9,6)$ at column 3)
+comes from $\pi=4\cdot(1-8)=-28\equiv6$, the pad actually used. For two opened columns one pad is not
+enough, and two pads are (Section~\ref{sec:hiding}).
+\end{example}
 
 This is Section~\ref{sec:hiding}. Together with the uniform mask rows, it makes the whole opening
 simulatable.
@@ -2772,6 +3119,40 @@ We follow the seven steps of the paper's Figure~1. Each step: what is sent, why,
 In the toy run the prover's randomness (masks, pads, salts) is first set to \emph{zero} so that the
 algebra is visible (the ``bare run''); Section~\ref{sec:zk} switches it on. Notation: $\ell=\log_2\tau$
 (ballot-index variables), $m=\ell+\log_2N$ (variables of a witness table). Toy: $\ell=1$, $\log N=2$, $m=3$.
+
+\begin{example}[A bare run modulo 17: the instance]
+Next to the toy run we follow a smaller run in which every number can be checked by hand. It reuses
+the examples of Part~I: the field is $\Z_{17}$ itself (no extension field), $N=4$, $p=2$, $\tau=2$, so
+$\ell=1$, $\log N=2$, $m=3$, with the public key $a=(3,1,0,2)$, $b=(3,5,14,16)$ of
+Section~\ref{sec:bgv}. The challenges are chosen by hand, not hashed, and there are no masks, pads or
+salts. At this size there is no soundness at all; the point is to see the algebra.
+
+\smallskip\noindent\emph{Inputs.} $c_0=\bigl((2,5,12,4),(11,7,13,0)\bigr)$, the encryption of
+$(1,0,1,1)$ from Section~\ref{sec:bgv}, and $c_1=\bigl((14,16,0,15),(14,13,4,1)\bigr)$, an encryption
+of $(0,1,1,0)$ with $r=-1$, $e_1=e_2=0$ (so $u=-a$ and $v=-b+(0,1,1,0)$).
+
+\smallskip\noindent\emph{Witness.} $\sigma=(1,0)$: output 0 comes from input 1, output 1 from input 0.
+The re-randomisers are $w_0=(X,\ -1+X^3,\ 1-X^2)$ from Section~\ref{sec:rerand} and
+$w_1=(-1,\ 0,\ 1)$.
+
+\smallskip\noindent\emph{Outputs.} $\ch_1=c_0+\EncZ(w_0)=\bigl((15,8,13,6),(14,10,16,14)\bigr)$ was
+computed in Section~\ref{sec:rerand}. For $\ch_0=c_1+\EncZ(w_1)$: $\EncZ(w_1)=(-a,\ -b+2)
+=\bigl((14,16,0,15),(16,12,3,1)\bigr)$, and
+\[
+ \ch_0=\bigl((28,32,0,30),(30,25,7,2)\bigr)\equiv\bigl((11,15,0,13),(13,8,7,2)\bigr).
+\]
+Both outputs still decrypt to their messages: $\ch_0$ to $(0,1,1,0)$ (centred $v-su=(2,-3,1,4)$),
+$\ch_1$ to $(1,0,1,1)$.
+
+\smallskip\noindent\emph{The witness tables} (coefficient $y$ of ballot $i$ at index $y+4i$):
+\[
+ \begin{aligned}
+ W_r&=(0,1,0,0,\ -1,0,0,0), & W_{e_1}&=(-1,0,0,1,\ 0,0,0,0),\\
+ W_{e_2}&=(1,0,-1,0,\ 1,0,0,0), & \sigma&=(1,0).
+ \end{aligned}
+\]
+\emph{Step 1}: $P$ commits $W$ and $\sigma$ as in Section~\ref{sec:commit} and sends two roots.
+\end{example}
 
 \subsection*{Step 1. Commit the witness}
 $P$ commits $W$ (big matrix) and $\sigma$ (small matrix, batch 1), each with its mask rows, and sends the
@@ -2801,6 +3182,39 @@ $G_A,G_B,G_C$. (Toy bare run: $G=(0,0,0)$.)
 \inrocq 
 \rocq{s063}
 
+
+\begin{example}[Bare run modulo 17, steps 2 and 3]
+\emph{The challenge.} $\rho_u=(3,7,1,10)$, $\rho_v=(5,2,11,4)$, $\alpha=1$, $\beta=7$.
+Section~\ref{sec:projection} computed, for this $\rho$ and this public key,
+$\rho'=(7,2,1,12\mid 6,14,2,3\mid 10,4,5,8)$, $\zpub_0=16$, $\zh_1=3$ and $z_0=16+4=3$.
+
+\smallskip\noindent\emph{The other public projections.}
+\begin{align*}
+ \zpub_1&=\ip{\rho_u}{(14,16,0,15)}+\ip{\rho_v}{(14,13,4,1)}\\
+ &=(42+112+0+150)+(70+26+44+4)=304+144\equiv 15+8\equiv 6,\\
+ \zh_0&=\ip{\rho_u}{(11,15,0,13)}+\ip{\rho_v}{(13,8,7,2)}\\
+ &=(33+105+0+130)+(65+16+77+8)=268+166\equiv 13+13\equiv 9 .
+\end{align*}
+So $\zpub=(16,6)$ and $\zh=(9,3)$, known to both sides.
+
+\smallskip\noindent\emph{The prover's projections.} With $w_1=(-1,0,1)$ only the first entry of each
+part of $\rho'$ is used:
+\[
+ z_1=\zpub_1+\ip{\rho'_r}{(-1,0,0,0)}+0+\ip{\rho'_{e_2}}{(1,0,0,0)}=6-7+10=9 .
+\]
+So $z=(3,9)$, and $z_{\sigma(0)}=z_1=9=\zh_0$, $z_{\sigma(1)}=z_0=3=\zh_1$.
+
+\smallskip\noindent\emph{Tagged values and inverses.}
+\begin{align*}
+ h_0&=3+7\cdot0-1=2, & h_1&=9+7\cdot1-1=15,\\
+ \hh_0&=9+7\cdot\sigma_0-1=15, & \hh_1&=3+7\cdot\sigma_1-1=2,
+\end{align*}
+$u=(1/2,1/15)=(9,8)$ (since $2\cdot9=18$, $15\cdot8=120=7\cdot17+1$) and $\uh=(8,9)$. Indeed
+$\sum u=\sum\uh=17\equiv0$.
+
+\smallskip\noindent\emph{Step 3.} $P$ commits $u$ and $\uh$ (small matrix, batch 2). In the bare run
+there is no mask table and $G_A=G_B=G_C=0$.
+\end{example}
 
 \subsection*{Step 4. Sumcheck A: the permutation}
 
@@ -2866,6 +3280,63 @@ Claim $k_1+k_2+\rho_A\cdot 0=3275{+}2265t$.
 \end{itemize}
 \end{toyrun}
 
+\begin{example}[Bare run modulo 17, step 4: sumcheck A]
+$V$ sends $t_c=4$, $k_1=2$, $k_2=5$, $k_3=3$ ($\rho_A$ is not needed, as $g_A=0$). The claim is
+$k_1+k_2=7$.
+
+\smallskip\noindent\emph{The extensions.} With one ballot variable $x$, a table $(t_0,t_1)$ has the
+extension $(1-x)t_0+xt_1$:
+\[
+ \mle u(x)=9(1-x)+8x,\quad \mle h(x)=2(1-x)+15x,\quad \mle\uh(x)=8(1-x)+9x,\quad
+ \mle\hh(x)=\mle\zh(x)+7\,\mle\sigma(x)-1,
+\]
+with $\mle\zh(x)=9(1-x)+3x$, $\mle\sigma(x)=1-x$, and $\eq(4,x)=-3(1-x)+4x$. Every factor is linear in
+$x$, so without masks the round polynomial
+$p(X)=\eq(4,X)\bigl(2\,\mle u\mle h+5\,\mle\uh\mle\hh\bigr)(X)+3(\mle u-\mle\uh)(X)$ has degree 3 (the
+toy run, with masks, has degree 5).
+
+\smallskip\noindent\emph{The prover's values.}
+\begin{center}\small
+\begin{tabular}{@{}c|ccc|ccc|l@{}}
+\toprule
+$X$ & $\eq(4,X)$ & $\mle u$ & $\mle h$ & $\mle\uh$ & $\mle\hh$ & & $p(X)=\eq\cdot(2\,\mle u\mle h+5\,\mle\uh\mle\hh)+3(\mle u-\mle\uh)$\\
+\midrule
+0 & 14 & 9 & 2 & 8 & 15 & & $14(2\cdot1+5\cdot1)+3\cdot1=101\equiv16$\\
+1 & 4 & 8 & 15 & 9 & 2 & & $4(2\cdot1+5\cdot1)+3\cdot(-1)=25\equiv8$\\
+2 & 11 & 7 & 11 & 10 & 6 & & $11(2\cdot9+5\cdot9)+3\cdot(-3)=684\equiv4$\\
+3 & 1 & 6 & 7 & 11 & 10 & & $1(2\cdot8+5\cdot8)+3\cdot(-5)=41\equiv7$\\
+\bottomrule
+\end{tabular}
+\end{center}
+(For example at $X=2$: $\mle h(2)=-2+30=28\equiv11$, $\mle u\mle h=77\equiv9$;
+$\mle\hh(2)=(-9+6)+7\cdot(-1)-1=-11\equiv6$, $\mle\uh\mle\hh=60\equiv9$.) On the cube
+$\mle u\mle h=1$ and $\mle\uh\mle\hh=1$: these are the first two of the three facts. And
+$p(0)+p(1)=24\equiv7$, the claim.
+
+\smallskip\noindent\emph{The round.} $P$ sends $p(0)=16$, $p(2)=4$, $p(3)=7$. $V$ computes
+$p(1)=7-16=-9\equiv8$ and draws $r=6$. The Lagrange weights at $6$ through $0,1,2,3$ are
+\[
+ \tfrac{5\cdot4\cdot3}{(-1)(-2)(-3)}=-10\equiv7,\quad \tfrac{6\cdot4\cdot3}{1\cdot(-1)(-2)}=36\equiv2,\quad
+ \tfrac{6\cdot5\cdot3}{2\cdot1\cdot(-1)}=-45\equiv6,\quad \tfrac{6\cdot5\cdot4}{3\cdot2\cdot1}=20\equiv3,
+\]
+so the new claim is $p(6)=16\cdot7+8\cdot2+4\cdot6+7\cdot3=173\equiv3$.
+
+\smallskip\noindent\emph{End.} $P$ sends
+\[
+ \begin{aligned}
+ U&=\mle u(6)=-45+48=3, & \hat U&=\mle\uh(6)=-40+54=14,\\
+ s&=\mle\sigma(6)=-5\equiv12, & H&=\mle h(6)=-10+90=80\equiv12 .
+ \end{aligned}
+\]
+$V$ computes $\mle\zh(6)=-45+18=-27\equiv7$, $\mle\hh(6)=7+7\cdot12-1=90\equiv5$,
+$\eq(4,6)=15+24=39\equiv5$, and the bracket
+\[
+ 5\,(2\cdot\underbrace{3\cdot12}_{36\equiv2}+5\cdot\underbrace{14\cdot5}_{70\equiv2})+3\,(3-14)
+ =5\cdot14-33=37\equiv3=p(6).\ \checkmark
+\]
+So $\gamma_A=0$. Owed: $U,\hat U,s$ (committed tables) and $H$ ($h$ is not committed: sumcheck B).
+\end{example}
+
 \subsection*{Step 5. Sumcheck B: $H$ is the right value of $h$}
 
 $h$ was never committed, so $H$ is only a claim. But by definition
@@ -2912,6 +3383,63 @@ $6674{+}7298t$, new claim $\mathit{cl}_B=5341{+}3708t$ at $r_y=(3683{+}94t,\ 667
 (Here all three values are printed; on the wire $p(1)$ is omitted.)
 \end{toyrun}
 
+\begin{example}[Bare run modulo 17, step 5: sumcheck B]
+\emph{The claim.} $\id(r)=r=6$ and $\mle\zpub(6)=16\cdot(-5)+6\cdot6=-44\equiv7$, so the right-hand
+side is $H-\mle\zpub(6)-\beta\cdot6+\alpha=12-7-42+1=-36\equiv15$.
+
+\smallskip\noindent\emph{The prover's tables.} Fold each $W_k$ at $r=6$ in the ballot index: entry $y$
+becomes $-5\,W_k[y]+6\,W_k[y+4]$:
+\[
+ \begin{aligned}
+ \mle W_r(\cdot,6)&=(-6,-5,0,0)\equiv(11,12,0,0),\\
+ \mle W_{e_1}(\cdot,6)&=(5,0,0,-5)\equiv(5,0,0,12),\\
+ \mle W_{e_2}(\cdot,6)&=(1,0,5,0).
+ \end{aligned}
+\]
+The summand $\sum_k\rho'_k(y)\mle W_k(y,6)$ at $y=0,1,2,3$:
+\[
+ 7\cdot11+6\cdot5+10\cdot1=117\equiv15,\quad 2\cdot12=24\equiv7,\quad 5\cdot5=25\equiv8,\quad
+ 3\cdot12=36\equiv2,
+\]
+which add up to $32\equiv15$: the claim holds, so $H$ was the right value.
+
+\smallskip\noindent\emph{Round 0} (variable $y_0$, with $y=y_0+2y_1$). $p(0)$ is the sum over
+$y\in\{0,2\}$, $p(1)$ over $y\in\{1,3\}$: $p(0)=15+8\equiv6$, $p(1)=7+2=9$, total $15$. For $p(2)$, fold
+all six tables at $y_0=2$, each pair $(t_0,t_1)$ becoming $-t_0+2t_1$:
+\begin{center}\small
+\begin{tabular}{@{}lcc|lcc@{}}
+\toprule
+$\rho'_r$ & $(7,2)\to14$ & $(1,12)\to6$ & $\mle W_r$ & $(11,12)\to13$ & $(0,0)\to0$\\
+$\rho'_{e_1}$ & $(6,14)\to5$ & $(2,3)\to4$ & $\mle W_{e_1}$ & $(5,0)\to12$ & $(0,12)\to7$\\
+$\rho'_{e_2}$ & $(10,4)\to15$ & $(5,8)\to11$ & $\mle W_{e_2}$ & $(1,0)\to16$ & $(5,0)\to12$\\
+\bottomrule
+\end{tabular}
+\end{center}
+and $p(2)=(14\cdot13+6\cdot0)+(5\cdot12+4\cdot7)+(15\cdot16+11\cdot12)=182+88+372=642\equiv13$.
+$P$ sends $p(0)=6$, $p(2)=13$. $V$: $p(1)=15-6=9$; draws $r_{y,0}=9$; the weights at $9$ through
+$0,1,2$ are $\frac{8\cdot7}{2}=28\equiv11$, $\frac{9\cdot7}{-1}=-63\equiv5$, $\frac{9\cdot8}{2}=36\equiv2$;
+new claim $6\cdot11+9\cdot5+13\cdot2=137\equiv1$.
+
+\smallskip\noindent\emph{Round 1} (variable $y_1$). Fold at $y_0=9$, each pair becoming $-8t_0+9t_1$:
+$\rho'\to(13,15),(10,11),(7,15)$ and $\mle W\to(3,0),(11,6),(9,11)$. Then
+\[
+ p(0)=13\cdot3+10\cdot11+7\cdot9=212\equiv8,\qquad p(1)=15\cdot0+11\cdot6+15\cdot11=231\equiv10,
+\]
+total $18\equiv1$, and at $2$ the pairs give $\rho'\to(0,12,6)$, $\mle W\to(14,1,13)$, so
+$p(2)=0+12+78=90\equiv5$. $P$ sends $8$ and $5$; $V$: $p(1)=1-8\equiv10$, draws $r_{y,1}=13$, weights
+$\frac{12\cdot11}{2}=66\equiv15$, $\frac{13\cdot11}{-1}=-143\equiv10$, $\frac{13\cdot12}{2}=78\equiv10$;
+new claim $\mathit{cl}_B=8\cdot15+10\cdot10+5\cdot10=270\equiv15$.
+
+\smallskip\noindent\emph{End.} $V$ computes $\mle{\rho'_k}(r_y)$ itself by folding at $13$ (pairs become
+$-12t_0+13t_1$): $(13,15)\to39\equiv5$, $(10,11)\to23\equiv6$, $(7,15)\to111\equiv9$. What remains is
+claim 4,
+\[
+ 5\,\mle W_r(r_y,6)+6\,\mle W_{e_1}(r_y,6)+9\,\mle W_{e_2}(r_y,6)=\mathit{cl}_B=15,
+\]
+a linear claim on the rows of $W$. (Honest values: $\mle W(r_y,6)=(15,14,1)$, and
+$75+84+9=168\equiv15$.)
+\end{example}
+
 \subsection*{Step 6. Sumcheck C: the witness is ternary}
 
 $V$ sends $t_z\in\F^m$ and $k^C_1,k^C_2,k^C_3,\rho_C\in\F$. Claim (over $x\in\cube m$, degree 4, last round 7):
@@ -2940,6 +3468,57 @@ $t_z=(5612{+}4016t,\ 5565{+}2574t,\ 1722{+}3254t)$, $k^C=(2060{+}2848t,\ 7612{+}
   $\eq(t_z,r_z)\sum_kk^C_k(w^3-w)=3656{+}6497t$, equal to the last claim, so $\gamma_C=0$.
 \end{itemize}
 \end{toyrun}
+
+\begin{example}[Bare run modulo 17, step 6: sumcheck C]
+$V$ sends $t_z=(2,5,12)$ and $k^C=(1,4,6)$. Variables $x=(x_0,x_1,x_2)$ with index $x_0+2x_1+4x_2$
+($x_0,x_1$: the coefficient, $x_2$: the ballot). The claim is $0$. Without masks, $\mle w_k$ is
+multilinear and every round polynomial has degree $1+3=4$: $P$ sends $p(0),p(2),p(3),p(4)$.
+
+\smallskip\noindent\emph{Round 0, $p(2)$.} $\eq(t_z,x)$ is a product of the factors
+$e_j(x_j)=(1-t_j)(1-x_j)+t_jx_j$: $e_0(2)=1+4=5$, $e_1(0)=-4$, $e_1(1)=5$, $e_2(0)=-11$, $e_2(1)=12$.
+The four points $(2,x_1,x_2)$:
+\begin{center}\small
+\begin{tabular}{@{}cccccl@{}}
+\toprule
+point & $\eq$ & $(\mle w_r,\mle w_{e_1},\mle w_{e_2})$ & $w^3-w$ & & summand\\
+\midrule
+$(2,0,0)$ & $5\cdot(-4)(-11)=220\equiv16$ & $(2,1,-1)$ & $(6,0,0)$ & & $16\cdot(1\cdot6)=96\equiv11$\\
+$(2,1,0)$ & $5\cdot5\cdot(-11)\equiv14$ & $(0,2,1)$ & $(0,6,0)$ & & $14\cdot(4\cdot6)=336\equiv13$\\
+$(2,0,1)$ & $5\cdot(-4)\cdot12\equiv15$ & $(1,0,-1)$ & $(0,0,0)$ & & $0$\\
+$(2,1,1)$ & $5\cdot5\cdot12\equiv11$ & $(0,0,0)$ & $(0,0,0)$ & & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+(At $(2,0,0)$: $\mle w_r=-W_r[0]+2W_r[1]=2$, and $2^3-2=6$. Off the cube $w^3-w$ need not vanish even
+though every entry is ternary.) So $p(2)=11+13=24\equiv7$. In the same way $p(3)=11$, $p(4)=14$; and
+$p(0)=p(1)=0$, since all three variables are then Boolean and all entries ternary.
+
+\smallskip\noindent\emph{The three rounds.} $P$ sends $p(0)$; $p(2),p(3),p(4)$; $V$ derives $p(1)$
+and interpolates through $0,\dots,4$.
+\begin{center}\small
+\begin{tabular}{@{}cccccl@{}}
+\toprule
+round & claim & $P$ sends & $V$: $p(1)$ & challenge & weights; new claim\\
+\midrule
+0 & 0 & $0;\ 7,11,14$ & $0$ & $7$ & $(15,15,7,14,1)$; $49+154+14=217\equiv13$\\
+1 & 13 & $15;\ 16,6,7$ & $13-15\equiv15$ & $10$ & $(7,1,10,11,6)$; $388\equiv14$\\
+2 & 14 & $12;\ 12,12,2$ & $14-12=2$ & $15$ & $(15,11,11,10,5)$; $464\equiv5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent\emph{End.} The prover folds each table at $7$, then $10$, then $15$:
+\[
+ \begin{aligned}
+ W_r&:\ (7,0,6,0)\to(5,14)\to4, & W_{e_1}&:\ (6,7,0,0)\to(16,0)\to14,\\
+ W_{e_2}&:\ (11,6,11,0)\to(12,3)\to13, &&
+ \end{aligned}
+\]
+and sends $\mle w(r_z)=(4,14,13)$: claims 5--7. $V$ computes $w^3-w$: $64-4=60\equiv9$,
+$(-3)^3+3=-24\equiv10$, $(-4)^3+4=-60\equiv8$; then $1\cdot9+4\cdot10+6\cdot8=97\equiv12$ and
+$\eq(t_z,r_z)=e_0(7)e_1(10)e_2(15)=3\cdot1\cdot11=33\equiv16$. Product $16\cdot12=192\equiv5$, the last
+claim. \checkmark\ So $\gamma_C=0$.
+\end{example}
 
 \subsection*{Step 7. One opening for nine claims}
 
@@ -2973,6 +3552,27 @@ vector at position 9: $6991{+}4583t$; mask entries $+\sum_i\gamma_i\,\mathrm{col
 
 \textbf{Verdict:} \texttt{mix\_verify} accepts.
 \end{toyrun}
+
+\begin{example}[Bare run modulo 17, step 7: the claims]
+Without masks there is no $g_A,g_C$, so claims 8 and 9 are absent. The other seven:
+\begin{center}\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\# & claim & value & as a combination of committed entries\\
+\midrule
+1 & $\mle u(6)$ & $3$ & $-5\,u_0+6\,u_1$\\
+2 & $\mle\uh(6)$ & $14$ & $-5\,\uh_0+6\,\uh_1$\\
+3 & $\mle\sigma(6)$ & $12$ & $-5\,\sigma_0+6\,\sigma_1$\\
+4 & $5\mle W_r+6\mle W_{e_1}+9\mle W_{e_2}$ at $(r_y,6)$ & $15$ &
+  $\sum_{b}\eq\bigl(b,(9,13,6)\bigr)\,(5W_r+6W_{e_1}+9W_{e_2})[b]$\\
+5--7 & $\mle w_k(7,10,15)$ & $4,14,13$ & $\sum_b\eq\bigl(b,(7,10,15)\bigr)\,W_k[b]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each is $\sum_t\mathit{coef}_t\ip{\mathit{row}_t}{L_t}=\mathit{value}$ with public $\mathit{coef}$ and
+$L$. They are batched with $\kappa$ and proven by one opening, as in the examples of
+Section~\ref{sec:opening}. Claim 1, for instance, is $\ip{(9,8)}{(-5,6)}=-45+48=3$.
+\end{example}
 
 \begin{recap}[Where each fact is proven]
 permutation and linear part $\Leftarrow$ log-derivative lemma $\Leftarrow$ three facts \eqref{eq:threefacts}
@@ -3035,13 +3635,55 @@ and with $m=\ell+\log N$ this is $2\tau+9\ell+7\log N+9$. \checkmark
 
 
 \begin{example}[The bound at real parameters]
-$\tau=4096$, $\ell=\log N=12$, $m=24$, $|\F|\approx 2^{156}$:
-\begin{itemize}[leftmargin=1.2em]
-\item $(2\cdot 4096+108+84+9)/2^{156}=8393/2^{156}\approx 2^{-143}$;
-\item $\Delta=3$: $\epsprox=(e+2)/|\F|=65435/2^{156}\approx 2^{-140}$, twice that $\approx 2^{-139}$;
-\item queries: $(1-e/n)^{\nq}\approx 2^{-128.01}$.
-\end{itemize}
-The total is about $2^{-128}$, dominated by the column queries, by design.
+$\tau=4096$ ballots, $N=4096$, so $\ell=\log N=12$ and $m=24$. The paper's $q$ has $78.0$ bits, so
+$|\F|=q^2\approx2^{156.0}$.
+
+\smallskip\noindent\emph{The field terms, line by line.}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+line & numerator & value\\
+\midrule
+log-derivative & $2\tau-1$ & $8191$\\
+claim of A & $\ell+1$ & $13$\\
+sumcheck A & $3\ell+2$ & $38$\\
+$H$ wrong & $1$ & $1$\\
+sumcheck B & $2\log N$ & $24$\\
+claim of C & $m+1$ & $25$\\
+sumcheck C & $4m+3$ & $99$\\
+batch, opening equation & $1+1$ & $2$\\
+\midrule
+total & $2\tau+9\ell+7\log N+9$ & $8393=8192+108+84+9$\\
+\bottomrule
+\end{tabular}
+\end{center}
+$8393\approx2^{13.03}$, so these lines together contribute $2^{13.03-156}=2^{-142.97}$. Almost all of
+it is the log-derivative line, the only one that grows with the number of ballots; the sumchecks
+contribute only logarithmically.
+
+\smallskip\noindent\emph{Proximity, $\Delta=3$.} The big matrix has $e=65433$
+(Section~\ref{sec:commit}), so $\epsprox=65435/|\F|\approx2^{16.00-156}=2^{-140.0}$. The small matrix
+has $e=905$ and a much smaller term; counting both as large as the big one gives
+$2\epsprox\approx2^{-139.0}$.
+
+\smallskip\noindent\emph{Queries, $\Delta=3$.} $309$ queries with $e/n=65433/262144$:
+$309\cdot\log_2(1-0.2496)=-128.013$ (Section~\ref{sec:commit}).
+
+\smallskip\noindent\emph{Total, $\Delta=3$.}
+\[
+ 2^{-142.97}+2^{-139.0}+2^{-128.013}=2^{-128.013}\bigl(1+2^{-11.0}+2^{-15.0}\bigr)\approx2^{-128.012}.
+\]
+
+\smallskip\noindent\emph{$\Delta=2$.} $\epsprox=n/|\F|=2^{17}/2^{156}=2^{-139}$, twice that $2^{-138}$;
+$190$ queries give $2^{-128.52}$; total $\approx2^{-128.51}$.
+
+The total is about $2^{-128}$ in both regimes, dominated by the column queries, by design: the field
+terms are more than ten bits smaller.
+
+\smallskip\noindent\emph{At the size of the examples.} In the bare run modulo 17 of
+Section~\ref{sec:protocol} ($\tau=2$, $\ell=1$, $\log N=2$) the numerator is $4+9+14+9=36$, larger than
+$|\F|=17$: the bound exceeds $1$ and says nothing. The examples modulo 17 show the algebra, not the
+security.
 \end{example}
 
 \subsection{The proof, walked backwards}
@@ -3071,6 +3713,72 @@ Reed--Solomon decoding on the first message. No rewinding.
 \inrocq 
 \rocq{s074}
 
+
+\begin{example}[A cheater in the bare run, followed through the proof]
+Take the bare run modulo 17 of Section~\ref{sec:protocol} and replace output 0 by a ciphertext that is
+\emph{not} a re-randomisation of $c_1$. Its projection changes (except for a $1/17$ fraction of $\rho$,
+Section~\ref{sec:projection}); say $\zh_0=10$ instead of $9$. Everything else is as before:
+$z=(3,9)$, $\sigma=(1,0)$, $\alpha=1$, $\beta=7$.
+
+\smallskip\noindent\emph{Steps 2--3.} The prover commits correct inverses. The inputs are unchanged,
+$h=(2,15)$, $u=(9,8)$. The outputs: $\hh_0=10+7-1=16$, $\hh_1=2$, so
+$\uh=(1/16,1/2)=(16,9)$ ($16\cdot16=256=15\cdot17+1$).
+
+\smallskip\noindent\emph{Log-derivative line.} $\sum u=17\equiv0$ but $\sum\uh=25\equiv8$. The tagged
+multisets differ, and the two sums differ. (Going through all $289$ pairs $(\alpha,\beta)$: whenever no
+denominator is zero, the sums differ. This event never happens here.)
+
+\smallskip\noindent\emph{Claim of A.} The true sum of the summand is
+$\sum_x\eq(4,x)(2\cdot1+5\cdot1)+3\bigl(\sum u-\sum\uh\bigr)=7+3\cdot(0-8)=-17\equiv0$, but the claim is
+$k_1+k_2=7$. The claim is false. It would be true only for $k_3=0$: 1 of the 17 values of $k_3$ (the line
+``claim of A true although the sum is wrong'', bound $2/17$).
+
+\smallskip\noindent\emph{Sumcheck A.} The true round polynomial has the values
+\begin{center}\small
+\begin{tabular}{@{}c|cccccc|l@{}}
+\toprule
+$X$ & $\eq$ & $\mle u$ & $\mle h$ & $\mle\uh$ & $\mle\hh$ & & $p_{\mathrm{true}}(X)$\\
+\midrule
+0 & 14 & 9 & 2 & 16 & 16 & & $14\cdot7+3\cdot(9-16)=77\equiv9$\\
+1 & 4 & 8 & 15 & 9 & 2 & & $4\cdot7+3\cdot(8-9)=25\equiv8$\\
+2 & 11 & 7 & 11 & 2 & 5 & & $11(2\cdot9+5\cdot10)+3\cdot5=11\cdot68+15\equiv15$\\
+3 & 1 & 6 & 7 & 12 & 8 & & $(2\cdot8+5\cdot11)+3\cdot(-6)=53\equiv2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+with $p_{\mathrm{true}}(0)+p_{\mathrm{true}}(1)=17\equiv0$, the true sum. Say the prover sends the true
+$p(0)=9$, $p(2)=15$, $p(3)=2$. The verifier derives $p(1)=7-9\equiv15$ instead of $8$, so it works with
+another cubic, $p^*=p_{\mathrm{true}}+7L_1$, where $L_1$ is $1$ at $1$ and $0$ at $0,2,3$. At $r=6$, with
+the weights $7,2,6,3$ of the honest run:
+\[
+ p^*(6)=9\cdot7+15\cdot2+15\cdot6+2\cdot3=189\equiv2,\qquad
+ p_{\mathrm{true}}(6)=9\cdot7+8\cdot2+15\cdot6+2\cdot3=175\equiv5 .
+\]
+The difference is $7L_1(6)=7\cdot2=14\equiv2-5$. The new claim $2$ is false. It would be true only if
+$r$ were a root of $L_1$, that is $r\in\{0,2,3\}$: 3 of 17 values (the line ``sumcheck A accepts a false
+claim'', bound $3/17$ for one round of degree 3). Sending other values does not help: any cubic with
+$p(0)+p(1)=7$ differs from $p_{\mathrm{true}}$.
+
+\smallskip\noindent\emph{End of A.} With the true evaluations $U=3$, $\hat U=\mle\uh(6)=-80+54\equiv8$,
+$s=12$, $H=12$, the verifier computes $\mle\zh(6)=-50+18\equiv2$, $\mle\hh(6)=2+7\cdot12-1=85\equiv0$, and the
+bracket
+\[
+ 5\,(2\cdot3\cdot12+5\cdot8\cdot0)+3\,(3-8)=360-15=345\equiv5=p_{\mathrm{true}}(6)\neq2 .
+\]
+To pass, the prover must send a false evaluation. The bracket is linear in $U$ with coefficient
+$5\cdot2\cdot12+3=123\equiv4$, so it needs $4(U'-3)\equiv2-5$, $U'-3\equiv-3\cdot13\equiv12$: it sends
+$U'=15$. (With masks it would instead leave $\gamma_A=(2-5)/\rho_A\neq0=g_A(r)$: claim 8 false.)
+
+\smallskip\noindent\emph{Opening.} Claim 1 now says $\ip{(9,8)}{(-5,6)}=15$, while the committed row
+gives $3$. As in the cheater examples of Section~\ref{sec:opening}, the batched vector must then differ
+from the honest one, and the column queries catch it except with probability $1-(d-e)/n$ per query
+(Lemma~\ref{lem:cons}).
+
+\smallskip\noindent\emph{Read backwards}, this is the proof above: the opening passes only if claim 1
+is true; then the end of A is honest; then the claim of A is true unless $r\in\{0,2,3\}$; then
+$\sum u=\sum\uh$ unless $k_3=0$; and that sum equality is false here for every $(\alpha,\beta)$. The
+false statement can only be pushed forward into a false claimed evaluation, never made to pass.
+\end{example}
 
 \subsection{The cheaters in action}
 \label{sec:cheat}\label{sec:toy-cheat}
@@ -3167,6 +3875,74 @@ All three are accepted. In the bare run $s=\mle\sigma(r)=(1-r)\sigma_0+r\sigma_1
 who knows $r$; in the real run it is uniform.
 \end{toyrun}
 
+\begin{example}[Good challenges in the bare run modulo 17]
+In the bare run of Section~\ref{sec:protocol}: $\tau=2$, $\ell=1$, $m=3$, so the bound is
+$(2\tau+2\ell+2m+3)/17=(4+2+6+3)/17=15/17$. At this size almost every challenge could be bad; the count
+itself is the point.
+
+\smallskip\noindent\emph{Inverses.} $h_0=3-\alpha$, $h_1=9+7-\alpha$, $\hh_0=9+7-\alpha$, $\hh_1=3-\alpha$
+(with $\beta=7$). They vanish for $\alpha=3$ or $\alpha=16$: only $2$ bad values, not $2\tau=4$, because
+for a true statement $h$ and $\hh$ hold the same values. The run used $\alpha=1$: good.
+
+\smallskip\noindent\emph{Masks of the evaluations.} $Z(r)=r(1-r)$ is zero for $r\in\{0,1\}$. At
+$r=6$: $Z(6)=6\cdot(-5)=-30\equiv4\neq0$. At $r_z=(7,10,15)$ the three factors are
+$7\cdot(-6)\equiv9$, $10\cdot(-9)\equiv12$, $15\cdot(-14)\equiv11$, so $Z(r_z)=9\cdot12\cdot11=1188\equiv15\neq0$.
+Good.
+
+\smallskip\noindent\emph{Sumcheck masks.} $\rho_A,\rho_B,\rho_C$ must be non-zero; each is bad for one of
+the 17 values.
+\end{example}
+
+\begin{example}[What the bare run reveals, and how the mask hides it]
+\emph{The leak.} At the end of sumcheck A the bare prover sent $s=\mle\sigma(6)=-5\sigma_0+6\sigma_1$.
+For two ballots there are two permutations:
+\[
+ \sigma=(0,1):\ s=6,\qquad \sigma=(1,0):\ s=-5\equiv12 .
+\]
+The run sent $s=12$, so anyone who knows $r=6$ learns $\sigma=(1,0)$: which output came from which
+input. This is exactly what a mix-net must hide.
+
+\smallskip\noindent\emph{The mask.} The real prover sends $s=\msk\sigma(6)=\mle\sigma(6)+a_\sigma Z(6)
+=\mle\sigma(6)+4a_\sigma$ with a uniform $a_\sigma$. Since $4$ is invertible ($4\cdot13=52\equiv1$), each
+value of $s$ comes from exactly one $a_\sigma$ for each permutation. For the value $12$:
+\[
+ \sigma=(1,0):\ 12+4a_\sigma=12\ \Rightarrow\ a_\sigma=0;\qquad
+ \sigma=(0,1):\ 6+4a_\sigma=12\ \Rightarrow\ a_\sigma=13\cdot6=78\equiv10 .
+\]
+Both permutations explain $s=12$ with one mask each, so seeing $12$ makes neither more likely. The
+same holds for every value: $s$ is uniform on $\Z_{17}$ whatever $\sigma$ is, and the simulator, which
+does not know $\sigma$, simply draws $s$ uniformly. The same argument covers $U,\hat U,H$ (own masks
+$a_u,a_{\uh},a_h$, same $Z(6)=4$) and $\msk w_k(r_z)$ (masks $a_{w_k}$, $Z(r_z)=15$).
+\end{example}
+
+\begin{example}[Simulating the opening modulo 17]
+Take the opening example of Section~\ref{sec:opening}: one data row $(4,9\mid\pi)$, mask row
+$m\in\Z_{17}^3$, $L=(2,3)$, claimed value $V=1$, challenge $c=10$, query column $3$ (where
+$\omega^3=8$, $\omega^6\equiv13$). A transcript is $(\mu,\ \bar u,\ \mathrm{col}_3[\mathit{row}],\ \mathrm{col}_3[m])$.
+
+\smallskip\noindent\emph{The simulator} knows $L$, $V$, $c$ and the column, not the data. It draws
+$\bar u=(3,10,7)$ and the data-row entry $5$, then solves the rest from the verifier's checks:
+\begin{align*}
+ \mu&=\ip{(3,10)}{(2,3)}-cV=36-10=26\equiv9,\\
+ \RS(\bar u)[3]&=3+10\cdot8+7\cdot13=174\equiv4,\qquad
+ \mathrm{col}_3[m]=4-10\cdot5=-46\equiv5 .
+\end{align*}
+The verifier's checks pass by construction: $\ip{(3,10)}{L}=36\equiv2=9+10\cdot1$, and
+$5+10\cdot5=55\equiv4=\RS(\bar u)[3]$.
+
+\smallskip\noindent\emph{The same transcript from a real prover.} Is there a real mask and pad producing
+exactly this? The row entry $8+13\pi=5$ gives $\pi=4\cdot(5-8)=-12\equiv5$; then
+$m=\bar u-10\cdot(4,9,5)=(3-40,\ 10-90,\ 7-50)\equiv(14,5,8)$. Check:
+$\mathrm{col}_3[m]=14+5\cdot8+8\cdot13=158\equiv5$ and $\mu=\ip{(14,5)}{(2,3)}=43\equiv9$. Yes: the real
+prover with mask $(14,5,8)$ and pad $5$ sends this transcript, and no other choice does.
+
+\smallskip\noindent\emph{The distributions are equal.} The real prover has $17^3\cdot17=17^4$ equally
+likely choices of $(m,\pi)$; the simulator has $17^4$ equally likely choices of $(\bar u,\ \text{row
+entry})$. Going through all of them: both produce the same $83521=17^4$ transcripts, each exactly once.
+So a transcript drawn by the simulator has exactly the distribution of a real one, although the
+simulator never saw the data $(4,9)$.
+\end{example}
+
 \begin{why}[Isn't the simulator a forgery?]
 No. It needs the challenges \emph{before} writing its messages. In the non-interactive proof the challenges are
 hashes of those messages (Section~\ref{sec:fs}), so this order is impossible for a real prover.
@@ -3192,6 +3968,56 @@ everything absorbed before it, the prover cannot choose a message after seeing t
 
 \inrocq Executable code only; no security statement about it.
 \rocq{s078}
+
+\begin{example}[One challenge, byte by byte]
+A short transcript: domain \texttt{mix}, absorb the Merkle root of Section~\ref{sec:merkle} under the
+label \texttt{root}, then draw one $\F$-element named \texttt{beta}. (The real protocol absorbs more,
+with other labels; the functions are the same.) Hashes are shown by their first 8 bytes in hex.
+
+\smallskip\noindent\emph{Start.} $\mathit{state}_0=H(\texttt{"FP-BGV-v2|mix"})=\texttt{294e8fd23f3d12bd\dots}$
+
+\smallskip\noindent\emph{Absorb.} $\mathit{data}$ is the 32-byte root $\texttt{e6965630\dots}$, and
+$H(\mathit{data})=\texttt{3e9fd8694cc19f3e\dots}$. Then
+\[
+ \mathit{state}_1=H\bigl(\mathit{state}_0\,\|\,\texttt{"|A|"}\,\|\,\texttt{"root"}\,\|\,\texttt{"|"}\,\|\,H(\mathit{data})\bigr)
+ =\texttt{d2f27fb443819d36\dots}
+\]
+
+\smallskip\noindent\emph{Name the challenge.}
+$\mathit{state}_2=H(\mathit{state}_1\,\|\,\texttt{"|C|"}\,\|\,\texttt{"beta"})=\texttt{187a988294b04361\dots}$
+
+\smallskip\noindent\emph{Squeeze.} The first block is
+$H(\mathit{state}_2\,\|\,\texttt{"|S|"}\,\|\,0^{8})$, 32 bytes:
+\[
+ \texttt{88f50531073c90707ac2}\ \texttt{d0e89483523e38d00c24}\ \texttt{bfb3565a30d33fe442d9}\ \texttt{eb23}.
+\]
+Each $\Zq$-element uses 10 bytes, read as an 80-bit integer, with the top bit cleared (79 bits), kept
+if it is below $q\approx2^{78}$:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+10 bytes & after clearing the top bit & below $q=302231454903657394339841$?\\
+\midrule
+\texttt{88f5\dots7ac2} & $\texttt{08f5\dots}=42298758249216753040066$ & yes: first coordinate\\
+\texttt{d0e8\dots0c24} & $\texttt{50e8\dots}=382079664742238990109732$ & no: rejected\\
+\texttt{bfb3\dots42d9} & $\texttt{3fb3\dots}=300817277949500692120281$ & yes: second coordinate\\
+\bottomrule
+\end{tabular}
+\end{center}
+So $\beta=42298758249216753040066+300817277949500692120281\,t$. Since $q$ is almost exactly
+$2^{79}/2$, about half the candidates are rejected; rejection keeps every value of $\Zq$ equally likely,
+where reducing modulo $q$ would favour some.
+
+\smallskip\noindent\emph{One bit changed.} Flip the last bit of the root ($\dots\texttt{6fe9}\to\dots\texttt{6fe8}$).
+Then $H(\mathit{data})=\texttt{7b8c2145\dots}$, $\mathit{state}_1=\texttt{dd21af7b\dots}$,
+$\mathit{state}_2=\texttt{84b6c89f\dots}$, and the challenge becomes
+$\beta=82936371838193400580577+191688577938186088697614\,t$ (this time three of the first four candidates are
+rejected and a second block is needed). Nothing of the old $\beta$ survives: the prover cannot steer
+the challenge by choosing what it commits to, except by trying again.
+
+Both values were computed by the extracted code (\texttt{Fpcheck}, request \texttt{fs}), and agree with
+the Python reference.
+\end{example}
 
 
 \paragraph{Doomed transcripts.} A partial transcript is \emph{doomed} if a committed row has no decoding and
@@ -3220,6 +4046,19 @@ Each term is the worst single message: the projection challenge ($2\tau-1$), a b
 $(t_z,k^C,\rho_C)$ ($m+1$), one sumcheck round of degree at most 7, the proximity challenge, the queries.
 The authors label it a sketch because the state function is not written out round by round.
 
+\begin{example}[$\epsrbr$ at real parameters]
+$\tau=4096$, $m=24$, $|\F|\approx2^{156.0}$ (Section~\ref{sec:sound}).
+\begin{itemize}[leftmargin=1.2em]
+\item One field challenge: $\max(2\tau-1,m+1,7)=\max(8191,25,7)=8191$, and $8191/2^{156}\approx2^{-143.0}$.
+\item Proximity, $\Delta=3$: $\epsprox=(e+2)/|\F|=65435/2^{156}\approx2^{-140.0}$ (one matrix at a time, not
+  twice).
+\item Queries: $2^{-128.013}$ (309 queries, Section~\ref{sec:commit}).
+\end{itemize}
+The maximum is $\epsrbr\approx2^{-128.013}$. For $\Delta=2$: $\epsprox=2^{17}/2^{156}=2^{-139}$, queries
+$2^{-128.52}$, so $\epsrbr\approx2^{-128.52}$. Both are almost the same as the interactive error of
+Section~\ref{sec:sound}, because the queries dominate both.
+\end{example}
+
 \begin{theorem}[Non-interactive security; paper Theorem 6.2]
 In the ROM the non-interactive proof has knowledge error at most $t\,\epsrbr+O(t^2/2^{256})$ against $t$
 classical queries, and $O(t^2\epsrbr+t^3/2^{256})$ against $t$ quantum queries. It is statistically zero
@@ -3227,6 +4066,29 @@ knowledge.
 \end{theorem}
 
 \inrocq Nothing in the development: no ROM/QROM, no BCS transformation.
+
+\begin{example}[Retrying, modulo 17]
+Take the sumcheck of Section~\ref{sec:sumcheck} with the false claim $S=14$ (``Cheating by one''). In
+round 0 the cheater's quadratic agrees with the true one only at $X\in\{0,2\}$, so the claim becomes true
+again if $r_0\in\{0,2\}$; from then on the cheater plays honestly and is accepted. In round 1 the same
+holds for $r_1\in\{0,2\}$.
+
+\smallskip\noindent\emph{Interactive.} The verifier draws $r_0,r_1$ once. The cheater wins for
+$2\cdot17+15\cdot2=64$ of the $289$ pairs: probability $64/289\approx0.22$.
+
+\smallskip\noindent\emph{Non-interactive, without care.} Now $r_0$ is a hash of everything sent before
+it. Suppose the cheater can vary something it sends earlier at no cost, for instance a salt. Each
+variation gives a fresh $r_0$, which lands in $\{0,2\}$ with probability $2/17$. After $t$ tries it has
+succeeded with probability $1-(15/17)^t$: for $t=5$ that is $1-0.53=0.47$, and on average it needs
+$17/2=8.5$ hashes. Then the rest of the proof is honest and is accepted. The interactive error
+$64/289$ is no protection: it counted only one attempt.
+
+\smallskip\noindent\emph{What round-by-round soundness gives.} Every attempt is one hash query, and each
+query rescues the doomed transcript with probability at most $\epsrbr=2/17$ (one round of degree 2). So
+after $t$ queries the cheater has succeeded with probability at most $t\cdot2/17$; for $t=5$,
+$0.47\le10/17\approx0.59$. This is the bound $t\,\epsrbr$ of the theorem. It is useless at $|\F|=17$; at
+$\epsrbr\approx2^{-128}$ it allows $t=2^{64}$ hash evaluations for an error of $2^{-64}$.
+\end{example}
 
 
 \begin{caution}[What this does and does not say]
@@ -3258,9 +4120,22 @@ Let $B=\mathit{base}^{\,k}<q$. Every noise coefficient is written as
 \rocq{s083}
 
 \begin{example}[base 4, $k=3$, $B=64$]
-$E=-5$: $E+B/2=27=3+2\cdot 4+1\cdot 16$, digits $(\delta_0,\delta_1,\delta_2)=(3,2,1)$.
-A digit is in range iff $\prod_{v<4}(\delta-v)=\delta(\delta-1)(\delta-2)(\delta-3)=0$; for
-$\delta=0,\dots,4$ this product is $0,0,0,0,24$.
+Here $E\in[-32,32)$ and $E+B/2=E+32\in[0,63]$.
+
+\smallskip\noindent\emph{Digits of $E=-5$.} $E+32=27$. Divide by the base repeatedly:
+$27=6\cdot4+3$, $6=1\cdot4+2$, $1=0\cdot4+1$. So $(\delta_0,\delta_1,\delta_2)=(3,2,1)$, and indeed
+$3+2\cdot4+1\cdot16-32=-5$.
+
+\smallskip\noindent\emph{The range polynomial.} A digit is in range iff
+$\prod_{v<4}(\delta-v)=\delta(\delta-1)(\delta-2)(\delta-3)=0$:
+\[
+ \delta=0,1,2,3:\ 0,\qquad \delta=4:\ 4\cdot3\cdot2\cdot1=24,\qquad \delta=-1:\ (-1)(-2)(-3)(-4)=24 .
+\]
+The polynomial has degree $\mathit{base}=4$, so it has no other roots in the field.
+
+\smallskip\noindent\emph{An out-of-range value.} $E=32$ would need $E+32=64=0+0\cdot4+4\cdot16$: the digit
+$\delta_2=4$, and the range polynomial gives $24\neq0$. Writing $64$ with in-range digits is impossible,
+because three digits below 4 give at most $3+12+48=63$.
 \end{example}
 
 \begin{why}[Why ``exact'']
@@ -3301,6 +4176,61 @@ bound that is larger by a big factor).
 \rocq{s085}
 
 
+\begin{example}[A decryption statement modulo 17]
+Use the key of Section~\ref{sec:bgv}: $a=(3,1,0,2)$, $s=1-X^2$, $e=X-X^3$, $b=as+2e=(3,5,14,16)$; one
+ciphertext component $u=(2,5,12,4)$ ($\tau=1$, so $\ell=0$; $N=4$). Noise range: base 2, $k=3$, $B=8<17$,
+so $E\in[-4,4)$.
+
+\smallskip\noindent\emph{The witness and the partial decryption.} Take $E=(-3,1,0,2)$. With
+$X^2u=(-12,-4,2,5)$, $su=u-X^2u=(14,9,10,-1)\equiv(14,9,10,16)$, and
+\[
+ t=su+2E=(14-6,\ 9+2,\ 10+0,\ 16+4)\equiv(8,11,10,3).
+\]
+\emph{Digits}, base 2: $E+4=(1,5,4,6)$, so
+\[
+ \delta_0=(1,1,0,0),\qquad \delta_1=(0,0,0,1),\qquad \delta_2=(0,1,1,1)
+\]
+(for instance $6=0+2\cdot1+4\cdot1$). Step 1 commits $\delta_0,\delta_1,\delta_2$, $s$ and $e$.
+
+\smallskip\noindent\emph{Step 2, claim (D).} $V$ sends $\theta_1=(5,11)$. The weights
+$w_x=\eq(\theta_1,x)$, $x=x_0+2x_1$, are products of $(1-5,5)\equiv(13,5)$ and $(1-11,11)\equiv(7,11)$:
+\[
+ w=(13\cdot7,\ 5\cdot7,\ 13\cdot11,\ 5\cdot11)=(91,35,143,55)\equiv(6,1,7,4),\qquad \textstyle\sum w=18\equiv1 .
+\]
+The claim $\sum_xw_x[t-su-2E]_x=0$, with $E=\delta_0+2\delta_1+4\delta_2-4$ and $\sum w=1$, becomes
+\[
+ \ip{w}{t}+8=\ip{U^{\top}w}{s}+2\ip{w}{\delta_0}+4\ip{w}{\delta_1}+8\ip{w}{\delta_2},
+\]
+linear in the committed $s$ and digits ($8=pB/2$ moved to the left). Its pieces:
+\begin{itemize}[leftmargin=1.2em,nosep]
+\item public: $\ip{w}{t}=48+11+70+12=141\equiv5$, so the left side is $13$;
+\item $U^{\top}w$: entry $k$ is $\ip{X^ku}{w}$; the columns are $(2,5,12,4)$, $(13,2,5,12)$, $(5,13,2,5)$,
+  $(12,5,13,2)$, giving $U^{\top}w=(15,10,9,6)$ (e.g.\ $12+5+84+16=117\equiv15$). Then
+  $\ip{U^{\top}w}{s}=15-9=6$, which equals $\ip{w}{su}=84+9+70+64=227\equiv6$: the adjoint at work;
+\item digits: $\ip{w}{\delta_0}=6+1=7$, $\ip{w}{\delta_1}=4$, $\ip{w}{\delta_2}=1+7+4=12$.
+\end{itemize}
+Right side: $6+2\cdot7+4\cdot4+8\cdot12=132\equiv13$. \checkmark
+
+\smallskip\noindent\emph{Step 2, claim (K).} $V$ sends $\theta_2=(3,12)$; the factors are
+$(-2,3)\equiv(15,3)$ and $(-11,12)\equiv(6,12)$, so $w'=(90,18,180,36)\equiv(5,1,10,2)$. The claim
+$\ip{w'}{b}=\ip{A^{\top}w'}{s}+2\ip{w'}{e}$: $\ip{w'}{b}=15+5+140+32=192\equiv5$; $A^{\top}w'=(3,3,13,15)$,
+$\ip{A^{\top}w'}{s}=3-13\equiv7$; $\ip{w'}{e}=1-2\equiv16$; and $7+32=39\equiv5$. \checkmark
+
+\smallskip\noindent\emph{Steps 3 and 4, on the cube.} Every digit satisfies $\delta(\delta-1)=0$ and every
+entry of $s,e$ satisfies $x^3-x=0$, so both zero-test sums are $0$; the sumchecks then run as in
+Section~\ref{sec:protocol}.
+
+\smallskip\noindent\emph{A wrong noise.} Suppose the committed digits encode $E'$ with $E'_2=1$ instead
+of $0$ (digits $(1,0,1)$ at position 2, so $\delta_0$ changes there from $0$ to $1$). Then
+$t-su-2E'=(0,0,-2,0)$ and claim (D) has the value $-2\,w_2=-14\equiv3\neq0$; equivalently the right
+side becomes $13+2\cdot7=27\equiv10\neq13$. Rejected. It would pass only if $w_2=\eq(\theta_1,2)=0$,
+that is $\theta_{1,0}=1$ or $\theta_{1,1}=0$: $17+17-1=33$ of the $289$ challenges, within $m/|\F|=34/289$.
+
+\smallskip\noindent\emph{A noise out of range.} $E_0=-6$ would need $\delta_0+2\delta_1+4\delta_2=-2\equiv15$.
+Bits give only $0,\dots,7$, and since $B=8<17$ no sum of bits is $15$ modulo $17$. A digit outside
+$\{0,1\}$, such as $\delta=15$, fails the range test: $15\cdot14=210\equiv6\neq0$.
+\end{example}
+
 \begin{theorem}[paper Theorem 7.1]
 The decryption proof is HVZK as in Theorem 5.3, and as an IOP has knowledge error at most
 $\dfrac{(\mathit{base}+3)m+6\log N+\mathit{base}+7}{|\F|}+2\epsprox+(1-e/n)^{\nq}$.
@@ -3309,6 +4239,17 @@ $\dfrac{(\mathit{base}+3)m+6\log N+\mathit{base}+7}{|\F|}+2\epsprox+(1-e/n)^{\nq
 \inrocq 
 \rocq{s086}
 
+
+\begin{example}[The bound in numbers]
+For instance $\mathit{base}=4$, $k=28$ ($B=4^{28}=2^{56}<q\approx2^{78}$), $N=4096$ and $\tau=1024$, so
+$\log N=12$ and $m=\log(\tau N)=22$:
+\[
+ (\mathit{base}+3)m+6\log N+\mathit{base}+7=7\cdot22+72+4+7=237\approx2^{7.9},
+\]
+and $237/2^{156}\approx2^{-148.1}$. As for the shuffle proof, the total is dominated by the column queries.
+In the example modulo 17 ($\mathit{base}=2$, $m=\log N=2$) the numerator is $5\cdot2+12+2+7=31>17$: no
+security, only algebra.
+\end{example}
 
 Relation (K) with ternary $s,e$ is also what a server proves about its key share at key generation.
 
@@ -3352,6 +4293,68 @@ ballots & prove (s/ballot) & verify (s) & proof (MB) & prover (GB) & verifier (G
   verify; the proof has $1.93$\,MB.
 \end{itemize}
 
+\begin{example}[A 16-ballot proof, byte by byte]
+The 16-ballot row of the table uses $C_1=4096$ and $C_2=256$. Rerunning the extracted prover with
+these parameters (\texttt{Fpprove --text 4096 16 4096 256 128}) gives a proof of $900504$ bytes,
+accepted by the extracted verifier; its text form lists every part.
+
+\smallskip\noindent\emph{The code parameters.} Big matrix: $C_1=4096$, $n=4\cdot4096=16384$, the
+iteration of Section~\ref{sec:commit} gives $\nq=318$, so $k=4414$, $e=3990$. The witness has
+$3\tau N=3\cdot16\cdot4096$ entries, that is $48$ rows of $4096$, plus $6$ mask rows: $54$ rows. Small
+matrix: $C_2=256$, $\nq=326$, $k=582$; since $582/1024>1/2$ the length is doubled
+(Section~\ref{sec:commit}) to $n=2048$. Its first batch has $7$ rows ($\sigma$ and three $\F$ mask
+rows), its second batch $5$ ($u,\uh$ as two $\Zq$-rows each, and the mask table).
+
+\smallskip\noindent\emph{The sizes} ($\Zq$-element 10 bytes, $\F$-element 20, hash 32, salt 16):
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+part & computation & bytes\\
+\midrule
+3 roots, $G_A,G_B,G_C$, $\mu$, sumcheck messages, 7 evaluations & & $2416$\\
+slot vectors S1, S2 and proximity vector, big matrix & $3\cdot4414\cdot20$ & $264840$\\
+slot vectors S3, S4 and proximity vector, small matrix & $3\cdot582\cdot20$ & $34920$\\
+opened big columns: entries & $318\cdot54\cdot10$ & $171720$\\
+\phantom{opened big columns:} salts & $318\cdot16$ & $5088$\\
+\phantom{opened big columns:} Merkle paths ($\log_216384=14$ hashes) & $318\cdot14\cdot32$ & $142464$\\
+opened small columns: entries & $326\cdot(7+5)\cdot10$ & $39120$\\
+\phantom{opened small columns:} salts (two batches) & $2\cdot326\cdot16$ & $10432$\\
+\phantom{opened small columns:} paths ($\log_22048=11$ hashes, two trees) & $2\cdot326\cdot11\cdot32$ & $229504$\\
+\midrule
+total & & $900504$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The sumchecks, the item that defines the protocol, take $0.3\%$ of the proof. The rest is the opening:
+one third the long vectors, two thirds the opened columns and their paths.
+
+\smallskip\noindent\emph{Why the square root.} For the big matrix, the vectors cost about $60\,C_1$
+bytes (three vectors of $C_1+\nq$ elements of $\F$) and the opened entries about
+$10\,\nq\cdot3\tau N/C_1$. The sum is smallest when the two are equal, at
+$C_1\approx\sqrt{\nq\tau N/2}$: for 16 ballots $\sqrt{318\cdot65536/2}\approx3228$, rounded to the
+power of two $4096$; for 1024 ballots $\approx25824$, rounded to $32768$. Both parts then grow like
+$\sqrt{\tau}$: $8$ times for $64$ times more ballots. The measured growth, $4.2$ times, is smaller because
+part of the proof grows more slowly, for example the Merkle paths (logarithmically) and the sumchecks.
+(The parameters of the 1024-ballot run were not recorded with the table; the value $32768$ is the
+rule above, not a measurement.)
+\end{example}
+
+\begin{example}[Time per ballot, as a fixed cost plus a cost per ballot]
+Total prover times: $7.0$\,s ($16$ ballots), $77.4$\,s ($256$), $301.8$\,s ($1024$). A straight line
+through the last two has slope $(301.8-77.4)/768\approx0.292$\,s per ballot and intercept
+$77.4-256\cdot0.292\approx2.6$\,s. It predicts $2.6+16\cdot0.292\approx7.3$\,s for 16 ballots, close to the
+measured $7.0$\,s. So, as an estimate from three points: about $2.6$\,s per proof plus $0.29$\,s per
+ballot, which is why the time per ballot falls from $0.43$ to $0.29$\,s.
+\end{example}
+
+\begin{example}[Three NTTs instead of $N^2$ products]
+The adjoint $A^{\top}\rho_u$ at $N=4096$, computed from the definition, takes $N^2=16777216$ products.
+Three NTTs of length $N$ take $3\cdot(N/2)\log_2N=3\cdot2048\cdot12=73728$ butterflies, plus $N=4096$
+pointwise products: $77824$ operations, about $215$ times fewer. The prover computed this projection
+$21$ times per proof, so the saving at 16 ballots, $209$\,s down to $7$\,s, is mostly this one change.
+(Operation counts, not measurements.)
+\end{example}
+
 \inrocq Measurements themselves have no counterpart.
 \rocq{s088}
 
@@ -3389,6 +4392,47 @@ permutation and shortness.
 \item Estimated (not built) size reductions of 14--20\% and 35--41\%.
 \end{itemize}
 
+\begin{example}[Two servers, each proof valid, the ballot lost]
+The scope excludes noise growth over several servers. Modulo 17 it is easy to see why it matters.
+Take the output $\ch_1=\bigl((15,8,13,6),(14,10,16,14)\bigr)$ of Section~\ref{sec:rerand}, an encryption of
+$m=(1,0,1,1)$ whose centred $v-su$ is $(3,-4,1,-1)=m+2\cdot(1,-2,0,-1)$.
+
+A second server re-randomises it with the same kind of ternary randomness,
+$w=(X,\ -1+X^3,\ 1-X^2)$, so it adds $\EncZ(w)=\bigl((13,3,1,2),(3,3,3,14)\bigr)$:
+\[
+ \ch'=\bigl((28,11,14,8),(17,13,19,28)\bigr)\equiv\bigl((11,11,14,8),(0,13,2,11)\bigr).
+\]
+Its shuffle proof is valid: the relation is linear and $w$ is ternary. But the new noise
+$(3,-1,-1,-1)$ (Section~\ref{sec:rerand}) adds to the old, giving $(4,-3,-1,-2)$, and
+\[
+ m+2\cdot(4,-3,-1,-2)=(9,-6,-1,-3).
+\]
+The entry $9$ is above $17/2$. Decryption computes $v-su\equiv(9,11,16,14)$, centres it to
+$(-8,-6,-1,-3)$, and outputs $(0,0,1,1)\neq m$: the first bit is lost.
+
+Each server's proof says exactly what it claims (a correct re-randomisation with ternary
+randomness), and both are accepted. Whether the ballots survive $K$ servers depends on $q$, $N$ and
+$K$, a parameter question that the paper leaves open. At the real $q\approx2^{78}$ the budget is far
+larger than at $17$, but it is not analysed.
+\end{example}
+
+\begin{example}[Padding to a power of two]
+The sumchecks run over the cube $\cube{\ell}$ with $\ell=\log_2\tau$, so $\tau$ must be a power of two.
+With $1000$ ballots, $\tau=1024$ and $24$ padding ciphertexts are added: $2.3\%$ more ballots. At the
+measured $0.29$\,s per ballot that is about $7$\,s more prover time (an estimate), and the proof grows
+by about $\sqrt{1024/1000}\approx1.2\%$.
+\end{example}
+
+\begin{caution}[Domain separation, a remark of this tutorial]
+``No domain separation'' means leaves and inner nodes of a Merkle tree are hashed without a prefix that
+tells them apart. An inner node hashes $64$ bytes (two child hashes). A leaf hashes a $16$-byte salt
+and a column of $r$ entries of $10$ bytes, $16+10r$ bytes: $556$ for the 54-row big matrix of the
+16-ballot proof, $86$ and $66$ for the two small batches. Since $64-16=48$ is not a multiple of $10$, no
+leaf input has the length of an inner-node input. This is an observation about the lengths only, not
+a security argument; the paper lists the missing prefixes as a limitation, and adding them is the
+standard fix.
+\end{caution}
+
 %% =====================================================================================
 \section{The appendix: from lines to affine spaces}
 \label{sec:appendix}
@@ -3404,6 +4448,34 @@ common set of at most $e$ coordinates.
 
 \inrocq 
 \rocq{s089}
+
+\begin{example}[The line lemma on the code of Section~\ref{sec:rs}]
+$q=17$, $n=8$, $k=3$, $d=6$, so $e=\lfloor5/3\rfloor=1$ and $e+1=2<17$. The lemma speaks about
+\emph{more than} $e+1=2$ close points on a line. Write $c_0=\RS(4,9,6)=(2,12,0,1,1,10,13,10)$ and
+$c_1=\RS(1,2,3)=(6,0,6,5,2,9,7,7)$; the error of a word is the word minus its nearest codeword.
+
+\smallskip\noindent\emph{Common bad column: every point close.} $x=c_0$ with $5$ in column 2 (error
+$+5$ there), $y=c_1$ with $3$ in column 2 (error $-3$). On the line, $x+\gamma y$ has the error
+$5-3\gamma$ in column 2 and nothing elsewhere: all $17$ points are within distance $1$. The lemma
+applies, and its conclusion holds: both agree with codewords outside the common set $\{2\}$.
+
+\smallskip\noindent\emph{Different bad columns: one close point.} Now $y=c_1$ with $3$ in column 6
+(error $-4$). Then $x+\gamma y$ has the error $5$ in column 2 and $-4\gamma$ in column 6, so it is close
+only for $\gamma=0$. One close point, not more than $2$: the lemma says nothing, and indeed there is
+no common set of one column.
+
+\smallskip\noindent\emph{Exactly $e+1$ close points, no common set.} The threshold cannot be lowered. Take
+$x=c_0+\mathbf e_2+\mathbf e_6$ and $y=c_1+\mathbf e_2+2\mathbf e_6$ ($\mathbf e_j$ the unit vector of column
+$j$):
+\[
+ x=(2,12,1,1,1,10,14,10),\qquad y=(6,0,7,5,2,9,9,7),
+\]
+each at distance $2$ from the code. The error of $x+\gamma y$ is $1+\gamma$ in column 2 and $1+2\gamma$ in
+column 6. It has weight $1$ exactly when one of them vanishes: $\gamma=-1\equiv16$ or
+$\gamma=-2^{-1}=-9\equiv8$. So $x+8y$ and $x+16y$ are close (checked over all codewords: no other $\gamma$
+is), that is $e+1=2$ close points, yet $x$ and $y$ are not even close. With $e+2$ close points this
+cannot happen.
+\end{example}
 
 
 Goal: the same for the affine space $U=m_{\mathsf{prox}}+\mathrm{span}(\mathit{row}_1,\dots,\mathit{row}_R)$, assuming
@@ -3425,6 +4497,37 @@ more than an $(e+2)/|\F|$ fraction of $U$ is close.
   So all rows agree with codewords outside one set of at most $e$ coordinates, contradicting the hypothesis
   of the proximity lemma.
 \end{enumerate}
+
+\begin{example}[The three steps with numbers]
+Same code, two rows, so $U=m_{\mathsf{prox}}+\gamma_0\mathit{row}_0+\gamma_1\mathit{row}_1$ has
+$|U|=17^2=289$ points. The assumption is that more than $(e+2)/|\F|=3/17$ of $U$, that is more than $51$
+points, are close.
+
+\smallskip\noindent\emph{Step 1, the count.} Through a point $u$ pass $(289-1)/16=18$ lines, each with
+$16$ further points. If each line had at most $e+1=2$ close points besides $u$, at most
+$1+18\cdot2=37$ points would be close; the formula of step 1 gives the same,
+$\tfrac{2}{16}\cdot\tfrac{288}{289}+\tfrac1{289}=\tfrac{36+1}{289}$. Since $37\le51$, more than $51$ close
+points force a line through $u$ with at least $3$ close points, and by the line lemma $u$ is close.
+
+\smallskip\noindent\emph{The two proximity examples.} With the rows of the proximity example of
+Section~\ref{sec:opening-lemmas} and $m_{\mathsf{prox}}$ a codeword:
+\begin{itemize}[leftmargin=1.2em,nosep]
+\item bad columns 2 and 6: $33$ close points, fewer than $51$; the assumption fails and nothing is
+  claimed;
+\item both bad columns equal to 2: all $289$ points are close, the assumption holds.
+\end{itemize}
+
+\smallskip\noindent\emph{Steps 2 and 3, in the second case.} The error of the point
+$m_{\mathsf{prox}}+\gamma_0\mathit{row}_0+\gamma_1\mathit{row}_1$ is $5\gamma_0-3\gamma_1$ in column 2 and
+$0$ elsewhere. The errors form an affine (here linear) space, as step 2 says, and the union of their
+supports is $\{2\}$, of size $1\le e$, as step 3 concludes: both rows agree with codewords outside
+column 2.
+
+\smallskip\noindent\emph{Step 3, in the first case.} There the error of a point is $5\gamma_0$ in
+column 2 and $-4\gamma_1$ in column 6. The union of the supports is $\{2,6\}$, two columns, more than
+$e$; and the combination $\gamma_0=\gamma_1=1$ is non-zero on both, of weight $2>e$. This is the
+contradiction of step 3: such a space cannot be mostly close, which matches the count of $33$.
+\end{example}
 
 \inrocq Step 2 of the paper is replaced by an induction on the rows (\texttt{affine\_decode}).
 \rocq{s090}
@@ -3603,28 +4706,87 @@ Rocq program for every definition and a statement for every lemma and theorem.
 \begin{example}[The quadratic test over $\Z_{17}$]
 Take one row pair for (Q3b), $W_2\odot W=W$, with $\ell=2$ data entries, $t=1$ hiding point and
 $n=8$ code points: data points $\zeta_1=1$, $\zeta_2=2$, hiding point $\zeta_3=3$, code points
-$\eta=4,5,\dots,11$.
+$\eta=4,5,\dots,11$. So $k=3$, and products have degree $\le 2k-2=4$.
 
-\emph{Honest prover.} $w=(1,16)$ (that is, $(1,-1)$) and $W_2=w\odot w=(1,1)$. With hiding values $5$
-and $9$:
-\[
-  P_w=11+3X+4X^2,\qquad P_{w_2}=9+5X+4X^2 .
-\]
-(Check: $P_w(1)=18\equiv1$, $P_w(2)=33\equiv16$, $P_w(3)=56\equiv5$.) The codewords at $\eta=4..11$ are
-\[
-  P_w:\ (2,7,3,7,2,5,16,1),\qquad P_{w_2}:\ (8,15,13,2,16,4,0,4).
-\]
-With $r=1$ and no mask, $P_0=P_{w_2}P_w-P_w=3+11X+6X^2+15X^3+16X^4$. It vanishes at the data points:
-$P_0(1)=P_0(2)=0$. At the code points it takes the values $(14,13,2,7,13,15,1,3)$, which is exactly
-$\mathrm{col}_j[w_2]\cdot\mathrm{col}_j[w]-\mathrm{col}_j[w]$ column by column; for $\eta=4$:
-$8\cdot2-2=14$. Every check passes.
+\smallskip\noindent\emph{Honest data.} $w=(1,16)$ (that is, $(1,-1)$) and $W_2=w\odot w=(1,1)$. The
+hiding values are $5$ for $w$ and $9$ for $W_2$.
 
-\emph{Cheating prover.} Now $w=(2,16)$, which is not ternary, and $W_2=(4,1)$. The true
-$P_0=16X+12X^2+12X^4$ has $P_0(1)=6\ne0$. To pass the first check, the prover must send some
-polynomial of degree $\le4$ that vanishes at $1$ and $2$; it differs from $P_0$, and two different
-polynomials of degree $\le4$ agree on at most $4$ of the $8$ code points. So each opened column
-exposes the cheat with probability at least $1/2$, and $t$ columns let it through with probability
-at most $2^{-t}$.
+\smallskip\noindent\emph{Row polynomials by interpolation.} The Lagrange polynomials for the points
+$1,2,3$:
+\begin{align*}
+ L_1&=\tfrac{(X-2)(X-3)}{(1-2)(1-3)}=\tfrac{6-5X+X^2}{2}=9\,(6+12X+X^2)\equiv3+6X+9X^2,\\
+ L_2&=\tfrac{(X-1)(X-3)}{(2-1)(2-3)}=-(3-4X+X^2)\equiv14+4X+16X^2,\\
+ L_3&=\tfrac{(X-1)(X-2)}{(3-1)(3-2)}=9\,(2-3X+X^2)\equiv1+7X+9X^2
+\end{align*}
+($2^{-1}=9$). Then
+\begin{align*}
+ P_w&=1\cdot L_1+16\cdot L_2+5\cdot L_3=(3+224+5,\ 6+64+35,\ 9+256+45)\equiv11+3X+4X^2,\\
+ P_{w_2}&=1\cdot L_1+1\cdot L_2+9\cdot L_3=(3+14+9,\ 6+4+63,\ 9+16+81)\equiv9+5X+4X^2 .
+\end{align*}
+(Check: $P_w(1)=18\equiv1$, $P_w(2)=33\equiv16$, $P_w(3)=56\equiv5$.)
+
+\smallskip\noindent\emph{Codewords} at $\eta=4,\dots,11$ (for example $P_w(4)=11+12+64=87\equiv2$):
+\begin{center}\small
+\begin{tabular}{@{}l*{8}{c}@{}}
+\toprule
+$\eta$ & 4&5&6&7&8&9&10&11\\
+\midrule
+$P_w(\eta)$ & 2&7&3&7&2&5&16&1\\
+$P_{w_2}(\eta)$ & 8&15&13&2&16&4&0&4\\
+$P_{w_2}P_w-P_w$ & 14&13&2&7&13&15&1&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+(last row column by column, e.g.\ $\eta=4$: $8\cdot2-2=14$).
+
+\smallskip\noindent\emph{The combination.} With $r=1$ and no mask,
+$P_{w_2}P_w=14+14X+10X^2+15X^3+16X^4$, so
+\begin{align*}
+ P_0=P_{w_2}P_w-P_w&=(14-11)+(14-3)X+(10-4)X^2+15X^3+16X^4\\
+ &=3+11X+6X^2+15X^3+16X^4 .
+\end{align*}
+It vanishes at the data points: $P_0(1)=3+11+6+15+16=51\equiv0$ and $P_0(2)=0$; at the hiding point
+$P_0(3)=6$ (the hiding values are not constrained). Evaluated at the code points it gives the last
+row of the table, so every column check passes.
+
+\smallskip\noindent\emph{Cheating prover.} Now $w=(2,16)$, which is not ternary, and $W_2=(4,1)$, with
+the same hiding values. Then $P_w=14+9X+13X^2$, $P_{w_2}=1+6X+14X^2$, and the true
+$P_0=16X+12X^2+12X^4$ has $P_0(1)=16+12+12=40\equiv6\ne0$: at the first data point $2\cdot4-2=6$,
+which is $w^3-w$ for $w=2$. To pass the first check, the prover must send some polynomial of degree
+$\le4$ that vanishes at $1$ and $2$; it differs from $P_0$, and two different polynomials of degree
+$\le4$ agree on at most $4$ of the $8$ code points. So each opened column exposes the cheat with
+probability at least $1/2$, and $t$ columns let it through with probability at most $2^{-t}$.
+\end{example}
+
+\begin{example}[The linear test over $\Z_{17}$]
+Same points and the same row $w=(1,16)$, $P_w=11+3X+4X^2$. The statement is one linear equation
+$x_1+2x_2=b$ with $b=1+32=33\equiv16$; so $A=(1,2)$, and with $r=1$, $a=(1,2)$.
+
+\smallskip\noindent\emph{The polynomial $R$.} Degree $<3$, with $R(1)=1$, $R(2)=2$ and $R(3)=0$ at the
+hiding point: $R=1\cdot L_1+2\cdot L_2=(3+28,\ 6+8,\ 9+32)\equiv14+14X+7X^2$.
+
+\smallskip\noindent\emph{The mask.} A random $m_{\mathsf{lin}}$ of degree $<2k-1=5$ whose values at
+$1,2,3$ sum to $0$; here $m_{\mathsf{lin}}=7X+5X^2+X^3+3X^4$, with values $16,5,13$ (sum $34\equiv0$).
+
+\smallskip\noindent\emph{The prover's polynomial.} $R\,P_w=1+9X+5X^2+9X^3+11X^4$ and
+\[
+ q=m_{\mathsf{lin}}+R\,P_w=1+16X+10X^2+10X^3+14X^4 .
+\]
+\emph{Sum check.} $q(1)=16+1\cdot1=17\equiv0$, $q(2)=5+2\cdot16=37\equiv3$, $q(3)=13+0\cdot5=13$; sum
+$16=b$. \checkmark\ The mask contributes $0$, $R$ is $0$ at the hiding point, and at the data points
+$R\,P_w$ gives $a_cx_c$.
+
+\smallskip\noindent\emph{Column check.} At $\eta=4$: $m_{\mathsf{lin}}(4)=5$, $R(4)=12$,
+$\mathrm{col}_4[w]=P_w(4)=2$, and $5+12\cdot2=29\equiv12=q(4)$. \checkmark\ All eight:
+$q(\eta)=(12,12,4,9,10,3,14,14)$.
+
+\smallskip\noindent\emph{A cheater} claims $b=15$. The honest $q$ sums to $16$, so it must send another
+$q'$. Adding a constant $\delta$ changes the sum by $3\delta$, so $\delta=-3^{-1}=-6\equiv11$ works, but
+then $q'$ differs from $q$ at all eight code points. Its best choice: a difference
+$D=\lambda(X-4)(X-5)(X-6)(X-7)$, zero at four code points. Its values at $1,2,3$ are
+$360\lambda,120\lambda,24\lambda$, sum $504\lambda\equiv11\lambda$; for a sum of $-1$, $\lambda=-11^{-1}=-14\equiv3$.
+Then $q'=q+D$ passes the sum check and agrees with $q$ at $\eta=4,5,6,7$ only: one opened column catches
+it with probability $1/2$, as for the quadratic test.
 \end{example}
 
 \subsection{The whole protocol}
@@ -3888,6 +5050,52 @@ $\Zq$; its proof uses only that the multiplicities differ by a non-zero element 
 for vectors and tags in $\F$ as long as $\tau<p$.
 \end{proof}
 
+\begin{example}[{$\mathsf{CS}(\kappa)$ for the two-ciphertext shuffle modulo 17}]
+Take $\F=\Z_{17}$ and the mini statement of Section~\ref{sec:rerand}: $N=4$, $\tau=2$, inputs
+$c_0,c_1$, outputs $\ch_0=c_1+\mathrm{Enc}(0;w_1)$ and $\ch_1=c_0+\mathrm{Enc}(0;w_0)$. So
+$\sigma(0)=1$, $\sigma(1)=0$ and $s=(1,0)$. The two rows of $W\in\F^{2\times12}$ are
+$\coeff(w_0)$ and $\coeff(w_1)$, written as $(r\,|\,e_1\,|\,e_2)$:
+\[
+  W_0=(0,1,0,0\,|\,{-1},0,0,1\,|\,1,0,{-1},0),\qquad W_1=({-1},0,0,0\,|\,0,0,0,0\,|\,1,0,0,0).
+\]
+Every entry is ternary, so (Q3a) and (Q3b) hold with $V=W\odot W$: for $w=-1$, $V=1$ and
+$1\cdot(-1)=-1$; for $w=1$, $V=1$ and $1\cdot1=1$; for $w=0$, both sides are $0$.
+
+\emph{The challenge.} $\kappa$ is the one of the bare run: $\rho=(3,7,1,10\,|\,5,2,11,4)$,
+$\alpha=1$, $\beta=7$. Then
+\[
+  \rho'=(7,2,1,12\,|\,6,14,2,3\,|\,10,4,5,8),\qquad \zpub=(16,6),\qquad \zh=(9,3).
+\]
+\emph{(L1).} $\ip{\rho'}{W_0}=2+14+5=21=4$: the three blocks give $2$ (from $X$), $-6+3=14$ and
+$10-5=5$. $\ip{\rho'}{W_1}=-7+10=3$. The prover sets $h_i=\zpub_i+\ip{\rho'}{W_i}+\beta i-\alpha$:
+\[
+  h_0=16+4+0-1=19=2,\qquad h_1=6+3+7-1=15 .
+\]
+So $h_i-\ip{\rho'}{W_i}$ is $2-4=15$ and $15-3=12$, which is the right-hand side
+$\mathbf b=(\zpub_0-\alpha,\ \zpub_1+\beta-\alpha)=(15,12)$.
+
+\emph{(Q1), (Q2).} $u=(1/2,1/15)=(9,8)$: $2\cdot9=18=1$ and $15\cdot8=120=7\cdot17+1$.
+$\hh_j=\zh_j+\beta s_j-\alpha$ is $\hh_0=9+7-1=15$ and $\hh_1=3+0-1=2$, so $\uh=(8,9)$.
+
+\emph{(L2).} $u_0+u_1-\uh_0-\uh_1=9+8-8-9=0$. As the proof says, $\hh_j=h_{\sigma(j)}$:
+$\hh_0=h_1$ and $\hh_1=h_0$.
+
+\emph{A wrong permutation table.} Keep $W$ and change $s$ to $s'=(0,1)$, which says that $\ch_0$ came
+from $c_0$. Then $(W,s')$ is not a witness. Now $\hh'=(9+0-1,\ 3+7-1)=(8,9)$, and $\uh'=(1/8,1/9)=(15,2)$.
+(L2) asks $9+8=15+2$, that is $0=0$ (both sides are $17$). So this $\kappa$ is one of the bad
+challenges of Proposition~\ref{prop:m1-cs}: it happens because $h_0+h_1=0$ and $\hh'_0+\hh'_1=0$,
+so both sums of inverses are $0$. Keep $\rho$ and count over all $289$ pairs $(\alpha,\beta)$ with
+non-zero denominators. The script finds $29$ pairs for which (L2) holds with $s'$. The two
+multisets of projected pairs, $\{(3,0),(9,1)\}$ and $\{(9,0),(3,1)\}$, are different. So the
+numerator of the difference of the two sums is a non-zero polynomial in $(\alpha,\beta)$ of degree at
+most $2\tau-1=3$. That gives at most $3\cdot17=51$ such pairs, the $(2\tau-1)/|\F|$ of the
+proposition.
+
+\emph{A non-ternary entry.} Put $w=2$ in a cell of $W$. (Q3a) forces $V=4$, and (Q3b) then reads
+$4\cdot2=2$, that is $8=2$, which is false for every $\kappa$. This is Case~1 of the proof:
+$w^3=w$ fails because $2^3-2=6\ne0$.
+\end{example}
+
 \inrocq The constraint system is a predicate on six tables. The honest tables are programs, and
 \texttt{abort} is the test of step~3 of the protocol below. The hypothesis $\tau<p$ is written as
 ``$1,\dots,\tau$ are non-zero in $\F$'', as in \texttt{logder\_count}.
@@ -3912,6 +5120,26 @@ d}(\eta_j)\ne0$ for all $j$. (P1)--(P3) are used for soundness, (P1) and (P4) fo
 
 \inrocq (P1) also records $\ell\ge1$ and $t\ge1$. (P2) and (P3) are written without subtraction.
 \rocq{m1-par}
+
+\begin{example}[Toy parameters over $\Z_{17}$]
+Take $\ell=2$, $t=1$, $k=3$, $n=8$, $e=1$, $\nq=1$, with data points $\zeta_1,\zeta_2=1,2$, hiding
+point $\zeta_3=3$ and code points $\eta_1,\dots,\eta_8=4,\dots,11$, as in Section~\ref{sec:simple}.
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+\item (P1): $1,\dots,11$ are $11$ distinct elements of $\Z_{17}$, and none of $4,\dots,11$ is $0$.
+\item (P2): $2e=2<n-k+1=6$.
+\item (P3): $e+2k-2=5<8$.
+\item (P4): $\nq=1\le t=1$ and $k=3\ge2t-1=1$.
+\end{itemize}
+$Z_{\mathsf d}=(X-1)(X-2)=X^2-3X+2=2+14X+X^2$. At the code points:
+\begin{center}\small
+\begin{tabular}{@{}c|cccccccc@{}}
+$\eta$ & 4&5&6&7&8&9&10&11\\\hline
+$Z_{\mathsf d}(\eta)$ & 6&12&3&13&8&5&4&5
+\end{tabular}
+\end{center}
+For example $Z_{\mathsf d}(6)=5\cdot4=20=3$ and $Z_{\mathsf d}(11)=10\cdot9=90=5$. None is $0$, as
+(P1) promises. These parameters are far too small for security (Example~\ref{ex:m1-bound} below).
+\end{example}
 
 \begin{lemma}[Interpolation]\label{lem:m1-interp}
 For distinct $x_1,\dots,x_d\in\F$ and any $y_1,\dots,y_d\in\F$ there is exactly one polynomial $P$ of
@@ -3982,6 +5210,29 @@ size). Rocq: the analogous statements for the paper's code are \texttt{rs\_hidin
 \inrocq
 \rocq{m1-hide}
 
+\begin{example}[One row, encoded, and why one column hides it]\label{ex:m1-row}
+The first block of $W_0$ holds $(W_{0,0},W_{0,1})=(0,1)$. With hiding value $r=5$, $P_{x,r}$ is the
+polynomial of degree $<3$ with $P(1)=0$, $P(2)=1$, $P(3)=5$. With the Lagrange polynomials of
+Section~\ref{sec:simple}, $L_1=3+6X+9X^2$, $L_2=14+4X+16X^2$ and $L_3=1+7X+9X^2$:
+\[
+  P=0\cdot L_1+1\cdot L_2+5\cdot L_3=(14+5)+(4+35)X+(16+45)X^2=2+5X+10X^2 .
+\]
+Check: $P(1)=17=0$, $P(2)=2+10+40=52=1$, $P(3)=2+15+90=107=5$. The row sent is
+\[
+  \mathrm{enc}(P)=(P(4),\dots,P(11))=(12,5,1,0,2,7,15,9);
+\]
+for example $P(4)=2+20+160=182=10\cdot17+12$.
+
+\emph{Hiding with $J=\{\eta_3\}=\{6\}$.} $P_{x,r}(6)=x_1L_1(6)+x_2L_2(6)+rL_3(6)$, where
+$L_2(6)=\frac{(6-1)(6-3)}{(2-1)(2-3)}=-15=2$ and $L_3(6)=\frac{(6-1)(6-2)}{(3-1)(3-2)}=10$. With
+$x=(0,1)$ the opened value is $2+10r$. Since $10\ne0$, as $r$ runs over $\Z_{17}$ the value runs
+over all of $\Z_{17}$, each value once; $r=5$ gives $52=1$, the third entry above. With $x=(1,1)$ the
+value would be $L_1(6)+2+10r=8+10r$ ($L_1(6)=\frac{4\cdot3}{2}=6$), again each value once. So one
+opened column says nothing about $x$. This is the lemma with $|J|=t=1$. With two opened columns,
+$|J|>t$, the two values are two affine equations in the single unknown $r$. Eliminating $r$ leaves
+one linear equation in $x$, so the data would leak.
+\end{example}
+
 \subsection{The committed matrix and the constraints on rows}
 
 For simplicity assume $\ell$ divides $\tau$ and $3N$. (Otherwise pad: an unused cell of $W$ or $V$
@@ -4009,6 +5260,29 @@ are the numbers of blocks. \texttt{data1} and \texttt{data2} give the data of ea
 tables, and \texttt{tabW}, \dots, \texttt{tabUh} read tables back from the data of the rows; the
 extractor uses \texttt{tabW} and \texttt{tabS}.
 \rocq{m1-rows}
+
+\begin{example}[The 33 rows of the toy matrix]
+With $\tau=2$, $3N=12$, $\ell=2$, no padding is needed. Write $\mathrm{row}_{W,i,b}$ for block $b$ of
+row $i$ of $W$; it holds $(W_{i,2b},W_{i,2b+1})$.
+\begin{center}\small
+\begin{tabular}{@{}lllr@{}}
+\toprule
+phase & rows & data & number\\
+\midrule
+1 & $\mathrm{row}_{W,i,b}$, $i<2$, $b<6$ & $(W_{i,2b},W_{i,2b+1})$ & $3\tau N/\ell=12$\\
+1 & $\mathrm{row}_{V,i,b}$ & $(V_{i,2b},V_{i,2b+1})$ & $12$\\
+1 & $\mathrm{row}_s$ & $(s_0,s_1)=(1,0)$ & $\tau/\ell=1$\\
+2 & $\mathrm{row}_h,\ \mathrm{row}_u,\ \mathrm{row}_{\uh}$ & $(2,15)$, $(9,8)$, $(8,9)$ & $3$\\
+2 & $m_{\mathsf{prox}},m_a,m_b,m_c,m_d$ & masks & $5$\\
+\midrule
+ & & total $m=6\tau N/\ell+4\tau/\ell+5$ & $33$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example $\mathrm{row}_{W,0,2}$ holds $(W_{0,4},W_{0,5})=(-1,0)$, the first two coefficients of
+$e_{1,0}=-1+X^3$. $\mathcal I$ has $32$ rows, all except $m_{\mathsf{prox}}$. $\mathcal I_0$ has the
+$28$ data rows. The committed matrix is $33\times8$, that is $264$ elements of $\F$.
+\end{example}
 
 \begin{definition}[Row expressions]\label{def:m1-expr}
 A \emph{row expression} is $\Xi=G+\sum_{i\in\mathcal I_0}g_i\cdot\mathrm{row}_i$ with a public
@@ -4050,6 +5324,28 @@ data, read as tables by Definition~\ref{def:m1-rows}, satisfy $\mathsf{CS}(\kapp
 \inrocq \texttt{quad kp th} is the triple number $\theta$, \texttt{Acoef} is the matrix $A$ as a
 function, and \texttt{rows\_CS} is the last sentence of the definition.
 \rocq{m1-rowcs}
+
+\begin{example}[The toy constraints, on rows]\label{ex:m1-rowcs}
+\emph{Quadratic.} $n_Q=2\tau/\ell+6\tau N/\ell=1+1+12+12=26$ triples. Number them $\theta=0$ (Q1),
+$\theta=1$ (Q2), $\theta=2,\dots,13$ (Q3a for $\mathrm{row}_{W,0,0},\dots,\mathrm{row}_{W,1,5}$) and
+$\theta=14,\dots,25$ (Q3b, same order). The only triple with a public polynomial is (Q2). Its $G_0$ has
+degree $<2$ with $G_0(1)=\zh_0=9$ and $G_0(2)=\zh_1=3$, so $G_0=15+11X$ (slope $3-9=-6=11$,
+intercept $9-11=15$). The second expression of the triple is
+\[
+  \Xi^y_1=G_0+7\,\mathrm{row}_s-1,\qquad \Xi^y_1[P](1)=9+7\cdot1-1=15,\qquad \Xi^y_1[P](2)=3+7\cdot0-1=2,
+\]
+which is $\hh=(15,2)$. With $\uh=(8,9)$ at the data points, the triple holds: $8\cdot15=120=1$ and
+$9\cdot2=18=1$.
+
+\emph{Linear.} $A$ has $\tau+1=3$ rows. Row $0$ is (L1)$_0$: coefficient $1$ at cell $(\mathrm{row}_h,1)$,
+and $-\rho'_a$ at the cell of $W_{0,a}$. For instance the cells of $\mathrm{row}_{W,0,0}$ get
+$(-7,-2)=(10,15)$. Row $1$ is (L1)$_1$: $1$ at $(\mathrm{row}_h,2)$ and $-\rho'_a$ on
+$\mathrm{row}_{W,1,\cdot}$. Row $2$ is (L2): $+1$ on both cells of $\mathrm{row}_u$, $-1$ on both cells
+of $\mathrm{row}_{\uh}$. With the honest data,
+\[
+  A\,x=\bigl(2-\ip{\rho'}{W_0},\ 15-\ip{\rho'}{W_1},\ 9+8-8-9\bigr)=(2-4,\ 15-3,\ 0)=(15,12,0)=\mathbf b .
+\]
+\end{example}
 
 \subsection{The protocol}
 
@@ -4136,6 +5432,77 @@ $w^3=w$ for ternary $w$.
 
 \inrocq
 \rocq{m1-compl}
+
+\begin{toyrun}[{$\Pi_1$ on the two-ciphertext shuffle, over $\Z_{17}$}]
+The statement, witness and $\kappa$ are those of the $\mathsf{CS}(\kappa)$ example. The parameters are
+the toy parameters ($\ell=2$, $t=1$, $k=3$, $n=8$, $\nq=1$). The coins and challenges were drawn
+by a script, which also recomputes every number below.
+
+\emph{Step 1.} $28$ data rows, each with its own $r$. Two of them:
+$\mathrm{row}_{W,0,0}$ (data $(0,1)$, $r=5$) is $(12,5,1,0,2,7,15,9)$, as in
+Example~\ref{ex:m1-row}. $\mathrm{row}_s$ (data $(1,0)$, $r=12$) is $\mathrm{enc}(15+5X+15X^2)$.
+
+\emph{Steps 2--3.} $\kappa=(\rho,1,7)$. The prover aborts only if some $h_i$ or $\hh_j$ is $0$. With
+$\rho$ and $\beta=7$ fixed, $h_i=z_i+7i-\alpha$ is $0$ for $\alpha\in\{3,16\}$, and $\hh_j$ for the
+same two values, because $\hh_j=h_{\sigma(j)}$. So $2$ of the $17$ values of $\alpha$ abort, within the
+bound $2\tau/|\F|=4/17$. With $\alpha=1$ there is no abort. $\mathrm{row}_h$ (data $(2,15)$, $r=16$) is
+$\mathrm{enc}(11+14X+11X^2)=(5,16,15,2,11,8,10,0)$. The masks are
+\[
+ \begin{aligned}
+ M_{\mathsf{prox}}&=2+9X+9X^2, & M_b&=14+4X+9X^2,\\
+ M_c&=11X+11X^2, & M_d&=14+13X+2X^2,
+ \end{aligned}
+\]
+and $M_a=P_{\mu,r_a}$ with $\mu=(12,5)$ (sum $17=0$) and $r_a=15$, which is $M_a=2+10X$: $M_a(1)=12$,
+$M_a(2)=22=5$, $M_a(3)=32=15$. Its degree happens to be $1$.
+
+\emph{Step 4.} $\lambda=(3,5,2)$; $\gamma\in\F^{32}$ and $\lambda'\in\F^{26}$ are random.
+
+\emph{Step 5, the linear test.} $a_{i,c}=\sum_\epsilon\lambda_\epsilon A_{\epsilon,(i,c)}$ is non-zero
+on $15$ rows:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+row & $(a_{i,1},a_{i,2})$ & $R_i$ & reason\\
+\midrule
+$\mathrm{row}_h$ & $(3,5)$ & $1+2X$ & $\lambda_0$ at $h_0$, $\lambda_1$ at $h_1$\\
+$\mathrm{row}_u$ & $(2,2)$ & $2$ & $\lambda_2$\\
+$\mathrm{row}_{\uh}$ & $(15,15)$ & $15$ & $-\lambda_2$\\
+$\mathrm{row}_{W,0,0}$ & $(13,11)$ & $15+15X$ & $-3\cdot(\rho'_0,\rho'_1)=-3\cdot(7,2)$\\
+$\mathrm{row}_{W,1,0}$ & $(16,7)$ & $8+8X$ & $-5\cdot(7,2)$\\
+\multicolumn{4}{@{}l}{\dots\ and the other $10$ rows of $W$}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The prover sends $q=M_a+Z_{\mathsf d}M_b+\sum_iR_iP_i=4+X+14X^2+14X^3+9X^4$, of degree
+$4=k+\ell-1$. At the data points, $q(1)=8$ and $q(2)=12$. They split as $\mu_c+Y(\zeta_c)$ with
+$Y=\sum_iR_iP_i$: $8=12+13$ and $12=5+7$. And $\sum_cY(\zeta_c)=13+7=20=3$ is
+$\sum_{i,c}a_{i,c}x_{i,c}$, which, grouped by rows, is
+\[
+ \underbrace{3\cdot2+5\cdot15}_{h:\ 81=13}\;+\;\underbrace{-3\cdot4-5\cdot3}_{W:\ -27=7}\;+\;
+ \underbrace{2\cdot(9+8)-2\cdot(8+9)}_{u,\uh:\ 0}=20=3 .
+\]
+(V1): $q(1)+q(2)=20=3$, and $\ip{\lambda}{\mathbf b}=3\cdot15+5\cdot12+2\cdot0=105=3$.
+
+\emph{Step 5, the quadratic test.} $p_0=11+16X+10X^2+15X^3+16X^4$, of degree $4=2k-2$. (V2):
+$p_0(1)=68=0$ and $p_0(2)=11+32+40+120+256=459=27\cdot17=0$. Indeed $p_0=Z_{\mathsf d}\cdot(14+12X+16X^2)$.
+
+\emph{Step 5, proximity.} $p=M_{\mathsf{prox}}+\sum_i\gamma_iP_i=9+4X+3X^2$.
+
+\emph{Steps 6--7.} $J=(\eta_3)=(6)$; the prover opens column $3$ of all $33$ rows. Here
+$Z_{\mathsf d}(6)=3$, $6^2=2$, $6^3=12$, $6^4=4$, and the mask entries are $U[a,6]=11$, $U[b,6]=5$,
+$U[c,6]=3$, $U[d,6]=11$, $U[\mathsf{prox},6]=6$.
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+\item (V3p): $p(6)=9+24+3\cdot2=39=5$. The right-hand side is $6+\sum_i\gamma_iU[i,6]=6+16=22=5$.
+\item (V3q): $q(6)=4+6+14\cdot2+14\cdot12+9\cdot4=242=4$. On the right, $\sum_iR_i(6)U[i,6]$ is
+  $R_h(6)U[h,6]=13\cdot15=8$, plus $R_u(6)U[u,6]=2\cdot5=10$, plus $R_{\uh}(6)U[\uh,6]=15\cdot13=8$,
+  plus $3$ from the twelve rows of $W$, which is $29=12$. So the right-hand side is $11+3\cdot5+12=38=4$.
+\item (V3z): $p_0(6)=14$. The $26$ brackets $\Xi^x[6]\Xi^y[6]-\Xi^z[6]$ are not zero at a code point;
+  for $\theta=0$ it is $U[u,6]\,U[h,6]-1=5\cdot15-1=74=6$. Weighted by $\lambda'$ they sum to $6$, and
+  $3\cdot(3+11)+6=48=14$.
+\end{itemize}
+All checks pass.
+\end{toyrun}
 
 \subsection{Soundness}
 
@@ -4273,6 +5640,51 @@ paper. (2) Only the largest of the bounds (a), (b), (c) is needed, not their sum
 statement short. (3) (P3) makes the query terms smaller than $1$. With $n=4k$ and $e<k/2$ the last
 term is below $(5/8)^{\nq}$.
 
+\begin{example}[A non-ternary cheater, and the bound in numbers]\label{ex:m1-bound}
+\emph{The cheater.} In the toy run, the prover puts $W_{0,1}=2$ instead of $1$ (the second data
+symbol of $\mathrm{row}_{W,0,0}$) and $V_{0,1}=4$. It keeps (L1)$_0$ true by recomputing
+$\ip{\rho'}{W_0}=4+2\cdot\rho'_1-\rho'_1=4+2=6$, $h_0=16+6-1=21=4$, $u_0=1/4=13$, and it encodes all
+rows honestly. Then $(W,s)$ is not a witness, and the decoded data violate two constraints:
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+\item (Q3b) for $\mathrm{row}_{W,0,0}$, $\theta=14$, at $\zeta_2$: $\delta_{14,2}=V\cdot w-w=4\cdot2-2=6$.
+  All other $\delta_{\theta,c}$ are $0$ ((Q3a) holds because $V=4=2\cdot2$, and (Q1) because $13\cdot4=52=1$).
+\item (L2): $u_0+u_1-\uh_0-\uh_1=13+8-17=4$, so $A\,x-\mathbf b=(0,0,4)$.
+\end{itemize}
+\emph{Quadratic test.} If the prover sends $p_0=Q'_{\lambda'}$, then by Lemma~\ref{lem:m1-quad}(i),
+$p_0(\zeta_2)=\lambda'_{14}\cdot6$. With the run's $\lambda'_{14}=15$ this is $90=5\ne0$, and (V2)
+rejects. (V2) passes only if $\lambda'_{14}=0$, for $17^{25}$ of the $17^{26}$ vectors $\lambda'$, a
+fraction $1/17$. If it sends some other $p_0$ that vanishes at $1,2$, then $p_0-Q'_{\lambda'}$ is
+non-zero of degree $\le4$. It vanishes at most at $4$ of the $8$ code points, and the decoding errors
+add $e=1$, so the single query passes with probability at most $5/8$.
+
+\emph{Linear test.} Here $S_a=\mu_1+\mu_2$ was fixed before $\lambda$. (V1) with $q=Q_\lambda$ becomes
+$4\lambda_2=-S_a$, one value of $\lambda_2$ out of $17$. With the honest mask ($S_a=0$) and the run's
+$\lambda_2=2$, $4\cdot2=8\ne0$: rejected. Either test alone already catches this cheater, and the
+theorem only needs one of them.
+
+\emph{The bound for the toy parameters.} The five terms are
+\[
+  \frac{3}{17}+\frac{8}{17}+\Bigl(1-\frac{2}{8}\Bigr)^1+\frac{2}{17}+2\Bigl(\frac58\Bigr)^1
+  =\frac{13}{17}+\frac34+\frac54=\frac{47}{17}\approx2.76,
+\]
+with $\epsprox=n/|\F|=8/17$. A bound above $1$ says nothing. The toy run shows the mechanics, not
+security.
+
+\emph{The bound at scale (an estimate from the formula; no protocol was run).} With
+$|\F|=q^2\approx2^{156}$, the terms with $|\F|$ in the denominator are negligible, so $\nq$ is chosen
+from the two query terms. Take $k=1024$ and $n=4k=4096$.
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+\item $e=k/2-1=511$, as in Remark~(3): the bases are $1-512/4096=7/8$ and $2557/4096\approx0.624$.
+  Reaching $2^{-128}$ needs $\nq=665$. Then (P4) needs $t\ge665$ and $k\ge2t-1=1329>1024$, so this
+  choice fails.
+\item $e=k=1024$: (P2) $2048<3073$ and (P3) $3070<4096$ hold. Both bases are about $3/4$
+  ($3071/4096$ and $3070/4096$). $\nq=312$ gives $(3071/4096)^{312}+2(3070/4096)^{312}\approx2^{-128.15}$,
+  and (P4) holds with $t=312$, $\ell=712$.
+\end{itemize}
+With $n=4k$ the two bases are equal near $e=k$. A radius that balances the two query terms is
+much better here than the small $e$ of the remark.
+\end{example}
+
 \subsection{Zero knowledge}
 
 \begin{lemma}[Mask of the linear test]\label{lem:m1-maska}
@@ -4374,6 +5786,39 @@ drawn for the first of them (\texttt{firstocc}).
 \rocq{m1-sim}
 \rocq{m1-zk}
 
+\begin{example}[The two masks and the simulator, in the toy run]
+\emph{Mask of the linear test.} Divide the run's $q$ by $Z_{\mathsf d}$:
+\[
+  q=4+X+14X^2+14X^3+9X^4=Z_{\mathsf d}\cdot(7X+9X^2)+(4+4X).
+\]
+The remainder $q_0=4+4X$ carries the values $q(1)=8$, $q(2)=12$. Without $\mu$ they would be
+$Y(\zeta_c)=(13,7)$, which depend on $h_0$, $h_1$ and $\ip{\rho'}{W_i}$, so on the witness. With
+$\mu=(12,5)$ they are $(13+12,7+5)$. Since $\mu$ is uniform among vectors with sum $0$, the pair
+$(q(1),q(2))$ is uniform among pairs with sum $3=\ip{\lambda}{\mathbf b}$: it reveals only what (V1)
+checks. The quotient $7X+9X^2$ is $M_b$ plus a fixed polynomial, so it is uniform.
+
+\emph{Mask of the quadratic test, with $t=1$.} Then $X^{t-1}=1$ and $g=p_0/Z_{\mathsf d}=14+12X+16X^2$
+has degree $\le k+t-2=2$. The map $\Phi:(M_c,M_d)\mapsto(M_c+M_d,\ M_c(6))$ goes from $\F^6$ to
+$\F^3\times\F$. In coordinates, $M_c=c_0+c_1X+c_2X^2$ goes to $(c_0,c_1,c_2;\ c_0+6c_1+2c_2)$ (as
+$6^2=2$), and $M_d$ to $(d_0,d_1,d_2;\ 0)$. The script finds rank $4$, so each of the $17^4$ values is
+taken by exactly $17^2=289$ pairs. The proof's kernel is $K=\{(-D,D):\deg D\le k-t=2\}$, on which the
+second component is $-D(6)$, which takes every value. In the run, $M_c+M_d=14+7X+13X^2$ and
+$U[c,6]=M_c(6)=3$.
+
+\emph{The simulator}, for the same statement and challenges, opens one column ($J^*=\{6\}$):
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt]
+\item It draws $U[i,6]$ uniformly for the $28$ data rows and for $a$, $c$: here $U[a,6]=13$, $U[c,6]=4$.
+\item It draws $p=3+9X+5X^2$, then $q=11+6X+11X^2+3X^3+2X^4$ with $q(1)+q(2)=16+4=20=3$, then
+  $g=1+6X+15X^2$, and sets $p_0=Z_{\mathsf d}\,g=2+9X+13X^2+12X^3+15X^4$.
+\item It solves (V3q) for $U[b,6]$. With $q(6)=11$ and $\sum_iR_i(6)U[i,6]=5$ on its random data
+  columns, $11=13+3\,U[b,6]+5$ gives $U[b,6]=-7/3=10\cdot6=60=9$. Then it solves (V3z):
+  $p_0(6)=3\cdot g(6)=3\cdot16=14$, the bracket sum on its column is $14$, so
+  $3(4+U[d,6])=0$ and $U[d,6]=-4=13$. Finally (V3p) gives $U[\mathsf{prox},6]=10$.
+\end{enumerate}
+The verifier accepts this view: (V1) by the choice of $q$, (V2) because $Z_{\mathsf d}\mid p_0$, (V3)
+by construction. The simulator never used $W$, $s$ or $\sigma$.
+\end{example}
+
 \noindent\emph{From honest-verifier to full zero knowledge.} After Fiat--Shamir the challenges are
 hash outputs, and the simulator programs the random oracle, as in the paper's Theorem~6.1
 (Section~\ref{sec:fs}). The salted leaves of the Merkle tree hide the unopened columns, as in
@@ -4392,6 +5837,15 @@ number of large rows and (P3) forces a rate below $1/2$.
 every opened $j$. $R_i$ is given by its $\ell$ values at the data points, so one evaluation costs
 $O(\ell)$ operations (barycentric formula), and the total is $O(\nq\cdot\tau N)$. The paper's verifier
 avoids this factor $\nq$ by using tensor-structured claims.
+
+\begin{example}[Size and verifier work of the toy run]
+$m=6\cdot2\cdot4/2+4\cdot2/2+5=24+4+5=33$ rows. The proof holds $p,q,p_0$ with $3+5+5=13=4k+\ell-1$
+field elements, plus one opened column of $33$ elements with a Merkle path of $\log_28=3$ hashes. That
+is $46$ elements of $\Z_{17}$, against $264$ entries in the matrix. The ratio is poor at this size,
+because $\nq\,m=33$ is much larger than $k=3$; balancing $k$ against $\nq\,m$ is what the paragraph
+above describes. For (V3q) the verifier evaluated $R_i(6)$ for the $15$ rows with $a_{i,\cdot}\ne0$
+(each from its $\ell=2$ values), which is the $O(\nq\,\tau N)$ term with $\nq=1$.
+\end{example}
 
 \paragraph{What to formalise, in order.}
 \begin{center}\small
@@ -4484,6 +5938,20 @@ The paper's construction has no such requirement: multilinear extensions live on
 exists in every field. This is one reason the paper took the multilinear route.
 \end{caution}
 
+\begin{example}[The domains of the two-ciphertext shuffle over $\Z_{17}$]\label{ex:m2-dom}
+The mini statement has $\tau=2$, $N=4$, so $n=8$. In $\Z_{17}$, $\omega=2$ has order exactly $8$:
+$2^4=16=-1\ne1$ and $2^8=1$. So (D1) holds, because $8\mid16=17-1$. (D2) holds: $17\nmid8$ and $\tau=2$.
+\[
+  H=\{2^0,\dots,2^7\}=\{1,2,4,8,16,15,13,9\},\qquad \omega_\tau=2^4=16=-1,\qquad H_\tau=\{1,-1\}.
+\]
+$Z_H=X^8-1$ and $Z_\tau=X^2-1$, and indeed $Z_\tau(X^4)=X^8-1$. Raising to the power $4$ sends
+$1,4,16,13$ (even powers of $\omega$) to $1$ and $2,8,15,9$ to $-1$. For example $2^4=16=-1$ and
+$4^4=256=1$. The verifier's last challenge is drawn from $\F^\circ=\{z\ne0:z^8\ne1\}$. In $\Z_{17}$,
+$z^8=\pm1$ for every $z\ne0$, and $z^8=1$ exactly for the $8$ squares. So $\F^\circ$ is the set of the
+$8$ non-squares $\{3,5,6,7,10,11,12,14\}$, and $|\F^\circ|=8=|\F|-n-1$: the bound used in the
+soundness proof is exact here.
+\end{example}
+
 \begin{definition}[Tables as polynomials]\label{def:m2-tab}
 A table $f:H\to\F$ is identified with the polynomial of degree $<n$ taking these values
 (Lemma~\ref{lem:m1-interp}); likewise on $H_\tau$ with degree $<\tau$. The witness is laid out as
@@ -4496,6 +5964,24 @@ every cell of ballot $i$ to the point of $H_\tau$ that carries ballot $i$.
 
 \inrocq \texttt{ipol m w f} interpolates the table $j\mapsto f(j)$ on the powers of $w$.
 \rocq{m2-tab}
+
+\begin{example}[The witness as three tables on $H$]
+The re-randomisers are $w_0=(X,\,-1+X^3,\,1-X^2)$ and $w_1=(-1,0,1)$. Cell $(y,i)$ sits at
+$\omega^{2y+i}$:
+\begin{center}\small
+\begin{tabular}{@{}l|cccccccc@{}}
+$(y,i)$ & $(0,0)$&$(0,1)$&$(1,0)$&$(1,1)$&$(2,0)$&$(2,1)$&$(3,0)$&$(3,1)$\\
+point $\omega^{2y+i}$ & 1&2&4&8&16&15&13&9\\\hline
+$W_1$: $r_i[y]$ & 0&$-1$&1&0&0&0&0&0\\
+$W_2$: $e_{1,i}[y]$ & $-1$&0&0&0&0&0&1&0\\
+$W_3$: $e_{2,i}[y]$ & 1&1&0&0&$-1$&0&0&0
+\end{tabular}
+\end{center}
+The columns at $1,4,16,13$ belong to ballot $0$ and those at $2,8,15,9$ to ballot $1$. Their fourth
+powers are $1=\omega_\tau^0$ and $-1=\omega_\tau^1$, as the definition says. Interpolated, $W_1$ has
+degree $7$: $W_1=9X+11X^2+5X^3+13X^4+7X^5+10X^6+13X^7$. For example $W_1(1)=9+11+5+13+7+10+13=68=0$.
+The permutation table is $\sigma(1)=s_0=1$, $\sigma(-1)=s_1=0$, so $\sigma=(1+X)/2=9+9X$.
+\end{example}
 
 \subsection{Tools}\label{sec:m2-tools}
 
@@ -4554,6 +6040,22 @@ lemmas above are stated with it: ``$Z_H$ divides $P$'' is ``the remainder is zer
 \rocq{m2-div}
 \rocq{m2-tools}
 
+\begin{example}[The tools with $H=\langle2\rangle\subset\Z_{17}$]
+\emph{Sums over $H$.} $\sum_{x\in H}x=1+2+4+8+16+15+13+9=68=0$. The geometric sum is
+$(2^8-1)/(2-1)=0$. The same holds for $j=1,\dots,7$, and $\sum_Hx^8=8$. So for a polynomial $g$ of
+degree $<8$, $\sum_Hg=8\,g(0)$. For $g=W_1$ above, $g(0)=0$ and $\sum_HW_1=0-1+1=0$.
+
+\emph{Univariate sumcheck.} In the run below, $F$ has degree $15$. Division by $X^8-1$ folds
+coefficient $j+8$ onto coefficient $j$ (the Rocq program of the block above). The remainder $g_S$
+has $g_S(0)=5$, so $\sum_HF=8\cdot5=40=6$, and a direct sum of the eight values gives $6$ too.
+
+\emph{Lifting.} For $f=R\cdot\tilde h$ of the run, $f(1)=2\cdot2=4$ and $f(-1)=4\cdot15=60=9$. On $H$
+the function $x\mapsto f(x^4)$ takes the values $4,9,4,9,4,9,4,9$. Its sum is $52=1$, which is
+$N\sum_{H_\tau}f=4\cdot13=52$.
+
+\emph{First Lagrange polynomial.} $L_0=(1+X)/2=9+9X$: $L_0(1)=18=1$, $L_0(-1)=0$.
+\end{example}
+
 \begin{lemma}[Grand product with tags and projection]\label{lem:m2-prod}
 Let $S,T$ be multisets of $\tau$ elements of $\F^{2N}\times\F$ with $S\ne T$. The number of
 $(\rho,\beta,\alpha)\in\F^{2N}\times\F\times\F$ with
@@ -4609,6 +6111,34 @@ assumption on zeros.
 \inrocq
 \rocq{m2-prod}
 
+\begin{example}[Grand product and accumulator for the mini shuffle]
+Take $\kappa$ of the bare run ($\alpha=1$, $\beta=7$). The projections are $z=(3,9)$ for the
+re-randomised inputs and $\zh=(9,3)$ for the outputs.
+
+\emph{Honest.} $h=(3-1,\ 9+7-1)=(2,15)$ and $\hh=(9+7-1,\ 3-1)=(15,2)$. The products are
+$2\cdot15=30=13$ on both sides. The accumulator is $Z_0=1$, $Z_1=Z_0h_0/\hh_0=2/15=2\cdot8=16$, and
+the wrap-around equation $Z_0\hh_1=Z_1h_1$ reads $1\cdot2=16\cdot15=240=2$, which is true. No product
+is sent. Only $Z$, blinded, is committed.
+
+\emph{Wrong permutation table $s'=(0,1)$.} $S=\{(3,0),(9,1)\}$ and $T'=\{(9,0),(3,1)\}$ as projected
+pairs. The two products are
+\[
+  (3-\alpha)(9+\beta-\alpha)\quad\text{and}\quad(9-\alpha)(3+\beta-\alpha),
+\]
+whose difference is $\beta(3-\alpha)-\beta(9-\alpha)=-6\beta$. The $\alpha^2$ and $\alpha$ terms
+cancel, so this is a non-zero polynomial of degree $1$; the lemma allows degree $\tau=2$. They agree exactly when $\beta=0$: for $17$ of the $289$ pairs $(\alpha,\beta)$, a fraction
+$1/17$. The lemma's bound is $\tau/|\F|=2/17$. With $\beta=7$, $\hh'=(8,9)$ and $\prod\hh'=72=4\ne13$.
+The accumulator cannot close. $Z_1=2/8=2\cdot15=13$ is forced by equation $0$, and equation $1$ would
+need $Z_0\cdot9=13\cdot15$, that is $9=8$.
+
+Compare the log-derivative of Section~\ref{sec:m1}: the same $s'$ passed (L2) at this $\kappa$. The
+two tests have different bad challenges.
+
+\emph{Case~2 of the lemma.} If $h_0=0$, equation $0$ reads $Z_1\hh_0=0$. So $Z_1=0$ (if
+$\hh_0\ne0$), and then equation $1$ reads $Z_0\hh_1=0$, forcing $\hh_1=0$. Both products are $0$,
+as the lemma says.
+\end{example}
+
 \subsection{The polynomial IOP}\label{sec:m2-piop}
 
 \begin{definition}[Polynomial IOP]
@@ -4632,6 +6162,20 @@ work'' below.
 
 \inrocq
 \rocq{m2-pub}
+
+\begin{example}[The public polynomials for $\lambda=2$]
+$\zh(X)$: $\zh(1)=9$, $\zh(-1)=3$, so $\zh=6+3X$. $R$: $R(1)=\lambda=2$, $R(-1)=\lambda^2=4$, so
+$R=3-X=3+16X$. $A_1$ takes the value $\lambda^{i+1}\rho'_1[y]$ at $\omega^{2y+i}$, with
+$\rho'_1=(7,2,1,12)$:
+\begin{center}\small
+\begin{tabular}{@{}l|cccccccc@{}}
+point & 1&2&4&8&16&15&13&9\\\hline
+$A_1$ & $2\cdot7=14$ & $4\cdot7=11$ & $2\cdot2=4$ & $4\cdot2=8$ & $2\cdot1=2$ & $4\cdot1=4$ & $2\cdot12=7$ & $4\cdot12=14$
+\end{tabular}
+\end{center}
+$A_2$ and $A_3$ are built in the same way from $\rho'_2=(6,14,2,3)$ and $\rho'_3=(10,4,5,8)$. The
+scalar is $c=\lambda(\zpub_0-\alpha)+\lambda^2(\zpub_1+\beta-\alpha)=2\cdot15+4\cdot12=78=10$.
+\end{example}
 
 \begin{definition}[Protocol $\Pi_2$]\label{def:m2-prot}
 Every polynomial the prover sends is \emph{blinded}: a multiple of the vanishing polynomial of its
