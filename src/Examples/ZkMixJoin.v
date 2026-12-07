@@ -602,3 +602,10 @@ Section Join.
   Qed.
 
 End Join.
+
+(* The simulator of the opening does not depend on the secret permutation table sig nor on the
+   coins k0: both occur in its definition only as arguments of functions that ignore them. *)
+Lemma sim2_indep : forall n1 ell lo1 lo2 omB omS pplain a b cin cout sig sig' k0 k0' T v w,
+  sim2 n1 ell lo1 lo2 omB omS pplain a b cin cout sig k0 T v w
+  = sim2 n1 ell lo1 lo2 omB omS pplain a b cin cout sig' k0' T v w.
+Proof. reflexivity. Qed.

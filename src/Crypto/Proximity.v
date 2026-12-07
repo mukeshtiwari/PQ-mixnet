@@ -157,6 +157,11 @@ Section Proximity.
   Definition close (x : nat -> F) : Prop :=
     exists c E, code c /\ (length E <= e)%nat /\ agree_out E x c.
 
+  (* The line lemma is assumed for the section's e, of which the section only requires 2 e < d
+     (He). Diamond and Posen prove it for 3 e < d (their Theorem 2.1) and leave the range up to the
+     unique-decoding radius as a conjecture. The protocol uses it with e = floor((d-1)/3) in regime
+     Delta = 3, where it is their theorem; an instantiation with a larger e assumes more than they
+     prove. *)
   Hypothesis LineLemma : forall (x y : nat -> F) (ts : list F),
     NoDup ts -> (e + 1 < length ts)%nat ->
     (forall t, In t ts -> close (fun j => x j + t * y j)) ->

@@ -103,7 +103,6 @@ Print Assumptions soundZ.
 Print Assumptions rangep_root.
 Print Assumptions dval_bound.
 Print Assumptions dec_sound.
-Print Assumptions opening_values.
 Print Assumptions slot_compiled.
 Print Assumptions batch_mixed.
 Print Assumptions bidx_pt.
@@ -234,7 +233,6 @@ Print Assumptions ExecFFT.xfft_zfft_F.
 Print Assumptions ExecFFT.xfft_zenc_spec.
 Print Assumptions ExecOpen.xencv_F.
 Print Assumptions ExecOpen.to_F_enc_at.
-Print Assumptions ExecOpen.xmacc_sound.
 Print Assumptions ExecNtt.zenc_spec.
 Print Assumptions ExecOpen.to_F_pw.
 Print Assumptions ZkJoin.zk_join.
@@ -291,7 +289,6 @@ Print Assumptions NttInverse.eval_nadj.
 Print Assumptions NttInverse.ntt_inverse.
 Print Assumptions ExecNadj.xnadj_fast_correct.
 Print Assumptions ExecNadj.to_F_nadj.
-Print Assumptions ExecPublic.to_F_rho_r.
 Print Assumptions ExecDecComplete.dparse_ser.
 Print Assumptions ExecDecComplete.dprove_transcript.
 Print Assumptions ExecDecComplete.dderive.
@@ -337,3 +334,23 @@ Print Assumptions ExecZkDecC.dmask_decode.
 Print Assumptions ExecZkDecC.dcoins_onto.
 Print Assumptions ExecZkDecC.ddecode_shaped.
 Print Assumptions ExecZkDecC.dcoins_back.
+Print Assumptions ZkMixJoin.sim2_indep.
+From Crypto Require MixRelation MixAgree DecAgree.
+From Examples Require ExecCompose ExecDecCompose.
+Print Assumptions MixRelation.witness_iff_Rmix.
+Print Assumptions MixAgree.sc_run_ext.
+Print Assumptions MixAgree.PreAcc_agree.
+Print Assumptions MixAgree.vals9_agree.
+Print Assumptions MixAgree.AccO_agree.
+Print Assumptions DecAgree.PreAccD_agree.
+Print Assumptions DecAgree.valsD_agree.
+Print Assumptions ExecCompose.xmix_back_RealAcc.
+Print Assumptions ExecCompose.xmix_compose.
+Print Assumptions ExecDecCompose.xdec_back_RealAccD.
+Print Assumptions ExecDecCompose.xdec_compose.
+From Crypto Require DecRelation.
+From Examples Require ExecDecRelation.
+Print Assumptions DecRelation.dec_witness_iff_Rdec.
+Print Assumptions ExecDecRelation.dvalid_Rdec.
+Print Assumptions ExecDecRelation.Rdec_dvalid.
+Print Assumptions ExecDecRelation.dvalid_iff_Rdec.

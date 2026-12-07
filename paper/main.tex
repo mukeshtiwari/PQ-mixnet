@@ -69,13 +69,14 @@ lists of field elements. The approach is modular: after the projection, what rem
 map, a permutation and a range check over $\F$, and any commit-and-prove system for these
 relations can be used. We instantiate it with a tagged logarithmic-derivative argument, three
 masked sumchecks, and a zero-knowledge opening of a witness that is encoded with a Reed--Solomon
-code and committed with Merkle trees. The proofs are non-interactive and statistically
-zero-knowledge. They are knowledge-sound in the random-oracle model, and the proof system uses no
-lattice assumption. The Fiat--Shamir analysis goes through round-by-round soundness, which also
-covers quantum adversaries. The decryption proof contains an exact range proof for the flooding
+code and committed with Merkle trees. The interactive proofs are knowledge-sound and
+honest-verifier zero-knowledge, statistically, and the proof system uses no lattice assumption.
+They become non-interactive by the Fiat--Shamir transformation. For the shuffle proof we analyse
+this step in the random-oracle model through round-by-round soundness, which also covers quantum
+adversaries; for the decryption proof the same analysis is not written out. The decryption proof contains an exact range proof for the flooding
 noise.
 
-We machine-checked the following in the Rocq prover, in about $26{,}500$ lines and with no axioms:
+We machine-checked the following in the Rocq prover, in about $27{,}600$ lines and with no axioms:
 the soundness theorems and honest-verifier zero knowledge of both proofs, and the correctness of
 executable verifiers and provers. For both proofs, zero knowledge holds for the executable provers
 themselves: the field elements of every proof they output form the honest transcript of the model
@@ -130,7 +131,8 @@ The most efficient lattice mix-net with a published implementation is that of Ar
 Gj{\o}steen and Silde~\cite{ABGS23}. It uses BGV encryption~\cite{BGV12} over
 $\Rq=\Zq[X]/(X^N+1)$ together with lattice-based commitments and proofs. Bootle, Lyubashevsky and
 Merino-Gallardo~\cite{BLM25} later found that its shuffle argument, which goes back
-to~\cite{ABGSctrsa21}, is unsound. The argument tests a polynomial identity with coefficients in
+to~\cite{ABGSctrsa21}, is unsound; they report that the mix-net of Hough, Sandsbr{\aa}ten and
+Silde~\cite{HSS25} inherits the same flaw. The argument tests a polynomial identity with coefficients in
 $\Rq$ and then reasons as if $\Rq$ had unique factorisation. For the moduli in use, $\Rq$ splits
 into a product of smaller rings, its CRT \emph{slots}. It therefore has zero divisors, and a
 polynomial over it can vanish at a random point without being zero. A cheating server can swap a
@@ -355,7 +357,7 @@ committed rows, and one batched opening settles them.
 
 \paragraph{Cost.}
 The sumcheck part of a proof takes a few kilobytes. The opening dominates the size: it sends a
-constant number of row combinations and $\nq\approx 190$ to $310$ columns of each committed matrix.
+constant number of row combinations and $\nq\approx 190$ to $360$ columns of each committed matrix.
 Splitting a table of $3\tau N$ symbols into rows of $C$ symbols gives $3\tau N/C$ rows, so the size
 is $O(C+\nq\,\tau N/C)$ field elements, with minimum $O(\sqrt{\nq\,\tau N})$. The proof size per
 ballot therefore shrinks as the number of ballots grows.
@@ -451,6 +453,9 @@ row over $\F$ is stored as two rows over $\Zq$, one per coordinate.
   \end{align*}
   where $\RS(\cdot)$ is the encoding map and $\mathrm{col}_j[\cdot]$ is the opened entry of a row.
 \end{enumerate}
+The formulas for $u_v$ in steps~1 and~7 are those of a tensor slot. For a functional slot the
+coefficients $\kappa_i\,\mathit{coef}_i$ are already part of $L_v$, so $u_v$ is the slot's single
+row with weight one, and the sum in step~7 is the opened entry of that row.
 
 \subsection{Properties}
 
@@ -640,6 +645,8 @@ verifier accepts with probability at most
 \[
   \frac{2\tau+9\ell+7\log N+9}{|\F|}\;+\;2\,\epsprox\;+\;\Bigl(1-\frac{e}{n}\Bigr)^{\nq}.
 \]
+The two matrices have their own parameters $n$, $e$ and $\nq$. Here $2\,\epsprox$ stands for the
+sum of the two proximity terms, and the last term for the larger of the two query terms.
 \end{theorem}
 
 Table~\ref{tab:budget} lists, for each verifier message, the event that lets a false claim survive
@@ -687,8 +694,9 @@ differences are fixed before $\rho_B$ is drawn. Hence $H=\msk{h}(r)$.
 
 \emph{Sumcheck A.} Since $U,\hat U,s,H$ and $g_A(r)$ are correct, the final check of A evaluates the
 true summand at $r$, so the claimed sum is true. Since $\sum_x\eq(t_c,x)=1$, the claim says that
-$\sum_x\eq(t_c,x)\bigl[k_1(u h-1)+k_2(\uh\hh-1)\bigr](x)+k_3\sum_x(u-\uh)(x)$ vanishes. For random
-$t_c,k_1,k_2,k_3$ this means $uh=1$ and $\uh\hh=1$ on the cube, and $\sum u=\sum\uh$. In other words,
+$\sum_x\eq(t_c,x)\bigl[k_1(u h-1)+k_2(\uh\hh-1)\bigr](x)+k_3\sum_x(u-\uh)(x)+\rho_A(G_A'-G_A)$
+vanishes, where $G_A'$ is the true sum of the committed $g_A$. For random $t_c,k_1,k_2,k_3,\rho_A$
+this means $uh=1$ and $\uh\hh=1$ on the cube, and $\sum u=\sum\uh$. In other words,
 \[
   \sum_i\frac{1}{z_i+\beta i-\alpha}=\sum_j\frac{1}{\zh_j+\beta\sigma_j-\alpha}
 \]
@@ -732,7 +740,7 @@ $(2\tau+2\ell+2m+3)/|\F|$.
 There is a simulator that, given a statement in the language and good challenges, outputs a
 transcript in which every value other than the hashes of unopened leaves has exactly the
 distribution of a real transcript. The hashes differ from real ones with probability at most
-$t/2^{128}$ for a distinguisher with $t$ oracle queries.
+$t/2^{128}$ for a distinguisher with $t$ classical oracle queries.
 \end{theorem}
 
 \paragraph{Simulator.}
@@ -915,6 +923,12 @@ queries~\cite{BCS16,Hol19}, and $O(t^2\,\epsrbr+t^3/2^{256})$ against provers wi
 queries~\cite[Thm.~3]{CMS19}. It is statistically zero-knowledge.
 \end{theorem}
 
+The zero-knowledge statement is statistical for two reasons besides the hashes. The prover aborts
+when a denominator $h_i$ or $\hh_j$ vanishes or when $\rho_A$ or $\rho_C$ is zero. For the other
+bad challenges, $Z(r)=0$, $Z(r_z)=0$ or $\rho_B=0$, it outputs a proof that the simulator of
+Theorem~\ref{thm:zk} does not cover. This happens with probability at most $(2\ell+2m+1)/|\F|$
+per proof.
+
 The quantum statement assumes that the theorem of~\cite{CMS19} applies to our concrete hashing
 layout, which differs in details from the textbook compiler: salted column leaves, a hash-chain
 transcript, and rejection sampling of field elements. With $\epsrbr\approx 2^{-128}$, the quantum
@@ -995,20 +1009,20 @@ random rows of both matrices hold the real and imaginary parts of the slot and p
 \label{sec:mech}
 %% =======================================================================================
 
-The development is written in the Rocq prover~\cite{Rocq}, version~9.2. It has about $26{,}500$
+The development is written in the Rocq prover~\cite{Rocq}, version~9.2. It has about $27{,}300$
 lines of its own, plus about $11{,}000$ lines of general libraries for algebra, probability and
-utilities. We check that $335$ main theorems are closed under the global context, that is, that they
+utilities. We check that $348$ main theorems are closed under the global context, that is, that they
 use no axioms. The primality certificate of $q$ is checked with the Pocklington checker of
 CoqPrime~\cite{GTW06}, which needs no axioms either.
 
 \paragraph{Structure.}
-The generic part (about $13{,}100$ lines) works over an arbitrary field with decidable equality. It
+The generic part (about $12{,}100$ lines) works over an arbitrary field with decidable equality. It
 contains the multilinear extension, sumcheck soundness and completeness, the masked sumcheck,
 Reed--Solomon codes and the opening, the row layouts of both proofs, the two soundness theorems, and
 the zero-knowledge statements for transcripts. Probabilities are counts. Given a duplicate-free list
 of all field elements, an event has probability at most $k/|\F|$ when at most $k\,|\F|^{n-1}$
 challenge tuples satisfy it, and the composition of several messages is a lemma about such counts.
-The instance part (about $13{,}200$ lines) fixes $\F=\Zq[t]/(t^2-3)$ for the $q$ of
+The instance part (about $15{,}500$ lines) fixes $\F=\Zq[t]/(t^2-3)$ for the $q$ of
 Section~\ref{sec:prelim}, proves that it is a field, and instantiates the generic theorems. It also
 contains the executable code.
 
@@ -1028,7 +1042,12 @@ precision. Each verifier has a \emph{front end}, which parses the bytes, replays
 transcript and checks the Merkle paths, and a \emph{back end}, which does the algebra. For the back
 end we prove the following: if it accepts, then, for the challenges of the transcript, the claimed
 values, the claims and the opening checks are exactly the events whose number the soundness theorems
-bound.
+bound. We then compose the two. Fix a prover of the interactive model, that is, its messages as
+functions of the challenges and its committed words. Call a record a transcript of this prover if
+its messages are the prover's messages at the record's challenges and its opened entries are the
+committed words on the queried columns. If the extracted witness is not a witness, the challenge
+tuples at which the back end accepts a transcript of the prover number at most the bound of
+Theorem~\ref{thm:sound}, and likewise for the decryption proof and Theorem~\ref{thm:dec}.
 
 For the shuffle prover we prove completeness: for a valid witness and any random coins, if the prover
 returns a proof, the verifier accepts it. The prover returns no proof only when it would divide by
@@ -1048,8 +1067,9 @@ keep a Rocq definition of SHA-256 and compare it with HACL*'s in tests.
 The following are not proven and are trusted when the extracted code runs: the parsers, the
 transcript and the Merkle checks, which are only tested; the OCaml drivers that read files and
 compute code parameters; the extraction mechanism, the OCaml compiler and the integer library; the
-replacement of ten list functions and four arithmetic functions on natural numbers from the standard
-library by their OCaml counterparts; and the agreement of HACL*'s SHA-256 with the Rocq definition,
+replacement of ten list functions, four arithmetic functions on natural numbers, and seven bit
+operations on integers (used by SHA-256 and the challenger) from the standard library by their OCaml
+counterparts; and the agreement of HACL*'s SHA-256 with the Rocq definition,
 which is tested. The soundness theorems themselves are about the interactive protocols, and
 Section~\ref{sec:fs} is needed to transfer them to the hashed proofs.
 
@@ -1211,12 +1231,23 @@ The soundness and zero-knowledge theorems of both proofs and Appendix~\ref{app:p
 machine-checked. The following are not. The line lemma and the proximity gap
 of~\cite{DP23,BCIKS20} are cited and enter the mechanisation as hypotheses; we checked the cited
 statements against the papers, but not page by page. Proposition~\ref{prop:rbr} is proven on paper:
-its transitions are mechanised, but its state function and the composition are not. The BCS
+its transitions are mechanised, but its state function and the composition are not. It covers the
+shuffle proof only: for the decryption proof we have not written out a state function or a
+round-by-round bound. The BCS
 transformation with its Merkle trees is outside the mechanised model, and Theorem~\ref{thm:nizk}
-relies on our hashing layout matching the compiler analysed in~\cite{BCS16,CMS19}. The
+relies on our hashing layout matching the compiler analysed in~\cite{BCS16,CMS19}. The line lemma
+is a hypothesis of the mechanised proximity statement for the given $e$; it is a theorem
+of~\cite{DP23} for $3e<d$, which is the case $\Delta=3$, and a conjecture beyond that. The
 zero-knowledge theorems are mechanised for provers over $\F$ built from the tables and row layout of
 the executable code. For both proofs, we prove that the extracted prover sends exactly these
-messages, at fixed challenges and apart from hashes, salts and Merkle paths. Finally, the theorems
+messages, at fixed challenges and apart from hashes, salts and Merkle paths. The composition of a
+verifier's algebraic part with the soundness theorem assumes that the opened entries are those of
+the committed words; this is what binding of the Merkle commitment provides, and it is not
+mechanised. For both proofs we prove that the witness soundness extracts, tables on the cube, is a
+witness of the relation on lists of coefficients, and that this is the relation completeness
+assumes (for the decryption proof when $B\le q$). The refinement of
+a prover, the correspondence of coins and the permutation statement of the model are three
+theorems, not one. Finally, the theorems
 count the challenges for which events occur. The step from these counts to the success probability
 of an adversary in the random-oracle model is the standard one and is not mechanised.
 
