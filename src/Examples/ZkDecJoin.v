@@ -27,9 +27,9 @@ Import ListNotations.
 
 Add Field fieldF2dj : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
-Local Notation dotF := (@LogDer.dot Fq2 fzero fadd fmul).
+Local Abbreviation F := Fq2.
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation dotF := (@LogDer.dot Fq2 fzero fadd fmul).
 
 (* ---------------------------------------------------------------------- *)
 (* a mask table as a row over Z_q: every F entry as its two coordinates *)
@@ -45,19 +45,8 @@ Proof.
   f_equal; ring.
 Qed.
 
-Local Notation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
 
-Lemma pt_split2 : forall a b y t, (y < 2 ^ a)%nat -> pt2 (a + b) (y + 2 ^ a * t) = pt2 a y ++ pt2 b t.
-Proof.
-  induction a as [| a ih]; intros b y t hy.
-  + cbn in hy. replace y with 0%nat by lia. cbn. f_equal. lia.
-  + cbn [Nat.add CubeIndex.pt app].
-    replace (y + 2 ^ S a * t)%nat with (y + 2 * (2 ^ a * t))%nat by (rewrite Nat.pow_succ_r'; lia).
-    f_equal.
-    - unfold CubeIndex.bit. rewrite Nat.odd_add_mul_2. reflexivity.
-    - rewrite <-ih by (rewrite Nat.div2_div; apply Nat.Div0.div_lt_upper_bound; rewrite Nat.pow_succ_r' in hy; lia).
-      f_equal. rewrite !Nat.div2_div. rewrite (Nat.mul_comm 2 (2 ^ a * t)), Nat.div_add by lia. reflexivity.
-Qed.
 
 Lemma cube_pt : forall k b, In b (@Mle.cube Fq2 fzero fone k) -> exists y, (y < 2 ^ k)%nat /\ b = pt2 k y.
 Proof.
@@ -74,7 +63,7 @@ Proof.
   assert (h2 : (2 ^ a <> 0)%nat) by (apply Nat.pow_nonzero; lia).
   split; [apply Nat.mod_upper_bound; exact h2 |]. split.
   - apply Nat.Div0.div_lt_upper_bound. rewrite <-Nat.pow_add_r. lia.
-  - rewrite <-pt_split2 by (apply Nat.mod_upper_bound; exact h2). f_equal. pose proof (Nat.div_mod z (2 ^ a) h2). lia.
+  - rewrite <-pt_split by (apply Nat.mod_upper_bound; exact h2). f_equal. pose proof (Nat.div_mod z (2 ^ a) h2). lia.
 Qed.
 
 Section DecJoin.
@@ -82,12 +71,12 @@ Section DecJoin.
   Variables n1 ell lo1 lo2 kd base : nat.
   Variables (nqB nB nqS nS : nat) (omB omS : Zq).
 
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwD n1 ell lo1).
-  Local Notation SO := (kd * rwD n1 ell lo1 + 6)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwD n1 ell lo1).
+  Local Abbreviation SO := (kd * rwD n1 ell lo1 + 6)%nat.
 
   (* the witness rows: the digit rows of the big matrix, s and e *)
   Variable dB : nat -> list Zq.
@@ -107,8 +96,8 @@ Section DecJoin.
   Definition dSw (j : nat) : list Zq :=
     if Nat.eqb j 0 then sRow else if Nat.eqb j 1 then eRow else repeat qzero C2.
 
-  Local Notation Px := (fun x => P0 n1 ell lo1 kd dB (dSx x)).
-  Local Notation Pw := (P0 n1 ell lo1 kd dB dSw).
+  Local Abbreviation Px := (fun x => P0 n1 ell lo1 kd dB (dSx x)).
+  Local Abbreviation Pw := (P0 n1 ell lo1 kd dB dSw).
 
   (* the rows with and without the layer's coins differ only in the mask-table row *)
   Lemma rows_agree : forall x r, r <> (SO + 2)%nat -> Px x r = Pw r.
@@ -116,7 +105,7 @@ Section DecJoin.
     intros x r hr. cbv beta. unfold P0. destruct (Nat.ltb_spec r SO); [reflexivity |].
     unfold ZkDecOpen.datasS. f_equal.
     destruct (Nat.lt_ge_cases (r - SO) 3) as [h | h].
-    - rewrite !(nth_map_seq_any2 _ 3 (r - SO) [] h). unfold dSx, dSw.
+    - rewrite !(nth_map_seq _ 3 (r - SO) [] h). unfold dSx, dSw.
       destruct (Nat.eqb_spec (r - SO) 0); [reflexivity |]. destruct (Nat.eqb_spec (r - SO) 1); [reflexivity |]. lia.
     - rewrite !nth_overflow by (rewrite length_map, length_seq; exact h). reflexivity.
   Qed.
@@ -142,8 +131,8 @@ Section DecJoin.
   Qed.
 
   (* the witness tables read the same rows in both families *)
-  Local Notation digTx := (fun x d => @digT Fq2 fzero fone Fq2_dec (Px x) n1 ell lo1 d).
-  Local Notation digTw := (fun d => @digT Fq2 fzero fone Fq2_dec Pw n1 ell lo1 d).
+  Local Abbreviation digTx := (fun x d => @digT Fq2 fzero fone Fq2_dec (Px x) n1 ell lo1 d).
+  Local Abbreviation digTw := (fun d => @digT Fq2 fzero fone Fq2_dec Pw n1 ell lo1 d).
 
   Lemma digT_agree : forall x d bq, (d < kd)%nat -> length bq = m -> digTx x d bq = digTw d bq.
   Proof.
@@ -175,10 +164,10 @@ Section DecJoin.
   Hypothesis Hth2 : length th2 = n1.
   Hypothesis Hrz : length rz = m.
   Hypothesis Hrt : length rt = n1.
-  Local Notation ptD := (th1 ++ th).
-  Local Notation dG := (map (degZ m base) (seq 0 m)).
-  Local Notation dT := (map (degZ n1 3) (seq 0 n1)).
-  Local Notation Nmax := (Nat.max (2 * base + 2) 8).
+  Local Abbreviation ptD := (th1 ++ th).
+  Local Abbreviation dG := (map (degZ m base) (seq 0 m)).
+  Local Abbreviation dT := (map (degZ n1 3) (seq 0 n1)).
+  Local Abbreviation Nmax := (Nat.max (2 * base + 2) 8).
 
   Lemma HptD : length ptD = m.
   Proof. rewrite length_app, Hth1, Hth. reflexivity. Qed.
@@ -188,9 +177,9 @@ Section DecJoin.
   Proof. rewrite length_map, length_seq. reflexivity. Qed.
 
   (* the layer's tables: the witness rows *)
-  Local Notation dtsW := (@dtsT Fq2 fzero fone Fq2_dec Pw n1 ell lo1 kd).
-  Local Notation stabW := (@stabT Fq2 fzero fone Fq2_dec Pw SO).
-  Local Notation etabW := (@etabT Fq2 fzero fone Fq2_dec Pw SO).
+  Local Abbreviation dtsW := (@dtsT Fq2 fzero fone Fq2_dec Pw n1 ell lo1 kd).
+  Local Abbreviation stabW := (@stabT Fq2 fzero fone Fq2_dec Pw SO).
+  Local Abbreviation etabW := (@etabT Fq2 fzero fone Fq2_dec Pw SO).
 
   Hypothesis Hwit : @is_dec_witness Fq2 fzero fone fadd fmul fsub fopp aF bF ppF offF n1 ell base usF tsF
                       dtsW stabW etabW (@rangep Fq2 fzero fone fadd fmul fopp base).
@@ -248,8 +237,8 @@ Section DecJoin.
   (* ------------------------------------------------------------------ *)
   (* the claims D and K read no mask-table entry *)
 
-  Local Notation clDx := (@clD Fq2 fzero fone fadd fmul fsub fopp n1 ell lo1 SO kd base ppF usF ptD).
-  Local Notation clKx := (@clK Fq2 fzero fone fadd fmul fsub fopp n1 SO aF ppF th2).
+  Local Abbreviation clDx := (@clD Fq2 fzero fone fadd fmul fsub fopp n1 ell lo1 SO kd base ppF usF ptD).
+  Local Abbreviation clKx := (@clK Fq2 fzero fone fadd fmul fsub fopp n1 SO aF ppF th2).
 
   Lemma rows_clD : forall t, In t clDx -> trow t <> (SO + 2)%nat.
   Proof.
@@ -268,9 +257,9 @@ Section DecJoin.
   (* ------------------------------------------------------------------ *)
   (* the claims D and K: for a witness their values are the public values *)
 
-  Local Notation VDx := (@VDv Fq2 fzero fone fadd fmul fsub Fq2_dec n1 ell ppF offF tsF ptD).
-  Local Notation VKx := (@VKv Fq2 fzero fone fadd fmul fsub n1 bF th2).
-  Local Notation gtvx := (fun P => @gtval Fq2 fzero fadd fmul P kindD (@LtD Fq2 fzero fone fadd fmul fsub n1 ell lo1 ptD rz)).
+  Local Abbreviation VDx := (@VDv Fq2 fzero fone fadd fmul fsub Fq2_dec n1 ell ppF offF tsF ptD).
+  Local Abbreviation VKx := (@VKv Fq2 fzero fone fadd fmul fsub n1 bF th2).
+  Local Abbreviation gtvx := (fun P => @gtval Fq2 fzero fadd fmul P kindD (@LtD Fq2 fzero fone fadd fmul fsub n1 ell lo1 ptD rz)).
 
   Lemma mle_zero_cube : forall k (T : list F -> F) x, length x = k ->
     (forall b, In b (@Mle.cube Fq2 fzero fone k) -> T b = fzero) -> mle2 k T x = fzero.
@@ -310,10 +299,10 @@ Section DecJoin.
   (* ------------------------------------------------------------------ *)
   (* the masked evaluations *)
 
-  Local Notation specsW := (@specsD Fq2 n1 ell dtsW stabW etabW rz rt).
-  Local Notation evsF := (@evs Fq2 fzero fone fadd fmul fsub).
-  Local Notation evalsF := (@evalsOf Fq2 fzero fone fadd fmul fsub).
-  Local Notation mstarF := (@mstar Fq2 fzero fone fadd fmul fsub).
+  Local Abbreviation specsW := (@specsD Fq2 n1 ell dtsW stabW etabW rz rt).
+  Local Abbreviation evsF := (@evs Fq2 fzero fone fadd fmul fsub).
+  Local Abbreviation evalsF := (@evalsOf Fq2 fzero fone fadd fmul fsub).
+  Local Abbreviation mstarF := (@mstar Fq2 fzero fone fadd fmul fsub).
 
   Lemma evs_map_app : forall (k : nat) (r : list F) (ds : list (list F -> F)) rest avs, (length ds <= length avs)%nat ->
     evsF (map (fun T => (k, T, r)) ds ++ rest) avs = evalsF k ds (firstn (length ds) avs) r ++ evsF rest (skipn (length ds) avs).
@@ -362,7 +351,7 @@ Section DecJoin.
   (* ------------------------------------------------------------------ *)
   (* the mask table read back *)
 
-  Local Notation PmX := (fun x => map emb (mrowZ (kmOf x))).
+  Local Abbreviation PmX := (fun x => map emb (mrowZ (kmOf x))).
 
   Lemma PmD_x : forall x, @PmD Fq2 (Px x) SO = PmX x.
   Proof. intro x. unfold DecLayout.PmD, DecLayout.rMd. exact (row_mask x). Qed.
@@ -403,9 +392,9 @@ Section DecJoin.
   Lemma Hchar : forall k, (0 < k <= Nmax)%nat -> @nF Fq2 fzero fone fadd k <> fzero.
   Proof. intros k hk. apply Fq2_char. lia. Qed.
 
-  Local Notation phiR := (@rangep Fq2 fzero fone fadd fmul fopp base).
-  Local Notation phi3F := (@phi3 Fq2 fzero fone fopp).
-  Local Notation eqpF := (@eqp Fq2 fone fadd fmul fsub).
+  Local Abbreviation phiR := (@rangep Fq2 fzero fone fadd fmul fopp base).
+  Local Abbreviation phi3F := (@phi3 Fq2 fzero fone fopp).
+  Local Abbreviation eqpF := (@eqp Fq2 fone fadd fmul fsub).
 
   Definition finOfD (msgs : list (list F)) (rs : list F) (cl : F) : F :=
     match @Sumcheck.sc_verify Fq2 fzero fone fadd fmul Fq2_dec msgs rs cl with Some v => v | None => fzero end.
@@ -423,9 +412,9 @@ Section DecJoin.
 
   Definition cvVD (t : @view2 F) : F := fmul cc (dotF kp (valsVD t)).
 
-  Local Notation honDLx := (@honDL Fq2 fzero fone fadd fmul fsub fopp finv n1 ell base dtsW stabW etabW tz kG rz tt kT rt rhoG rhoT).
-  Local Notation fGx := (@fG Fq2 fzero fone fadd fmul fsub fopp n1 ell base dtsW tz kG).
-  Local Notation fTx := (@fT Fq2 fzero fone fadd fmul fsub fopp n1 dtsW stabW etabW tt kT).
+  Local Abbreviation honDLx := (@honDL Fq2 fzero fone fadd fmul fsub fopp finv n1 ell base dtsW stabW etabW tz kG rz tt kT rt rhoG rhoT).
+  Local Abbreviation fGx := (@fG Fq2 fzero fone fadd fmul fsub fopp n1 ell base dtsW tz kG).
+  Local Abbreviation fTx := (@fT Fq2 fzero fone fadd fmul fsub fopp n1 dtsW stabW etabW tt kT).
 
   Lemma firstn_app_ex : forall (l1 l2 : list F) n, n = length l1 -> firstn n (l1 ++ l2) = l1.
   Proof. intros l1 l2 n ->. rewrite firstn_app, Nat.sub_diag, firstn_O, app_nil_r, firstn_all. reflexivity. Qed.
@@ -539,11 +528,11 @@ Section DecJoin.
   (* ------------------------------------------------------------------ *)
   (* parameters of the small matrix: the func-slot vectors and the mask table fit in a row *)
 
-  Local Notation n_maskD := (kd + 2 + (1 + dsumL dG) + (1 + dsumL dT))%nat.
+  Local Abbreviation n_maskD := (kd + 2 + (1 + dsumL dG) + (1 + dsumL dT))%nat.
   Hypothesis HNC2 : (N <= C2)%nat.
   Hypothesis Hmask : (2 * n_maskD <= C2)%nat.
 
-  Local Notation clsx := (@claimsD Fq2 fzero fone fadd fmul fsub fopp ftg n1 ell lo1 SO kd base aF ppF usF dG dT ptD th2 rz rt).
+  Local Abbreviation clsx := (@claimsD Fq2 fzero fone fadd fmul fsub fopp ftg n1 ell lo1 SO kd base aF ppF usF dG dT ptD th2 rz rt).
 
   Lemma len_unitv : forall e, length (@unitv Fq2 fzero fone ftg e) = (2 * e + 2)%nat.
   Proof. intro e. unfold RowLayout.unitv. rewrite length_app, repeat_length. cbn. lia. Qed.
@@ -617,8 +606,8 @@ Section DecJoin.
   Hypothesis HnSp : nS = (2 ^ dnS)%nat.
   Hypothesis HdJB : exists c nm c', get_I c (sb nm) nqB (Z.of_nat nB) = Some (JBz, c').
   Hypothesis HdJS : exists c nm c', get_I c (sb nm) nqS (Z.of_nat nS) = Some (JSz, c').
-  Local Notation JB := (map Z.to_nat JBz).
-  Local Notation JS := (map Z.to_nat JSz).
+  Local Abbreviation JB := (map Z.to_nat JBz).
+  Local Abbreviation JS := (map Z.to_nat JSz).
   Hypothesis HnB : forall i j, (i < nB)%nat -> (j < nB)%nat -> @pw Zq qone qmul omB i = @pw Zq qone qmul omB j -> i = j.
   Hypothesis HnS : forall i j, (i < nS)%nat -> (j < nS)%nat -> @pw Zq qone qmul omS i = @pw Zq qone qmul omS j -> i = j.
   Hypothesis HomB0 : omB <> qzero.
@@ -639,10 +628,10 @@ Section DecJoin.
   Lemma HJSlen : length JS = nqS.
   Proof. destruct HdJS as (c & nm & c' & h). rewrite length_map. exact (drawn_count _ _ _ nm _ HnSp (ex_intro _ c (ex_intro _ c' h))). Qed.
 
-  Local Notation RLD := (@RL2 Fq2 lf2 specsW dG dT).
-  Local Notation simDLx := (@simDL Fq2 fzero fone fadd fmul fsub finv rz rt rhoG rhoT).
-  Local Notation VwDLx := (@VwDL Fq2 fzero fone fadd fmul fsub fopp finv n1 ell base dtsW stabW etabW tz kG rz tt kT rt rhoG rhoT).
-  Local Notation coinsK := (fun dS => coinsDO n1 ell lo1 lo2 kd nqB nqS dB dS JB JS).
+  Local Abbreviation RLD := (@RL2 Fq2 lf2 specsW dG dT).
+  Local Abbreviation simDLx := (@simDL Fq2 fzero fone fadd fmul fsub finv rz rt rhoG rhoT).
+  Local Abbreviation VwDLx := (@VwDL Fq2 fzero fone fadd fmul fsub fopp finv n1 ell base dtsW stabW etabW tz kG rz tt kT rt rhoG rhoT).
+  Local Abbreviation coinsK := (fun dS => coinsDO n1 ell lo1 lo2 kd nqB nqS dB dS JB JS).
 
   Definition hon2D (x : @rand2 F) y :=
     honDO n1 ell lo1 kd base omB omS dB (dSx x) aF ppF usF dG dT ptD th2 rz rt kp cc gB gS JB JS y.

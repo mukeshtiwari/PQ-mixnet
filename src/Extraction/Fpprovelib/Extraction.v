@@ -40,6 +40,10 @@ From Examples Require Import ExecField ExecSumcheck ExecHash ExecClaims ExecOpen
    always byte lists here; the wrapper (src/Extraction/Hshalib/hsha.ml) raises on any entry outside [0, 255] instead of hashing something else.
    The Rocq definition sha256_spec is extracted as well and cross-checked (Unverified/cross_field.py). *)
 Extract Constant ExecHash.sha256 => "Hsha.hash".
+(* sha256 of a prefix and serialized integers (ExecHash.sha256_ser), by the same HACL* call on the bytes
+   that sha256 (pre ++ flat_map ser_base l) would hash, written into the buffer directly. Trusted like
+   Hsha.hash; tested against the extracted definition by Fpcheck (shaser, Unverified/cross_field.py). *)
+Extract Constant ExecHash.sha256_ser => "Hsha.hash_ser".
 
 Extraction "fpprove_core.ml" xmix_prove coins_of zcoins_needed scoins_needed xmix_verify
   xdec_prove dcoins_of dzcoins_needed dscoins_needed xdec_verify_bytes xdec_parse.

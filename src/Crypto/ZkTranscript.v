@@ -92,26 +92,26 @@ Section ZkTranscript.
 
   Local Infix "+" := add.
   Local Infix "*" := mul.
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation tsum := (@tsum F zero one add).
-  Local Notation rnd := (@rnd F zero one add).
-  Local Notation honest := (@honest F zero one add mul).
-  Local Notation sc_verify := (@sc_verify F zero one add mul Fdec).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation W := (@W F zero one add mul).
-  Local Notation p2 := (@p2 F one add mul).
-  Local Notation hmsg := (@hmsg F zero one add mul).
-  Local Notation hmsgs := (@hmsgs F zero one add mul).
-  Local Notation params := (@params F one add mul).
-  Local Notation mview := (@mview F zero one add mul).
-  Local Notation sim_run := (@sim_run F zero one add mul sub inv).
-  Local Notation okparams := (@okparams F zero).
-  Local Notation comp_map := (@comp_map F add mul).
-  Local Notation shaped := (@shaped F).
-  Local Notation evs := (@evs F zero one add mul sub).
-  Local Notation View := (@View F zero one add mul sub).
-  Local Notation goodspecs := (@goodspecs F zero one mul sub).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation tsum := (@tsum F zero one add).
+  Local Abbreviation rnd := (@rnd F zero one add).
+  Local Abbreviation honest := (@honest F zero one add mul).
+  Local Abbreviation sc_verify := (@sc_verify F zero one add mul Fdec).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation W := (@W F zero one add mul).
+  Local Abbreviation p2 := (@p2 F one add mul).
+  Local Abbreviation hmsg := (@hmsg F zero one add mul).
+  Local Abbreviation hmsgs := (@hmsgs F zero one add mul).
+  Local Abbreviation params := (@params F one add mul).
+  Local Abbreviation mview := (@mview F zero one add mul).
+  Local Abbreviation sim_run := (@sim_run F zero one add mul sub inv).
+  Local Abbreviation okparams := (@okparams F zero).
+  Local Abbreviation comp_map := (@comp_map F add mul).
+  Local Abbreviation shaped := (@shaped F).
+  Local Abbreviation evs := (@evs F zero one add mul sub).
+  Local Abbreviation View := (@View F zero one add mul sub).
+  Local Abbreviation goodspecs := (@goodspecs F zero one mul sub).
 
   (* ------------------------------------------------------------------ *)
   (* list tools *)
@@ -312,10 +312,10 @@ Section ZkTranscript.
     Hypothesis HcB : forall avs, length avs = length specs -> tsum (fB avs) [] mB = cB (evs specs avs).
     Hypothesis HcC : forall avs, length avs = length specs -> tsum (fC avs) [] mC = cC (evs specs avs).
 
-    Local Notation rand := (@rand F).
-    Local Notation view := (@view F).
-    Local Notation shaped_rand := (@shaped_rand F specs degsA degsB degsC).
-    Local Notation Vw := (View specs mA mB mC pfA pfB pfC rhoA rhoB rhoC rsA rsB rsC).
+    Local Abbreviation rand := (@rand F).
+    Local Abbreviation view := (@view F).
+    Local Abbreviation shaped_rand := (@shaped_rand F specs degsA degsB degsC).
+    Local Abbreviation Vw := (View specs mA mB mC pfA pfB pfC rhoA rhoB rhoC rsA rsB rsC).
 
     (* the honest prover of the layer *)
     Definition honL (x : rand) : view :=

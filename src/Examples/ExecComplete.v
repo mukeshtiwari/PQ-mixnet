@@ -56,7 +56,7 @@ Section Complete.
       as (T & hT & htr).
     unfold xmix_verify, xmix_front. rewrite parse_ser by exact hwf. cbn [bindo]. rewrite htr.
     destruct (derive_complete n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 k sigma
-                hs hw hk hv P T hT) as (hl & vals & hd & hvals).
+                get_F get_I get_F_shape hs hw hk hv P T hT) as (hl & vals & hd & hvals).
     unfold xmix_back. change (front_mk n1 ell lo1 lo2 (tru T) (trv T) (tab T) (ttc T) (tkA T) (trhoA T) (trA T) (trhoB T)
                                         (try T) (ttz T) (tkC T) (trhoC T) (trz T) (tkp T) (tcl T) (tgB T) (tgS T)
                                         (tJB T) (tJS T) P)
@@ -70,7 +70,7 @@ Section Complete.
     rewrite (dA_len ell) in lA. rewrite (dB_len n1) in lB. rewrite (dC_len n1 ell) in lC. cbn [Nat.add] in lA, lB, lC.
     unfold drawn in hdr. cbv zeta in hdr.
     destruct hdr as (dru & drv & _ & _ & _ & _ & _ & _ & _ & _ & dkp & _ & _ & _ & dJB & dJS).
-    apply drawn_F in dru, drv, dkp.
+    apply (drawn_F get_F get_F_shape) in dru, drv, dkp.
     destruct hp as (hkB & hkS & hnB & h1B & hnS & h1S & hmr).
     pose proof (drawn_indices _ _ _ _ _ hnB dJB) as iB. pose proof (drawn_indices _ _ _ _ _ hnS dJS) as iS.
     rewrite Forall_forall in iB, iS.

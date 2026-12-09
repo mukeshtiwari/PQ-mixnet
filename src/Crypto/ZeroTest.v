@@ -43,20 +43,20 @@ Section ZeroTest.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation cube := (@cube F zero one).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation is_poly := (@is_poly F zero add mul).
-  Local Notation mstar := (@mstar F zero one add mul sub).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation tsum := (@tsum F zero one add).
-  Local Notation rnd := (@rnd F zero one add).
-  Local Notation sc_run := (@sc_run F zero one add mul Fdec).
-  Local Notation coefs := (@coefs F zero one add mul sub).
-  Local Notation lastdeg := MaskedExt.lastdeg.
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation is_poly := (@is_poly F zero add mul).
+  Local Abbreviation mstar := (@mstar F zero one add mul sub).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation tsum := (@tsum F zero one add).
+  Local Abbreviation rnd := (@rnd F zero one add).
+  Local Abbreviation sc_run := (@sc_run F zero one add mul Fdec).
+  Local Abbreviation coefs := (@coefs F zero one add mul sub).
+  Local Abbreviation lastdeg := MaskedExt.lastdeg.
 
   Variable m : nat.
   Hypothesis Hm : (1 <= m)%nat.
@@ -191,7 +191,7 @@ Section ZeroTest.
   Hypothesis Hnd : NoDup lf.
 
   Variable Ts : list (list F -> F).
-  Local Notation n := (length Ts).
+  Local Abbreviation n := (length Ts).
 
   Variable P : Type.
   Variable OP : list P.

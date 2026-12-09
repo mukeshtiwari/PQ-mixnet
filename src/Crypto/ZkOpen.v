@@ -31,9 +31,9 @@ Section ZkOpen.
     {Fdec : forall x y : F, {x = y} + {x <> y}}
     {Hf : @field F (@eq F) zero one opp add sub mul inv div}.
 
-  Local Notation pw := (@pw F one mul).
-  Local Notation padd := (@padd F add).
-  Local Notation opened := (@opened F zero one add mul).
+  Local Abbreviation pw := (@pw F one mul).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation opened := (@opened F zero one add mul).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.

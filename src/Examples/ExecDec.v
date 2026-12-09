@@ -27,13 +27,13 @@ Local Open Scope list_scope.
 
 Add Field fieldF2e : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation bidx2 := (@bidx Fq2 fone Fq2_dec).
-Local Notation pt2 := (@pt Fq2 fzero fone).
-Local Notation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
-Local Notation eqvec2 := (@eqvec Fq2 fzero fone fadd fmul fsub).
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
-Local Notation nF2 := (@nF Fq2 fzero fone fadd).
-Local Notation peval2 := (@eval Fq2 fzero fadd fmul).
+Local Abbreviation bidx2 := (@bidx Fq2 fone Fq2_dec).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
+Local Abbreviation eqvec2 := (@eqvec Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation nF2 := (@nF Fq2 fzero fone fadd).
+Local Abbreviation peval2 := (@eval Fq2 fzero fadd fmul).
 
 (* ---------------------------------------------------------------------- *)
 (* tools *)
@@ -132,15 +132,15 @@ Proof. reflexivity. Qed.
 Section Claims.
 
   Variables n1 ell lo1 SO kd base : nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
   Variable ax : list xf.
   Variable ppx : xf.
   Variable usx : list (list xf).
   Variables dG dT : list nat.
   Variables ptD th2 rz rt : list xf.
-  Local Notation rw := (rwD n1 ell lo1).
+  Local Abbreviation rw := (rwD n1 ell lo1).
 
   Definition xgS (c : xf) (lv : list xf) : xterm := (3%nat, SO, c, lv).
   Definition xgE (c : xf) (lv : list xf) : xterm := (4%nat, (SO + 1)%nat, c, lv).
@@ -170,7 +170,7 @@ Section Claims.
   Hypothesis Hrz : List.length rz = m.
   Hypothesis Hrt : List.length rt = n1.
 
-  Local Notation usF := (fun i => map to_F (nth i usx [])).
+  Local Abbreviation usF := (fun i => map to_F (nth i usx [])).
 
   Theorem to_F_claimsD :
     map (map tF) xclaimsD
@@ -211,9 +211,9 @@ End Claims.
 Section Derive.
 
   Variables n1 ell kd base : nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
   Variables (bx : list xf) (ppx offx : xf) (tsx : list (list xf)).
   (* challenges *)
   Variables th th1 th2 tz kG rz tt kT rt : list xf.
@@ -270,7 +270,7 @@ Section Derive.
   Definition GGGF (_ : @ThT Fq2) : Fq2 := to_F GGx.
   Definition GGTF (_ : @P2 Fq2) : Fq2 := to_F GTx.
 
-  Local Notation phiR := (@rangep Fq2 fzero fone fadd fmul fopp base).
+  Local Abbreviation phiR := (@rangep Fq2 fzero fone fadd fmul fopp base).
 
   Definition valsDF : list Fq2 :=
     @valsD Fq2 fzero fone fadd fmul fsub fopp finv Fq2_dec dts stab etab phiR GGGF stratGF zsGF GGTF stratTF zsTF
@@ -365,9 +365,9 @@ Section DecVerify.
   Variable tag : bytes.
   Variables (pplain off : Z).
   Variables (a b : list Z) (us ts : list (list Z)).
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
 
   Definition rwX : nat := rwD n1 ell lo1.
   Definition SOX : nat := (kd * rwX + 6)%nat.
@@ -418,7 +418,7 @@ Section DecVerify.
   (* the front end: transcript and Merkle paths, on the components of a proof *)
   Definition xred (x : xf) : bool := Z.leb 0 (fst x) && Z.ltb (fst x) Q && Z.leb 0 (snd x) && Z.ltb (snd x) Q.
 
-  Definition ddigest : bytes := sha256 (flat_map ser_base (a ++ b ++ List.concat us ++ List.concat ts)).
+  Definition ddigest : bytes := sha256_ser [] (a ++ b ++ List.concat us ++ List.concat ts).
 
   Definition xdec_front (root_big root_small : bytes) (G : list xf) (mG : list (list xf)) (zG : list xf)
     (mT : list (list xf)) (zT : list xf) (mu : xf) (vS1 vS2 vSs vSe vSm pvB pvS : list xf)

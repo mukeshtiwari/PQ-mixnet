@@ -1,6 +1,0 @@
-(include_subdirs qualified)
-(rocq.theory
- (name Probability)
- (synopsis "Formalisation of probability theory")
- (modules (:standard))
- (theories Stdlib ExtLib Utility))

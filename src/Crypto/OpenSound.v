@@ -61,18 +61,18 @@ Section OpenSound.
 
   Local Infix "+" := add.
   Local Infix "*" := mul.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation pw := (@pw F one mul).
-  Local Notation feqb := (@feqb F Fdec).
-  Local Notation feqb_true := (@feqb_true F Fdec).
-  Local Notation vsum := (@vsum F zero add mul).
-  Local Notation pi := (@pi F zero add mul).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation pw := (@pw F one mul).
+  Local Abbreviation feqb := (@feqb F Fdec).
+  Local Abbreviation feqb_true := (@feqb_true F Fdec).
+  Local Abbreviation vsum := (@vsum F zero add mul).
+  Local Abbreviation pi := (@pi F zero add mul).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.
   Hypothesis Hq0 : (0 < length lf)%nat.
-  Local Notation q := (length lf).
+  Local Abbreviation q := (length lf).
 
   (* ------------------------------------------------------------------ *)
   (* The two codes *)
@@ -87,10 +87,10 @@ Section OpenSound.
   Hypothesis HeB : (2 * eb < nb - kb + 1)%nat.
   Hypothesis HeS : (2 * es < ns - ks + 1)%nat.
 
-  Local Notation encB := (@rs_enc F zero one add mul omB).
-  Local Notation encS := (@rs_enc F zero one add mul omS).
-  Local Notation codeB := (@rs_code F zero one add mul omB nb kb).
-  Local Notation codeS := (@rs_code F zero one add mul omS ns ks).
+  Local Abbreviation encB := (@rs_enc F zero one add mul omB).
+  Local Abbreviation encS := (@rs_enc F zero one add mul omS).
+  Local Abbreviation codeB := (@rs_code F zero one add mul omB nb kb).
+  Local Abbreviation codeS := (@rs_code F zero one add mul omS ns ks).
 
   (* committed words and decoded messages *)
   Variable X : nat -> nat -> F.
@@ -100,10 +100,10 @@ Section OpenSound.
      proximity test, xmp the word of the proximity mask *)
   Variables IB IS rwsB rwsS : list nat.
   Variables xmpB xmpS : nat -> F.
-  Local Notation RB := (length rwsB).
-  Local Notation RS := (length rwsS).
-  Local Notation GaB := (all_lists lf RB).
-  Local Notation GaS := (all_lists lf RS).
+  Local Abbreviation RB := (length rwsB).
+  Local Abbreviation RS := (length rwsS).
+  Local Abbreviation GaB := (all_lists lf RB).
+  Local Abbreviation GaS := (all_lists lf RS).
 
   (* closeness of the proximity combination, as a boolean *)
   Variables clb cls : list F -> bool.
@@ -130,7 +130,7 @@ Section OpenSound.
   Hypothesis HrowB : forall kp v, In v svB -> forall i, In i (map fst (mcb v) ++ map fst (cbk kp v)) -> In i IB.
   Hypothesis HrowS : forall kp v, In v svS -> forall i, In i (map fst (mcb v) ++ map fst (cbk kp v)) -> In i IS.
 
-  Local Notation K := (length vals).
+  Local Abbreviation K := (length vals).
   Definition cgT : Type := (F * (list F * list F))%type.
   Definition jT : Type := (list nat * list nat)%type.
 

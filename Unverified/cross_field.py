@@ -161,6 +161,16 @@ def main():
         k = rnd.randrange(0, 10); j = rnd.randrange(1 << k); leaf = rnd.randbytes(32)
         path = [rnd.randbytes(32) for _ in range(k)]
         add(f"root {leaf.hex()} {j} {k} " + " ".join(p.hex() for p in path), merkle_root_from(leaf, j, path).hex())
+    # sha256_ser, realized at extraction by Hsha.hash_ser, and its definition sha256 (pre ++ flat_map ser_base l):
+    # integers in and out of [0, 2^80), negative ones included (ser_base keeps bits 0..79 in two's complement)
+    ser10 = lambda x: bytes(((x >> (8 * (9 - i))) & 255) for i in range(10))
+    edge = [0, 1, 255, 256, 2**48 - 1, 2**48, Q - 1, Q, 2**80 - 1, 2**80, 2**80 + 5, -1, -2**48, -Q, 3**60, -(3**60)]
+    for _ in range(300):
+        pre = rnd.randbytes(rnd.choice([0, 1, 16, rnd.randrange(0, 70)]))
+        es = [rnd.choice(edge + [rnd.randrange(Q), rnd.randrange(2**80), rnd.randrange(-2**90, 2**90)])
+              for _ in range(rnd.randrange(0, 12))]
+        req = f"{hx(pre)} {len(es)} " + " ".join(map(str, es)); want_h = H(pre + b"".join(map(ser10, es))).hex()
+        add("shaser " + req, want_h); add("shaserspec " + req, want_h)
     for _ in range(100):
         dom = rnd.choice([b"mix", b"dec", rnd.randbytes(rnd.randrange(0, 20))]); ch = FSChallenger(dom)
         ops, vals = [], []

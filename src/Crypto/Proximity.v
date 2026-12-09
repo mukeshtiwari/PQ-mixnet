@@ -1,16 +1,20 @@
 (* From lines to affine spaces (paper, Appendix A): the proximity lemma
-   (Lemma 4.2) in regime Delta = 3, derived from the line lemma.
+   (Lemma 4.2) in regime Delta = 3, derived from the line lemma, and the
+   line lemma itself for 3 e < d.
 
    Words are functions nat -> F, of which only the columns j < n matter.
    A code is a predicate on words, closed under addition and scaling,
    invariant under pointwise equality on the columns, and of distance d:
    two codewords that agree outside fewer than d columns agree everywhere.
 
-   LineLemma is a hypothesis of the section. It is the statement of
+   LineLemma is a hypothesis of Section Affine. It is the statement of
    Diamond and Posen, Theorem 2.1 (attributed to Roth and Zemor): if more
    than e + 1 points of the line x + t y are within distance e of the
    code, then x and y agree with codewords outside a common set of at
-   most e columns.
+   most e columns. Section Affine only requires 2 e < d.
+
+   Theorem line_lemma proves it for 3 e < d, the range of their theorem,
+   and prox_affine3 is prox_affine with the hypothesis discharged.
 
    Theorem prox_affine. Let m be a word and rows a list of R words. If
    the number of gamma in F^R for which m + sum_i gamma_i row_i is within
@@ -50,12 +54,12 @@ Section Proximity.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation vsub := (@vsub F sub).
-  Local Notation shift := (@shift F add mul).
-  Local Notation allzero := (@allzero F zero Fdec).
-  Local Notation feqb := (@feqb F Fdec).
-  Local Notation feqb_true := (@feqb_true F Fdec).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation vsub := (@vsub F sub).
+  Local Abbreviation shift := (@shift F add mul).
+  Local Abbreviation allzero := (@allzero F zero Fdec).
+  Local Abbreviation feqb := (@feqb F Fdec).
+  Local Abbreviation feqb_true := (@feqb_true F Fdec).
 
   Lemma dot_comm : forall a b : list F, dot a b = dot b a.
   Proof.
@@ -158,10 +162,10 @@ Section Proximity.
     exists c E, code c /\ (length E <= e)%nat /\ agree_out E x c.
 
   (* The line lemma is assumed for the section's e, of which the section only requires 2 e < d
-     (He). Diamond and Posen prove it for 3 e < d (their Theorem 2.1) and leave the range up to the
-     unique-decoding radius as a conjecture. The protocol uses it with e = floor((d-1)/3) in regime
-     Delta = 3, where it is their theorem; an instantiation with a larger e assumes more than they
-     prove. *)
+     (He). Diamond and Posen prove it for 3 e < d (their Theorem 2.1; line_lemma below) and leave
+     the range up to the unique-decoding radius as a conjecture. The protocol uses it with
+     e = floor((d-1)/3) in regime Delta = 3, where prox_affine3 discharges it; an instantiation
+     of prox_affine with a larger e assumes more than they prove. *)
   Hypothesis LineLemma : forall (x y : nat -> F) (ts : list F),
     NoDup ts -> (e + 1 < length ts)%nat ->
     (forall t, In t ts -> close (fun j => x j + t * y j)) ->
@@ -392,6 +396,128 @@ Section Proximity.
   Qed.
 
   End Affine.
+
+  (* ------------------------------------------------------------------ *)
+  (* The line lemma for 3 e < d (Diamond and Posen, Theorem 2.1, attributed to Roth and Zemor).
+
+     Two close points t1, t2 of the line, with codewords c1, c2, determine cy = (c1 - c2)/(t1 - t2)
+     and cx = c1 - t1 cy; x and y agree with them outside the two error sets. Any other close point t
+     has a codeword that agrees with cx + t cy outside three error sets, at most 3 e < d columns, so
+     it is cx + t cy. Let D be the columns where x <> cx or y <> cy. A column of D makes the error of
+     x + t y at that column vanish for at most one t. If |D| > e, pick e + 1 columns of D: they rule
+     out at most e + 1 points, and the line has more close points than that, so at some close point
+     all e + 1 columns are errors, more than e. Hence |D| <= e, and E = D. *)
+
+  Section Line.
+
+  Variables n d e : nat.
+  Variable code : (nat -> F) -> Prop.
+
+  Hypothesis code_ext : forall c c', (forall j, (j < n)%nat -> c j = c' j) -> code c -> code c'.
+  Hypothesis code_add : forall c1 c2, code c1 -> code c2 -> code (fun j => c1 j + c2 j).
+  Hypothesis code_scale : forall t c, code c -> code (fun j => t * c j).
+  Hypothesis code_dist : forall c1 c2 (E : list nat), code c1 -> code c2 -> (length E < d)%nat ->
+    (forall j, (j < n)%nat -> ~ In j E -> c1 j = c2 j) -> forall j, (j < n)%nat -> c1 j = c2 j.
+  Hypothesis H3e : (3 * e < d)%nat.
+
+  Theorem line_lemma : forall (x y : nat -> F) (ts : list F),
+    NoDup ts -> (e + 1 < length ts)%nat ->
+    (forall t, In t ts -> close n e code (fun j => x j + t * y j)) ->
+    exists E cx cy, (length E <= e)%nat /\ code cx /\ code cy /\ agree_out n E x cx /\ agree_out n E y cy.
+  Proof.
+    intros x y ts hnd hlen hcl.
+    destruct ts as [| t1 [| t2 ts']]; cbn in hlen; try lia.
+    assert (h12 : t1 - t2 <> zero).
+    { intro h. apply NoDup_cons_iff in hnd. destruct hnd as [hn _]. apply hn. left.
+      transitivity (t1 - (t1 - t2)); [field | rewrite h; field]. }
+    destruct (hcl t1 (or_introl eq_refl)) as (c1 & E1 & hc1 & hE1 & ha1).
+    destruct (hcl t2 (or_intror (or_introl eq_refl))) as (c2 & E2 & hc2 & hE2 & ha2).
+    set (cy := fun j => inv (t1 - t2) * (c1 j - c2 j)).
+    set (cx := fun j => c1 j - t1 * cy j).
+    assert (hcy : code cy).
+    { apply (code_ext (fun j => inv (t1 - t2) * (c1 j + opp one * c2 j))).
+      + intros j _. unfold cy. field. exact h12.
+      + apply code_scale, code_add; [exact hc1 | apply code_scale; exact hc2]. }
+    assert (hcx : code cx).
+    { apply (code_ext (fun j => c1 j + opp t1 * cy j)).
+      + intros j _. unfold cx. field.
+      + apply code_add; [exact hc1 | apply code_scale; exact hcy]. }
+    (* every close point of the line decodes to cx + t cy *)
+    assert (hdec : forall t, In t (t1 :: t2 :: ts') -> exists E, (length E <= e)%nat /\
+      agree_out n E (fun j => x j + t * y j) (fun j => cx j + t * cy j)).
+    { intros t ht. destruct (hcl t ht) as (c & E & hc & hE & ha).
+      exists E; split; [exact hE |].
+      assert (hct : code (fun j => cx j + t * cy j))
+        by (apply code_add; [exact hcx | apply code_scale; exact hcy]).
+      assert (hceq : forall j, (j < n)%nat -> c j = cx j + t * cy j).
+      { apply (code_dist c (fun j => cx j + t * cy j) (E ++ E1 ++ E2) hc hct).
+        + rewrite !length_app; lia.
+        + intros j hj hn. rewrite !in_app_iff in hn.
+          pose proof (ha j hj ltac:(tauto)) as a. pose proof (ha1 j hj ltac:(tauto)) as a1.
+          pose proof (ha2 j hj ltac:(tauto)) as a2. cbv beta in a, a1, a2.
+          rewrite <-a. unfold cx, cy. rewrite <-a1, <-a2. field. exact h12. }
+      intros j hj hn. transitivity (c j); [exact (ha j hj hn) | exact (hceq j hj)]. }
+    (* the columns where x or y differs from cx or cy *)
+    set (D := filter (fun j => if Fdec (x j) (cx j) then (if Fdec (y j) (cy j) then false else true) else true)
+                (seq 0 n)).
+    assert (hDnd : NoDup D) by (apply NoDup_filter, seq_NoDup).
+    assert (hDle : (length D <= e)%nat).
+    { destruct (le_dec (length D) e) as [h | h]; [exact h | exfalso].
+      set (D1 := firstn (e + 1) D).
+      assert (hD1len : length D1 = (e + 1)%nat) by (unfold D1; rewrite length_firstn; lia).
+      assert (hD1nd : NoDup D1)
+        by (unfold D1; apply (NoDup_app_remove_r _ (skipn (e + 1) D)); rewrite firstn_skipn; exact hDnd).
+      assert (hD1in : forall j, In j D1 -> In j D)
+        by (intros j hj; rewrite <-(firstn_skipn (e + 1) D); apply in_or_app; left; exact hj).
+      (* each column of D1 vanishes at no more than one point t of the line *)
+      set (bad := map (fun j => opp (x j - cx j) * inv (y j - cy j)) D1).
+      assert (hbl : (length bad < length (t1 :: t2 :: ts'))%nat) by (unfold bad; rewrite length_map; cbn; lia).
+      destruct (@pigeonhole_notin F Fdec (t1 :: t2 :: ts') bad hnd hbl) as (t & ht & hnb).
+      destruct (hdec t ht) as (E & hE & ha).
+      assert (hincl : incl D1 E).
+      { intros j hj. destruct (in_dec Nat.eq_dec j E) as [i | i]; [exact i | exfalso].
+        pose proof (hD1in j hj) as hjD. apply filter_In in hjD. destruct hjD as [hjs hjb].
+        apply in_seq in hjs.
+        pose proof (ha j ltac:(lia) i) as a. cbv beta in a.
+        revert hjb. destruct (Fdec (y j) (cy j)) as [ey | ey]; intro hjb.
+        - destruct (Fdec (x j) (cx j)) as [ex | ex]; [discriminate |].
+          apply ex. rewrite ey in a.
+          transitivity ((x j + t * cy j) - t * cy j); [field | rewrite a; field].
+        - apply hnb. unfold bad. apply in_map_iff. exists j; split; [| exact hj].
+          assert (hy : y j - cy j <> zero).
+          { intro h0; apply ey. transitivity ((y j - cy j) + cy j); [field | rewrite h0; field]. }
+          assert (h1 : opp (x j - cx j) = t * (y j - cy j)).
+          { transitivity (opp ((x j + t * y j) - (cx j + t * cy j)) + t * (y j - cy j)); [field | rewrite a; field]. }
+          rewrite h1. field. exact hy. }
+      pose proof (NoDup_incl_length hD1nd hincl). lia. }
+    exists D, cx, cy. split; [exact hDle | split; [exact hcx | split; [exact hcy | split]]].
+    + intros j hj hn. destruct (Fdec (x j) (cx j)) as [ex | ex]; [exact ex | exfalso].
+      apply hn, filter_In; split; [apply in_seq; lia |].
+      destruct (Fdec (x j) (cx j)); [contradiction | reflexivity].
+    + intros j hj hn. destruct (Fdec (y j) (cy j)) as [ey | ey]; [exact ey | exfalso].
+      apply hn, filter_In; split; [apply in_seq; lia |].
+      destruct (Fdec (x j) (cx j)); [| reflexivity].
+      destruct (Fdec (y j) (cy j)); [contradiction | reflexivity].
+  Qed.
+
+  Variable lf : list F.
+  Hypothesis Hnd : NoDup lf.
+  Hypothesis Hall : forall x, In x lf.
+  Hypothesis Hq : (e + 1 < length lf)%nat.
+
+  (* Lemma 4.2, regime Delta = 3, with no hypothesis beyond the code: prox_affine with line_lemma. *)
+  Theorem prox_affine3 : forall (m : nat -> F) (rows : list (nat -> F)) (cl : list F -> bool),
+    (forall g, cl g = true -> close n e code (pi m rows g)) ->
+    ((e + 2) * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
+    exists (E : list nat) (cm : nat -> F) (cs : list (nat -> F)),
+      (length E <= e)%nat /\ code cm /\ agree_out n E m cm /\
+      Forall2 (fun r c => code c /\ agree_out n E r c) rows cs.
+  Proof.
+    assert (He : (2 * e < d)%nat) by (clear - H3e; lia).
+    exact (prox_affine lf Hnd Hall n d e code code_ext code_add code_scale code_dist He Hq line_lemma).
+  Qed.
+
+  End Line.
 
   Section Columns.
 

@@ -49,17 +49,17 @@ Section ZkBlocks.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation feqb := (@feqb F Fdec).
-  Local Notation feqb_true := (@feqb_true F Fdec).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation mstar := (@mstar F zero one add mul sub).
-  Local Notation Zp := (@Zp F one mul sub).
-  Local Notation sc_verify := (@sc_verify F zero one add mul Fdec).
-  Local Notation two := (one + one).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation feqb := (@feqb F Fdec).
+  Local Abbreviation feqb_true := (@feqb_true F Fdec).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation mstar := (@mstar F zero one add mul sub).
+  Local Abbreviation Zp := (@Zp F one mul sub).
+  Local Abbreviation sc_verify := (@sc_verify F zero one add mul Fdec).
+  Local Abbreviation two := (one + one).
 
   (* ------------------------------------------------------------------ *)
   (* Affine maps of F *)

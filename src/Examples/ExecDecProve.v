@@ -62,15 +62,15 @@ Section DecProve.
   Variables (pplain off : Z).
   Variables (a b : list Z) (us ts : list (list Z)).
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwX n1 ell lo1).
-  Local Notation SO := (SOX n1 ell lo1 kd).
-  Local Notation dG := (dGX n1 ell base).
-  Local Notation dT := (dTX n1).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwX n1 ell lo1).
+  Local Abbreviation SO := (SOX n1 ell lo1 kd).
+  Local Abbreviation dG := (dGX n1 ell base).
+  Local Abbreviation dT := (dTX n1).
 
   Definition n_maskD : nat := (kd + 2 + (1 + list_sum dG) + (1 + list_sum dT))%nat.
 
@@ -163,6 +163,28 @@ Section DecProve.
     Definition vec_dataD : bytes :=
       ser_fs (vecD 1%nat) ++ ser_fs (vecD 2%nat) ++ ser_fs (vecD 4%nat) ++ ser_fs (vecD 5%nat) ++ ser_fs (vecD 3%nat)
       ++ ser_fs pvBD ++ ser_fs pvSD.
+
+    (* The same with the claims cls computed once. Extracted code shares no values between
+       definitions: clsPD computes xwsv (tau + 1 products by the adjoint, ExecDec.v), and usD, LD
+       call it for each of the five vectors, in muD, vec_dataD and the parts. With cls = clsPD these
+       are usD, LD, muD, vecD, vec_dataD by unfolding. *)
+    Section ClsD.
+      Variable cls : list (list xterm).
+      Definition usDc (v : nat) : list xf := combD (xcbk kindD (frowD SO) (dkp f) cls v).
+      Definition LDc (v : nat) : list xf := xLk kindD (LtX lo1 f) (dkp f) cls v.
+      Definition muDc : xf := xfsum (map (fun v => xdot (msD v) (LDc v)) [1; 2; 3; 4; 5]%nat).
+      Definition vecDc (v : nat) : list xf := xpadd (msD v) (xpscale (dc f) (usDc v)).
+      Definition vec_dataDc : bytes :=
+        ser_fs (vecDc 1%nat) ++ ser_fs (vecDc 2%nat) ++ ser_fs (vecDc 4%nat) ++ ser_fs (vecDc 5%nat)
+        ++ ser_fs (vecDc 3%nat) ++ ser_fs pvBD ++ ser_fs pvSD.
+    End ClsD.
+
+    Lemma muDc_eq : muDc clsPD = muD.
+    Proof. reflexivity. Qed.
+    Lemma vecDc_eq : forall v, vecDc clsPD v = vecD v.
+    Proof. reflexivity. Qed.
+    Lemma vec_dataDc_eq : vec_dataDc clsPD = vec_dataD.
+    Proof. reflexivity. Qed.
   End Open.
 
   Definition front0 (th th1 th2 tz kG rz tt kT rt kp : list xf) (c : xf) (gB gS : list xf) : dfront :=
@@ -196,17 +218,19 @@ Section DecProve.
     let ch := absorb ch "evalsT" (ser_fs zT) in
     q <- gF ch (sb "pcs.kappa") (kd + 6);; let kp := fst q in
     let f0 := front0 th th1 th2 tz (kG ++ rhoG) rz tt (kT ++ rhoT) rt kp xzero [] [] in
-    let mu := muD bB bS f0 in
+    let cls := clsPD f0 in
+    let mu := muDc bB bS f0 cls in
     let ch := absorb (snd q) "pcs.mu" (ser_f mu) in
     q <- gF ch (sb "pcs.c") 1;; let c := nth 0 (fst q) xzero in
     q <- gF (snd q) (sb "pcs.gamma.big") (kd * rw + 6);; let gB := fst q in
     q <- gF (snd q) (sb "pcs.gamma.small") 11;; let gS := fst q in
     let f1 := front0 th th1 th2 tz (kG ++ rhoG) rz tt (kT ++ rhoT) rt kp c gB gS in
-    let ch := absorb (snd q) "pcs.vec" (vec_dataD bB bS f1) in
+    let ch := absorb (snd q) "pcs.vec" (vec_dataDc bB bS f1 cls) in
     q <- gI ch (sb "pcs.J.big") nqB (Z.of_nat nB);; let JB := fst q in
     q <- gI (snd q) (sb "pcs.J.small") nqS (Z.of_nat nS);; let JS := fst q in
     Some (mk_dparts (broot bB) (broot bS) GD mG zG mT zT mu
-                    (vecD bB bS f1 1) (vecD bB bS f1 2) (vecD bB bS f1 4) (vecD bB bS f1 5) (vecD bB bS f1 3)
+                    (vecDc bB bS f1 cls 1) (vecDc bB bS f1 cls 2) (vecDc bB bS f1 cls 4) (vecDc bB bS f1 cls 5)
+                    (vecDc bB bS f1 cls 3)
                     (pvBD bB bS f1) (pvSD bB bS f1)
                     (map (fun j => [bitem bB j]) (map Z.to_nat JB))
                     (map (fun j => [bitem bS j]) (map Z.to_nat JS))).

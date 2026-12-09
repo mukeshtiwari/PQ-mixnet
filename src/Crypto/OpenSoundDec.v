@@ -9,8 +9,8 @@
        within e of the code, then m and the rows agree with codewords
        outside one set of at most e columns.
 
-   For Delta = 3 this is rs_prox_affine (pn = e + 2), which in turn assumes
-   the line lemma; for Delta = 2 it is the statement of BCIKS20, Theorem 1.6
+   For Delta = 3 this is rs_prox_affine (pn = e + 2), proven for
+   3 e < n - k + 1; for Delta = 2 it is the statement of BCIKS20, Theorem 1.6
    (pn = n). *)
 
 From Stdlib Require Import Utf8 List Lia Bool setoid_ring.Field Permutation PeanoNat Arith.
@@ -26,8 +26,8 @@ Section OpenSoundDec.
     {Fdec : forall x y : F, {x = y} + {x <> y}}
     {Hf : @field F (@eq F) zero one opp add sub mul inv div}.
 
-  Local Notation pw := (@pw F one mul).
-  Local Notation pi := (@pi F zero add mul).
+  Local Abbreviation pw := (@pw F one mul).
+  Local Abbreviation pi := (@pi F zero add mul).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.
@@ -43,10 +43,10 @@ Section OpenSoundDec.
   Hypothesis HeB : (2 * eb < nb - kb + 1)%nat.
   Hypothesis HeS : (2 * es < ns - ks + 1)%nat.
 
-  Local Notation codeB := (@rs_code F zero one add mul omB nb kb).
-  Local Notation codeS := (@rs_code F zero one add mul omS ns ks).
-  Local Notation decB := (@dec F zero one add mul Fdec lf omB nb kb eb).
-  Local Notation decS := (@dec F zero one add mul Fdec lf omS ns ks es).
+  Local Abbreviation codeB := (@rs_code F zero one add mul omB nb kb).
+  Local Abbreviation codeS := (@rs_code F zero one add mul omS ns ks).
+  Local Abbreviation decB := (@dec F zero one add mul Fdec lf omB nb kb eb).
+  Local Abbreviation decS := (@dec F zero one add mul Fdec lf omS ns ks es).
 
   (* the proximity lemma for each code *)
   Hypothesis ProxB : forall (m : nat -> F) (rows : list (nat -> F)) (cl : list F -> bool),

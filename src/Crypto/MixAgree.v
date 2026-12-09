@@ -30,7 +30,7 @@ Section Agree.
     {F : Type} {zero one : F} {add mul sub div : F -> F -> F} {opp inv : F -> F}
     {Fdec : forall x y : F, {x = y} + {x <> y}}.
 
-  Local Notation sc_run := (@sc_run F zero one add mul Fdec).
+  Local Abbreviation sc_run := (@sc_run F zero one add mul Fdec).
 
   Lemma sc_run_ext : forall (strat strat' : list F -> list F) chals pre claim,
     (forall k, (k < length chals)%nat -> strat (pre ++ firstn k chals) = strat' (pre ++ firstn k chals)) ->
@@ -60,13 +60,13 @@ Section Agree.
     Variables wz1 wz2 wz3 wz1' wz2' wz3' : @P5 F -> list F * list F -> list F -> F.
 
     Variable w : @Wm F.
-    Local Notation w1 := (@w1 F w).
-    Local Notation w2 := (@w2 F w).
-    Local Notation wA := (@wA F w).
-    Local Notation wB := (@wB F w).
-    Local Notation wY := (@wY F w).
-    Local Notation w4 := (@w4 F w).
-    Local Notation wZ := (@wZ F w).
+    Local Abbreviation w1 := (@w1 F w).
+    Local Abbreviation w2 := (@w2 F w).
+    Local Abbreviation wA := (@wA F w).
+    Local Abbreviation wB := (@wB F w).
+    Local Abbreviation wY := (@wY F w).
+    Local Abbreviation w4 := (@w4 F w).
+    Local Abbreviation wZ := (@wZ F w).
 
     Hypothesis HGA : GA w1 = GA' w1.
     Hypothesis HGB : GB w1 = GB' w1.
@@ -121,8 +121,8 @@ Section Agree.
   (* ------------------------------------------------------------------ *)
   (* the opening *)
 
-  Local Notation wsum := (@wsum F zero add mul).
-  Local Notation macc := (@macc F zero one add mul).
+  Local Abbreviation wsum := (@wsum F zero add mul).
+  Local Abbreviation macc := (@macc F zero one add mul).
 
   Lemma wsum_ext : forall (X X' : nat -> nat -> F) cb j,
     (forall i, In i (map fst cb) -> X i j = X' i j) -> wsum X cb j = wsum X' cb j.

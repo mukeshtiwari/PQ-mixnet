@@ -25,22 +25,22 @@ Local Open Scope list_scope.
 
 Add Field fieldF2f : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
+Local Abbreviation F := Fq2.
 Local Infix "+" := fadd.
 Local Infix "*" := fmul.
 Local Infix "-" := fsub.
-Local Notation fsum := (@fsum Fq2 fzero fadd).
-Local Notation peval := (@eval Fq2 fzero fadd fmul).
-Local Notation is_poly := (@is_poly Fq2 fzero fadd fmul).
-Local Notation nF := (@nF Fq2 fzero fone fadd).
-Local Notation gmask := (@gmask Fq2 fzero fadd fmul).
-Local Notation gtail := (@gtail Fq2 fzero fadd fmul).
-Local Notation uni := (@SumcheckMask.uni Fq2 fzero fadd fmul).
-Local Notation p2 := (@p2 Fq2 fone fadd fmul).
-Local Notation Wm := (@SumcheckMask.W Fq2 fzero fone fadd fmul).
-Local Notation tsum := (@tsum Fq2 fzero fone fadd).
-Local Notation rnd := (@rnd Fq2 fzero fone fadd).
-Local Notation Zp := (@Zp Fq2 fone fmul fsub).
+Local Abbreviation fsum := (@fsum Fq2 fzero fadd).
+Local Abbreviation peval := (@eval Fq2 fzero fadd fmul).
+Local Abbreviation is_poly := (@is_poly Fq2 fzero fadd fmul).
+Local Abbreviation nF := (@nF Fq2 fzero fone fadd).
+Local Abbreviation gmask := (@gmask Fq2 fzero fadd fmul).
+Local Abbreviation gtail := (@gtail Fq2 fzero fadd fmul).
+Local Abbreviation uni := (@SumcheckMask.uni Fq2 fzero fadd fmul).
+Local Abbreviation p2 := (@p2 Fq2 fone fadd fmul).
+Local Abbreviation Wm := (@SumcheckMask.W Fq2 fzero fone fadd fmul).
+Local Abbreviation tsum := (@tsum Fq2 fzero fone fadd).
+Local Abbreviation rnd := (@rnd Fq2 fzero fone fadd).
+Local Abbreviation Zp := (@Zp Fq2 fone fmul fsub).
 
 Lemma ip_mul : forall d1 d2 f g, is_poly d1 f -> is_poly d2 g -> is_poly (d1 + d2) (fun X => f X * g X).
 Proof. exact (@is_poly_mul Fq2 fzero fone fadd fmul fsub fdiv fopp finv Fq2_field). Qed.
@@ -459,8 +459,8 @@ Section Complete.
   Variable terms : list sterm.
   Variables (a0 : xf) (cs : list (list xf)) (rho : xf).
 
-  Local Notation TF := (map sF terms).
-  Local Notation gF := (gmask (to_F a0) (csF cs)).
+  Local Abbreviation TF := (map sF terms).
+  Local Abbreviation gF := (gmask (to_F a0) (csF cs)).
 
   Definition mdeg (i : nat) : nat := match nth i tmask None with Some _ => 2 | None => 1 end.
 

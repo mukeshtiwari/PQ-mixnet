@@ -31,8 +31,8 @@ From Crypto Require Import PolyRoots.
 From Crypto Require Import Counting LogDer Mle Negacyclic Proximity ReedSolomon Opening MatQueries OpenSound SlotKinds. From Examples Require Import ConcreteField ExecField ExecSumcheck ExecClaims ExecFFT.
 Import ListNotations.
 
-Local Notation dot2 := (@LogDer.dot Fq2 fzero fadd fmul).
-Local Notation padd2 := (@LogDer.padd Fq2 fadd).
+Local Abbreviation dot2 := (@LogDer.dot Fq2 fzero fadd fmul).
+Local Abbreviation padd2 := (@LogDer.padd Fq2 fadd).
 
 (* ---------------------------------------------------------------------- *)
 (* vectors and polynomials *)
@@ -179,7 +179,7 @@ Section Compile.
 
   Definition pairF (iw : nat * xf) : nat * Fq2 := (fst iw, to_F (snd iw)).
 
-  Local Notation LtF := (fun v => map to_F (Ltx v)).
+  Local Abbreviation LtF := (fun v => map to_F (Ltx v)).
 
   Lemma tF_fields : forall t, tslot (tF t) = tslotx t /\ trow (tF t) = trowx t /\ tcoef (tF t) = to_F (tcoefx t)
                               /\ tlv (tF t) = map to_F (tlvx t).
@@ -300,7 +300,7 @@ Qed.
 Section Checks.
 
   Variable Xe : nat -> nat -> xf.
-  Local Notation XF := (fun i j => to_F (Xe i j)).
+  Local Abbreviation XF := (fun i j => to_F (Xe i j)).
 
   Fixpoint xwsum (cb : list (nat * xf)) (j : nat) : xf :=
     match cb with

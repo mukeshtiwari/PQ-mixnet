@@ -11,7 +11,7 @@
 
    Plus small facts about to_F on base-field pairs (to_F_split: an element
    is its two base-field coordinates combined with t), cube points
-   (pt_split), and the mask-table row. *)
+   (CubeIndex.pt_split), and the mask-table row. *)
 
 From Stdlib Require Import Utf8 ZArith List Lia Bool PeanoNat Arith.
 From Algebra Require Import Hierarchy Group Monoid Field Integral_domain Ring.
@@ -20,11 +20,11 @@ Import ListNotations.
 
 Add Field fieldF2r : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation fsum := (@LogDer.fsum Fq2 fzero fadd).
-Local Notation dot := (@LogDer.dot Fq2 fzero fadd fmul).
-Local Notation pt2 := (@pt Fq2 fzero fone).
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation F := Fq2.
+Local Abbreviation fsum := (@LogDer.fsum Fq2 fzero fadd).
+Local Abbreviation dot := (@LogDer.dot Fq2 fzero fadd fmul).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
 
 (* ---------------------------------------------------------------------- *)
 (* base-field elements *)
@@ -45,17 +45,6 @@ Qed.
 (* ---------------------------------------------------------------------- *)
 (* cube points and tables *)
 
-Lemma pt_split : forall a b y t, (y < 2 ^ a)%nat -> pt2 (a + b) (y + 2 ^ a * t) = pt2 a y ++ pt2 b t.
-Proof.
-  induction a as [| a ih]; intros b y t hy.
-  + cbn in hy. replace y with 0%nat by lia. cbn. f_equal. lia.
-  + cbn [Nat.add CubeIndex.pt app].
-    replace (y + 2 ^ S a * t)%nat with (y + 2 * (2 ^ a * t))%nat by (rewrite Nat.pow_succ_r'; lia).
-    f_equal.
-    - unfold CubeIndex.bit. rewrite Nat.odd_add_mul_2. reflexivity.
-    - rewrite <-ih by (rewrite Nat.div2_div; apply Nat.Div0.div_lt_upper_bound; rewrite Nat.pow_succ_r' in hy; lia).
-      f_equal. rewrite !Nat.div2_div. rewrite (Nat.mul_comm 2 (2 ^ a * t)), Nat.div_add by lia. reflexivity.
-Qed.
 
 Lemma mle_list : forall M (T : list F -> F) (tbl r : list xf), List.length tbl = (2 ^ M)%nat -> List.length r = M ->
   (forall i, (i < 2 ^ M)%nat -> T (pt2 M i) = to_F (nth i tbl xzero)) ->

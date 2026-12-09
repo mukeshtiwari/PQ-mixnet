@@ -51,32 +51,32 @@ Section DecLayout.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation nF := (@nF F zero one add).
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation pt := (@pt F zero one).
-  Local Notation mstar := (@mstar F zero one add mul sub).
-  Local Notation Zp := (@Zp F one mul sub).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation nmul := (@nmul F zero add mul opp).
-  Local Notation nadj := (@nadj F add mul opp).
-  Local Notation gterm := (@gterm F).
-  Local Notation tabt := (@tabt F zero one add mul sub).
-  Local Notation lovec := (@lovec F zero one add mul sub).
-  Local Notation eqvec := (@eqvec F zero one add mul sub).
-  Local Notation gfunv := (@gfunv F zero mul).
-  Local Notation funcv := (@funcv F one mul).
-  Local Notation unitv := (@unitv F zero one).
-  Local Notation ment := (@ment F zero add mul).
-  Local Notation maskA0 := (@maskA0 F zero add mul).
-  Local Notation maskCs := (@maskCs F zero add mul).
-  Local Notation bidx := (@bidx F one Fdec).
-  Local Notation evalsOf := (@evalsOf F zero one add mul sub).
-  Local Notation Esum := (@Esum F zero one add mul).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation pt := (@pt F zero one).
+  Local Abbreviation mstar := (@mstar F zero one add mul sub).
+  Local Abbreviation Zp := (@Zp F one mul sub).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation nmul := (@nmul F zero add mul opp).
+  Local Abbreviation nadj := (@nadj F add mul opp).
+  Local Abbreviation gterm := (@gterm F).
+  Local Abbreviation tabt := (@tabt F zero one add mul sub).
+  Local Abbreviation lovec := (@lovec F zero one add mul sub).
+  Local Abbreviation eqvec := (@eqvec F zero one add mul sub).
+  Local Abbreviation gfunv := (@gfunv F zero mul).
+  Local Abbreviation funcv := (@funcv F one mul).
+  Local Abbreviation unitv := (@unitv F zero one).
+  Local Abbreviation ment := (@ment F zero add mul).
+  Local Abbreviation maskA0 := (@maskA0 F zero add mul).
+  Local Abbreviation maskCs := (@maskCs F zero add mul).
+  Local Abbreviation bidx := (@bidx F one Fdec).
+  Local Abbreviation evalsOf := (@evalsOf F zero one add mul sub).
+  Local Abbreviation Esum := (@Esum F zero one add mul).
 
   (* ------------------------------------------------------------------ *)
   (* small tools *)
@@ -146,9 +146,9 @@ Section DecLayout.
   Variable P : nat -> list F.          (* decoded rows *)
   Variable tg : F.
   Variables n1 ell lo1 SO kd base : nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
   Variables (a b : list F) (pp offB : F).
   Variables us ts : nat -> list F.
   Variables dG dT : list nat.          (* round degrees of the two sumchecks *)
@@ -165,7 +165,7 @@ Section DecLayout.
   Definition frowD (v : nat) : nat := if Nat.eqb v 3 then rS else if Nat.eqb v 4 then rE else rMd.
 
   (* the tables and masks read off the decoded rows *)
-  Local Notation rdtab := (@rdtab F zero one Fdec P).
+  Local Abbreviation rdtab := (@rdtab F zero one Fdec P).
   Definition digT (d : nat) : list F -> F := rdtab (d * rwD)%nat m lo1.
   Definition dtsT : list (list F -> F) := map digT (seq 0 kd).
   Definition rowT (r0 : nat) (bq : list F) : F := nth (bidx bq) (P r0) zero.
@@ -179,8 +179,8 @@ Section DecLayout.
   Definition a0TT : F := maskA0 tg PmD offT.
   Definition csTT : list (list F) := maskCs tg PmD offT dT.
 
-  Local Notation sKv := (@sK F zero one n1 stabT).
-  Local Notation eKv := (@eK F zero one n1 etabT).
+  Local Abbreviation sKv := (@sK F zero one n1 stabT).
+  Local Abbreviation eKv := (@eK F zero one n1 etabT).
 
   (* the public tables and the defect tables *)
   Definition TsT (bq : list F) : F := nth (bidx (firstn n1 bq)) (ts (bidx (skipn n1 bq))) zero.
@@ -324,7 +324,7 @@ Section DecLayout.
   (* ------------------------------------------------------------------ *)
   (* values of the claims on the decoded rows *)
 
-  Local Notation gtval := (@gtval F zero add mul P kindD LtD).
+  Local Abbreviation gtval := (@gtval F zero add mul P kindD LtD).
 
   Lemma gS_val : forall c lv cl, gtval (gS c lv :: cl) = c * dot (P rS) lv + gtval cl.
   Proof. reflexivity. Qed.

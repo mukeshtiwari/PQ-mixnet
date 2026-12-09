@@ -383,3 +383,12 @@ Section Counting.
   Qed.
 
 End Counting.
+
+(* nth of a map over seq 0 n; shared by the shuffle and decryption files *)
+Lemma nth_map_seq : forall {A : Type} (f : nat -> A) (n i : nat) (d : A), (i < n)%nat ->
+  nth i (map f (seq 0 n)) d = f i.
+Proof.
+  intros A f n i d hi.
+  rewrite (nth_indep _ d (f 0%nat)) by (rewrite length_map, length_seq; exact hi).
+  rewrite (map_nth f (seq 0 n) 0%nat i), seq_nth by exact hi. reflexivity.
+Qed.

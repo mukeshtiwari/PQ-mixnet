@@ -19,14 +19,14 @@ From Crypto Require Import Counting LogDer Mle Negacyclic CubeIndex Sumcheck Sum
 From Examples Require Import ConcreteField ExecField ExecSumcheck ExecHash ExecOpen ExecPublic ExecVerify ExecProveBase ExecFold ExecFront ExecProve ExecBack ExecBackD ZkLayer ExecZkSC ExecZkTables.
 Import ListNotations.
 
-Local Notation F := Fq2.
-Local Notation hmsg2 := (@hmsg Fq2 fzero fone fadd fmul).
-Local Notation eval2 := (@eval Fq2 fzero fadd fmul).
-Local Notation nF := (@nF Fq2 fzero fone fadd).
-Local Notation p2F := (@p2 Fq2 fone fadd fmul).
-Local Notation WF := (@W Fq2 fzero fone fadd fmul).
-Local Notation Zp2 := (@Zp Fq2 fone fmul fsub).
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation F := Fq2.
+Local Abbreviation hmsg2 := (@hmsg Fq2 fzero fone fadd fmul).
+Local Abbreviation eval2 := (@eval Fq2 fzero fadd fmul).
+Local Abbreviation nF := (@nF Fq2 fzero fone fadd).
+Local Abbreviation p2F := (@p2 Fq2 fone fadd fmul).
+Local Abbreviation WF := (@W Fq2 fzero fone fadd fmul).
+Local Abbreviation Zp2 := (@Zp Fq2 fone fmul fsub).
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
 
 Section Msgs.
 
@@ -39,19 +39,22 @@ Section Msgs.
   Variables wr we1 we2 : list (list Z).
   Variable k : coins.
   Variable sigma : list nat.
+  Variable gF : chal -> bytes -> nat -> option (list xf * chal).
+  Variable gI : chal -> bytes -> nat -> Z -> option (list Z * chal).
+  Hypothesis HgF : forall ch nm n r ch', gF ch nm n = Some (r, ch') -> List.length r = n /\ Forall reduced r.
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation stmtx := (stmt_ok n1 ell a b cin).
-  Local Notation wshape := (witness_shape n1 ell cout sig wr we1 we2).
-  Local Notation ptransx := (ptrans n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 k get_F get_I).
-  Local Notation gAx := (gA ell k).
-  Local Notation gBx := (ExecProve.gB n1 ell k).
-  Local Notation gCx := (gC n1 ell k).
-  Local Notation avs := (map to_F (kmask k)).
-  Local Notation validx := (valid n1 ell pplain a b cin cout sig wr we1 we2 sigma).
-  Local Notation cok := (coins_ok n1 ell lo1 lo2 nB nqB nS nqS k).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation stmtx := (stmt_ok n1 ell a b cin).
+  Local Abbreviation wshape := (witness_shape n1 ell cout sig wr we1 we2).
+  Local Abbreviation ptransx := (ptrans n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 k gF gI).
+  Local Abbreviation gAx := (gA ell k).
+  Local Abbreviation gBx := (ExecProve.gB n1 ell k).
+  Local Abbreviation gCx := (gC n1 ell k).
+  Local Abbreviation avs := (map to_F (kmask k)).
+  Local Abbreviation validx := (valid n1 ell pplain a b cin cout sig wr we1 we2 sigma).
+  Local Abbreviation cok := (coins_ok n1 ell lo1 lo2 nB nqB nS nqS k).
 
   Theorem msgsA : stmtx -> wshape -> forall P T, ptransx P T ->
     forall i, (i < ell)%nat ->
@@ -67,14 +70,14 @@ Section Msgs.
     destruct hT as (_ & hdr & hnz & _ & _ & (c0 & c1 & eA) & _).
     unfold drawn in hdr. cbv zeta in hdr.
     destruct hdr as (dru & drv & dab & dtc & dkA & drhoA & _).
-    assert (dtcl : List.length (ttc T) = ell) by (destruct dtc as (? & ? & h); exact (proj1 (get_F_shape _ _ _ _ _ h))).
+    assert (dtcl : List.length (ttc T) = ell) by (destruct dtc as (? & ? & h); exact (proj1 (HgF _ _ _ _ _ h))).
     set (al := ExecProve.alT T) in *. set (be := ExecProve.beT T) in *.
     assert (hcsl : List.length (snd gAx) = ell).
     { unfold gA. cbn [snd]. destruct (cuts_shape (dA ell) (tl (skipn 7 (kmask k)))) as [h1 _].
       rewrite dA_len in h1. exact h1. }
     assert (hpl : List.length (trA T) = ell)
       by (rewrite (sc_loop_ptlen _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ eA); cbn; apply dA_len).
-    pose proof (sc_msgs_hmsg (fun c nm => get_F c nm 1) "A"%string (tmaskA k be) (termsA (tkA T)) (fst gAx) (snd gAx)
+    pose proof (sc_msgs_hmsg (fun c nm => gF c nm 1) "A"%string (tmaskA k be) (termsA (tkA T)) (fst gAx) (snd gAx)
              (nth 0 (trhoA T) xzero) (dA ell) (tablesA ell pplain a b cin cout sig wr we1 we2 (tru T) (trv T) al be (ttc T))
              c0 (tmA T) (trA T) (tfinA T) c1
              (fA ell pplain a b cin cout sig wr we1 we2 (tru T) (trv T) al be (ttc T) (tkA T) avs)
@@ -108,8 +111,8 @@ Section Msgs.
     destruct hT as (_ & hdr & hnz & _ & _ & (c0A & c1A & eA) & (c0 & finB & c1 & eB) & _).
     unfold drawn in hdr. cbv zeta in hdr.
     destruct hdr as (dru & drv & _).
-    assert (drul : List.length (tru T) = N) by (destruct dru as (? & ? & h); exact (proj1 (get_F_shape _ _ _ _ _ h))).
-    assert (drvl : List.length (trv T) = N) by (destruct drv as (? & ? & h); exact (proj1 (get_F_shape _ _ _ _ _ h))).
+    assert (drul : List.length (tru T) = N) by (destruct dru as (? & ? & h); exact (proj1 (HgF _ _ _ _ _ h))).
+    assert (drvl : List.length (trv T) = N) by (destruct drv as (? & ? & h); exact (proj1 (HgF _ _ _ _ _ h))).
     assert (hrA : List.length (trA T) = ell)
       by (rewrite (sc_loop_ptlen _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ eA); cbn; apply dA_len).
     assert (hcsl : List.length (snd gBx) = n1).
@@ -119,7 +122,7 @@ Section Msgs.
       by (rewrite (sc_loop_ptlen _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ eB); cbn; apply dB_len).
     assert (hN : nF N <> fzero).
     { apply (Fq2_char_upto (N + tau)); [lia |]. split; [apply Nat.neq_0_lt_0, Nat.pow_nonzero; lia | lia]. }
-    pose proof (sc_msgs_hmsg (fun c nm => get_F c nm 1) "B"%string (repeat None 7) termsB (fst gBx) (snd gBx)
+    pose proof (sc_msgs_hmsg (fun c nm => gF c nm 1) "B"%string (repeat None 7) termsB (fst gBx) (snd gBx)
              (nth 0 (trhoB T) xzero) (dB n1) (tablesB n1 pplain a b wr we1 we2 k (tru T) (trv T) (trA T))
              c0 (tmB T) (try T) finB c1
              (fB n1 ell pplain a b wr we1 we2 (tru T) (trv T) (trA T) avs)
@@ -153,14 +156,14 @@ Section Msgs.
     destruct hT as (_ & hdr & _ & _ & _ & _ & _ & (c0 & c1 & eC) & _).
     unfold drawn in hdr. cbv zeta in hdr.
     destruct hdr as (_ & _ & _ & _ & _ & _ & _ & dtz & _).
-    assert (dtzl : List.length (ttz T) = m) by (destruct dtz as (? & ? & h); exact (proj1 (get_F_shape _ _ _ _ _ h))).
+    assert (dtzl : List.length (ttz T) = m) by (destruct dtz as (? & ? & h); exact (proj1 (HgF _ _ _ _ _ h))).
     assert (hcsl : List.length (snd gCx) = m).
     { unfold gC. cbn [snd].
       destruct (cuts_shape (dC n1 ell) (tl (skipn (9 + list_sum (dA ell) + list_sum (dB n1)) (kmask k)))) as [h1 _].
       rewrite dC_len in h1. exact h1. }
     assert (hpl : List.length (trz T) = m)
       by (rewrite (sc_loop_ptlen _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ eC); cbn; apply dC_len).
-    pose proof (sc_msgs_hmsg (fun c nm => get_F c nm 1) "C"%string (tmaskC k) (termsC (tkC T)) (fst gCx) (snd gCx)
+    pose proof (sc_msgs_hmsg (fun c nm => gF c nm 1) "C"%string (tmaskC k) (termsC (tkC T)) (fst gCx) (snd gCx)
              (nth 0 (trhoC T) xzero) (dC n1 ell) (tablesC wr we1 we2 (ttz T))
              c0 (tmC T) (trz T) (tfinC T) c1
              (fC n1 ell wr we1 we2 (ttz T) (tkC T) avs)
@@ -182,7 +185,7 @@ Section Msgs.
   Qed.
 
   (* the G values: the first component of the model's honT for each sumcheck *)
-  Local Notation Gof := (fun (g : xf * list (list xf)) => fadd (fmul (p2F (List.length (csF (snd g)))) (to_F (fst g))) (WF (csF (snd g)))).
+  Local Abbreviation Gof := (fun (g : xf * list (list xf)) => fadd (fmul (p2F (List.length (csF (snd g)))) (to_F (fst g))) (WF (csF (snd g)))).
 
   Theorem G_run : stmtx ->
     map to_F (GP n1 ell k) = [Gof gAx; Gof gBx; Gof gCx].
@@ -199,7 +202,7 @@ Section Msgs.
     rewrite !(@mask_tsum Fq2 fzero fone fadd fmul fsub fdiv fopp finv Fq2_field). reflexivity.
   Qed.
 
-  Local Notation specsJ := (fun T => specsL n1 ell pplain a b cin cout sig wr we1 we2 (tru T) (trv T)
+  Local Abbreviation specsJ := (fun T => specsL n1 ell pplain a b cin cout sig wr we1 we2 (tru T) (trv T)
                                      (ExecProve.alT T) (ExecProve.beT T) (trA T) (trz T)).
 
   (* the masked evaluations sent after sumchecks A and C are the model's evs *)
@@ -208,9 +211,9 @@ Section Msgs.
   Proof.
     intros hs hw hk hv P T hT.
     pose proof hs as (ha & hb & hci & hn1 & hl1 & hQ).
-    destruct (scA n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 k sigma hs hw hk hv P T hT)
+    destruct (scA n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 k sigma gF gI HgF hs hw hk hv P T hT)
       as (clA & eA & vA & lrA & mA & finA).
-    destruct (scC n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 k sigma hs hw hk hv P T hT)
+    destruct (scC n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 k sigma gF gI HgF hs hw hk hv P T hT)
       as (clC & eC & vC & lrz & mC & finC).
     assert (hkm : (7 <= List.length (kmask k))%nat)
       by (destruct hk as (_ & _ & _ & _ & _ & _ & h & _); rewrite h; unfold n_mask; lia).

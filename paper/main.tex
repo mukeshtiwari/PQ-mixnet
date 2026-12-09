@@ -42,9 +42,10 @@
 \newcommand{\ch}{\hat{c}}
 
 
-%% Measurements of the extracted shuffle prover and verifier (scratchpad xbench, M5 Max, one core).
-\newcommand{\xbProveA}{0.30}  % 256 ballots: prover seconds per ballot (77.4 s in total)
-\newcommand{\xbVerA}{5.6}    % 256 ballots: verifier seconds in total
+%% Measurements of the extracted shuffle prover and verifier (M5 Max, one core, median of three runs,
+%% 8 December 2026; fresh OS coins).
+\newcommand{\xbProveA}{0.23}  % 256 ballots: prover seconds per ballot (57.9 s in total)
+\newcommand{\xbVerA}{3.2}    % 256 ballots: verifier seconds in total (3.21 s)
 \newcommand{\xbSizeA}{2.19}  % 256 ballots: proof MB (2194984 bytes)
 \begin{document}
 
@@ -71,17 +72,18 @@ relations can be used. We instantiate it with a tagged logarithmic-derivative ar
 masked sumchecks, and a zero-knowledge opening of a witness that is encoded with a Reed--Solomon
 code and committed with Merkle trees. The interactive proofs are knowledge-sound and
 honest-verifier zero-knowledge, statistically, and the proof system uses no lattice assumption.
-They become non-interactive by the Fiat--Shamir transformation. For the shuffle proof we analyse
-this step in the random-oracle model through round-by-round soundness, which also covers quantum
-adversaries; for the decryption proof the same analysis is not written out. The decryption proof contains an exact range proof for the flooding
+They become non-interactive by the Fiat--Shamir transformation. For both proofs we analyse this
+step in the random-oracle model through round-by-round soundness, which also covers quantum
+adversaries. The decryption proof contains an exact range proof for the flooding
 noise.
 
-We machine-checked the following in the Rocq prover, in about $27{,}600$ lines and with no axioms:
+We machine-checked the following in the Rocq prover, in about $33{,}700$ lines and with no axioms:
 the soundness theorems and honest-verifier zero knowledge of both proofs, and the correctness of
 executable verifiers and provers. For both proofs, zero knowledge holds for the executable provers
 themselves: the field elements of every proof they output form the honest transcript of the model
-for which we prove the simulator. The cited proximity lemma for Reed--Solomon codes is a
-hypothesis, and the Fiat--Shamir step is argued on paper. The shuffle prover and verifier,
+for which we prove the simulator. In the parameter regime we evaluate, the proximity lemma for
+Reed--Solomon codes is machine-checked too; in the other regime it is a cited hypothesis. The
+Fiat--Shamir step is argued on paper. The shuffle prover and verifier,
 extracted to OCaml, run at full parameters. For ring degree $4096$, a $78$-bit modulus and
 $128$-bit security, they prove a shuffle of $256$ ballots in \xbProveA\,s per ballot on one core
 and verify it in \xbVerA\,s. The proof has \xbSizeA\,MB.
@@ -188,11 +190,12 @@ decomposition and one more sumcheck.
 \item Security proofs: knowledge soundness with an explicit error budget (Theorem~\ref{thm:sound});
   honest-verifier zero knowledge with a simulator that is exact except for unopened hash values
   (Theorem~\ref{thm:zk}); and a Fiat--Shamir analysis through round-by-round
-  soundness~\cite{BCS16,Hol19,CMS19} (Section~\ref{sec:fs}). Soundness is statistical in the
+  soundness~\cite{BCS16,Hol19,CMS19} (Sections~\ref{sec:fs} and~\ref{sec:dec}). Soundness is statistical in the
   random-oracle model, and no lattice assumption enters the proof system.
 \item A mechanisation in Rocq~\cite{Rocq} (Section~\ref{sec:mech}) of knowledge soundness and
   honest-verifier zero knowledge of both protocols, for the exact row layout of the
-  implementation, with the cited proximity lemma as the only hypothesis. It found a few unstated
+  implementation. In the proximity regime we evaluate, it has no hypothesis beyond the parameters; in
+  the other, the cited proximity gap of~\cite{BCIKS20} is its only hypothesis. It found a few unstated
   conditions and one imprecision, and confirmed every error bound (Section~\ref{sec:findings}).
 \item Executable verifiers and provers for both proofs, written in Rocq and extracted to
   OCaml~\cite{Letouzey02}. We prove the extracted provers complete and faithful to the
@@ -203,13 +206,13 @@ decomposition and one more sumcheck.
 \paragraph{Status of the claims.}
 The following results are machine-checked: Theorems~\ref{thm:sound} and~\ref{thm:dec} (soundness),
 Lemmas~\ref{lem:logder}, \ref{lem:cons} and~\ref{lem:hide}, Theorem~\ref{thm:zk}, the
-zero-knowledge part of Theorem~\ref{thm:dec}, and the extension of the line lemma in
-Appendix~\ref{app:prox}. The line lemma and the proximity gap of~\cite{BCIKS20} are cited, not
-mechanised. The machine-checked statements are about the interactive protocols, with the committed
-matrices as oracles. Merkle trees, the binding of the roots and the Fiat--Shamir transformation are
-outside the model. We prove the round-by-round analysis behind the non-interactive statement
-(Section~\ref{sec:fs}) on paper, with a state function written out message by message; its
-per-message transitions are the mechanised counts. The code is a research prototype.
+zero-knowledge part of Theorem~\ref{thm:dec}, and Appendix~\ref{app:prox}, which proves the line
+lemma for $3e<d$ and extends it to affine spaces. The proximity gap of~\cite{BCIKS20}, used only in
+regime $\Delta=2$, is cited, not mechanised. The machine-checked statements are about the interactive protocols, with the committed
+matrices as oracles. The Fiat--Shamir transformation is outside the model; Merkle binding is
+proven for the extracted verifiers, up to a SHA-256 collision in the run. We prove the round-by-round analyses behind the non-interactive statements
+(Propositions~\ref{prop:rbr} and~\ref{prop:rbr-dec}) on paper, with state functions written out
+message by message; their per-message transitions are the mechanised counts. The code is a research prototype.
 Section~\ref{sec:limits} lists the open items.
 
 %% =======================================================================================
@@ -477,8 +480,8 @@ where $\epsprox=(e+2)/|\F|$ for $\Delta=3$ and $\epsprox=n/|\F|$ for $\Delta=2$.
 For $\Delta=2$, this is the proximity gap for Reed--Solomon codes at the unique-decoding radius,
 with correlated agreement over affine spaces~\cite[Thm.~1.6]{BCIKS20}. For $\Delta=3$, it needs
 only an elementary statement about lines that holds for every linear code and is attributed to Roth
-and Z\'emor~\cite{AHIV17}. We use it as stated in~\cite[Thm.~2.1]{DP23} and extend it from lines to
-affine spaces in Appendix~\ref{app:prox}. Rows are committed over $\Zq$ and tested over $\F$. A row
+and Z\'emor~\cite{AHIV17}. We use it as stated in~\cite[Thm.~2.1]{DP23}, prove it, and extend it from
+lines to affine spaces in Appendix~\ref{app:prox}. Rows are committed over $\Zq$ and tested over $\F$. A row
 over $\Zq$ that agrees with an $\F$-codeword on more than $k$ columns agrees there with a
 $\Zq$-codeword, namely the $\Zq$-component of the $\F$-codeword. The choice of regime trades
 assumptions for size: $\Delta=3$ rests on the elementary lemma, while $\Delta=2$ needs fewer queries
@@ -723,7 +726,7 @@ as in Table~\ref{tab:budget}. The sumcheck layer contributes
 $2\tau+4\ell+2\log N+5m+7=2\tau+9\ell+7\log N+7$ over $|\F|$. The two opening lines for $\kappa$ and
 $c$ add $2$, which gives the numerator of the theorem and confirms the paper's arithmetic. The
 hypotheses are those of the theorem plus one proximity statement per matrix (Lemma~\ref{lem:prox},
-cited), the Reed--Solomon parameters ($k\le n$, distinct evaluation points, $2e<d$), and three
+proven for $\Delta=3$ and assumed for $\Delta=2$), the Reed--Solomon parameters ($k\le n$, distinct evaluation points, $2e<d$), and three
 conditions on the field: $1,\dots,\tau$, $N$ and $2$ are non-zero. They hold for $\tau,N<q$ and odd
 $q$. The mask argument needs $2\ne 0$, which was not stated before. On the other hand, soundness
 does not need $\rho_A,\rho_C\ne 0$. Stated without division, as
@@ -988,7 +991,8 @@ claims to the committed rows: the public side minus the claim's value on the dec
 multilinear extension of the defect table of (D) or (K), respectively. For the range proof, the
 mechanisation shows that every digit lies in $\{0,\dots,\mathit{base}-1\}$ and that such digits
 give an integer below $B$. Every noise coefficient is therefore $v-B/2$ for a natural number $v<B$,
-that is, $-B/2\le E<B/2$.
+that is, $-B/2\le E<B/2$; the mechanisation also proves this last step in $\mathrm{GF}(q^2)$: the
+coefficient is the image of an integer of $[-B/2,B/2)$, unique when $B\le q$.
 
 Zero knowledge of the decryption proof is machine-checked in the same form as for the shuffle proof
 (Theorem~\ref{thm:zk}): for fixed good challenges, the honest transcripts over all coins are a
@@ -1004,25 +1008,112 @@ honest transcript at its challenges, and coin records of the prover's shape corr
 model coins. Here the mask table of the layer is the third data row of the small matrix, and the
 random rows of both matrices hold the real and imaginary parts of the slot and proximity masks.
 
+\paragraph{Non-interactive decryption proof.}
+The analysis of Section~\ref{sec:fs} carries over. The verifier's challenges come in this order.
+After the two roots and the claimed mask sums $G_G,G_T$, the verifier sends $\theta,\theta_1,\theta_2$
+and the challenges $t_z,k^G,\rho_G$ of the range zero test, with no prover message in between. Then
+come the rounds of sumcheck~G and the $k$ digit values at its point $r_G$; then $t_t,k^T,\rho_T$, the
+rounds of sumcheck~T and the values of $s$ and $e$ at $r_T$; then the opening, as in the shuffle
+proof. Table~\ref{tab:rbr-dec} gives the state function, with ``far'' as in Section~\ref{sec:fs}.
+
+\begin{table}[t]
+\caption{State function of Proposition~\ref{prop:rbr-dec} (decryption proof), as in
+Table~\ref{tab:rbr}.}
+\label{tab:rbr-dec}
+\small
+\begin{tabular}{@{}p{0.2\columnwidth}p{0.47\columnwidth}l@{}}
+\toprule
+after & claim on the decoded rows & escape\\
+\midrule
+commit, $G_G,G_T$ & $(\delta,s,e)$ is a witness, and $G_G,G_T$ are the sums of the committed masks & --\\
+$\theta,\theta_1,\theta_2$,\newline $t_z,k^G,\rho_G$ & $s,e$ ternary, $G_T$ correct, the two compressed claims of (D) and (K), and the claim of G & $\frac{m+1}{|\F|}$\\
+round of G & likewise with the running claim of G & $\frac{2\,\mathit{base}+1}{|\F|}$\\
+values at $r_G$ & the above with the claim of G replaced by its linear claims at $r_G$ & --\\
+$t_t,k^T,\rho_T$ & the claims so far, and the claim of T & $\frac{\log N+1}{|\F|}$\\
+round of T & likewise with the running claim of T & $\frac{7}{|\F|}$\\
+values at $r_T$ & the $k+6$ linear claims & --\\
+$\kappa$ & the batched value is the value on the decoded rows & $\frac{1}{|\F|}$\\
+$\mu$ & unchanged & --\\
+$c,\gamma$ & $\mu'+cV'=\mu+cV$, and no $\gamma$-combination is far & $\max(\epsprox,\frac{1}{|\F|})$\\
+vectors & every vector agrees with its committed combination on all but $e$ columns & --\\
+columns & every queried column agrees & $(1-\frac{e}{n})^{\nq}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Round-by-round soundness, decryption]\label{prop:rbr-dec}
+With the state function of Table~\ref{tab:rbr-dec}, the interactive decryption protocol has
+round-by-round knowledge error
+\[
+  \epsrbr^{\mathrm{dec}}=\max\Bigl\{\frac{\max(m+1,\;2\,\mathit{base}+1,\;7)}{|\F|},\;\epsprox,\;
+  \Bigl(1-\frac{e}{n}\Bigr)^{\nq}\Bigr\}\;\le\;2^{-128}
+\]
+for our parameters.
+\end{proposition}
+
+\begin{proof}
+\emph{Initial and final states} are as in Proposition~\ref{prop:rbr}: if the decoded
+$(\delta,s,e)$ is not a witness, the transcript after the commitments is doomed, and a complete
+doomed transcript is rejected.
+
+\emph{Verifier messages.} A doomed transcript leaves the doomed state only if every false part of
+its claim becomes true, so the escape of a message is at most the largest escape of its parts. In
+the first verifier message there are three parts. If $s$ or $e$ is not ternary, or $G_T$ is wrong,
+the claim stays false whatever the challenges. If a coefficient of (D) or (K) is non-zero, the
+compressed claim is the multilinear extension of a non-zero defect table, through the adjoint as in
+Theorem~\ref{thm:dec}, evaluated at the uniform point $(\theta_1,\theta)\in\F^m$ or
+$\theta_2\in\F^{\log N}$; it vanishes with probability at most $m/|\F|$. If a digit lies outside
+$\{0,\dots,\mathit{base}-1\}$ or $G_G$ is wrong, the claim of G is a combination, with coefficients
+$k^G,\rho_G$ and weights $\eq(t_z,\cdot)$, of quantities fixed before the message, one of them
+non-zero; it is true with probability at most $(m+1)/|\F|$. For $t_t,k^T,\rho_T$ the same argument
+over $\log N$ variables gives $(\log N+1)/|\F|$. A sumcheck round of degree at most $d$ makes a false
+running claim true for at most $d$ challenges, with $d\le 2\,\mathit{base}+1$ for G and $d\le7$ for
+T. The rows $\kappa$, $c,\gamma$ and columns are those of Proposition~\ref{prop:rbr}.
+
+\emph{Prover messages.} The mask sums $G_G,G_T$ can only make a claim false. The values at $r_G$
+and at $r_T$ either fail the final check of their sumcheck, and the verifier rejects, or one of the
+linear claims they introduce is false. The value $\mu$ and the vectors of the opening are as in
+Proposition~\ref{prop:rbr}.
+
+Since $\log N+1\le m+1$, the largest escape is the bound of the proposition. At the size of
+Section~\ref{sec:eval} ($N=4096$, $16$ ballots, $m=16$, $28$ base-$4$ digits, $\Delta=3$) the field
+term is $17/|\F|\approx2^{-151.9}$, $\epsprox\le2^{-143.0}$, and the query terms of the two
+matrices are $2^{-128.4}$ and $2^{-128.04}$; for $\Delta=2$ they are $2^{-141}$ and $2^{-128.22}$.
+\end{proof}
+
+As for the shuffle proof, this proof is on paper, and its transitions are the counted events of the
+mechanised Theorem~\ref{thm:dec}: \texttt{mle\_zero\_count} for $\theta$, the batching count
+\texttt{eq\_batch\_card} of the zero test (\texttt{soundZ}) for $t_z,k^G,\rho_G$ and $t_t,k^T,\rho_T$, \texttt{sc\_round\_rbr} for the
+rounds, and the opening events.
+
+\begin{corollary}\label{cor:nizk-dec}
+Assume Proposition~\ref{prop:rbr-dec}. In the random-oracle model, the non-interactive decryption
+proof has knowledge error at most $t\,\epsrbr^{\mathrm{dec}}+O(t^2/2^{256})$ against provers with $t$
+classical queries, and $O(t^2\,\epsrbr^{\mathrm{dec}}+t^3/2^{256})$ against provers with $t$ quantum
+queries, as in Theorem~\ref{thm:nizk}. It is statistically zero-knowledge: the prover aborts when
+$\rho_G$ or $\rho_T$ is zero, and the simulator does not cover the challenges with $Z(r_G)=0$ or
+$Z(r_T)=0$, which have probability at most $(2m+2\log N)/|\F|$ per proof.
+\end{corollary}
+
 %% =======================================================================================
 \section{Mechanisation}
 \label{sec:mech}
 %% =======================================================================================
 
-The development is written in the Rocq prover~\cite{Rocq}, version~9.2. It has about $27{,}300$
-lines of its own, plus about $11{,}000$ lines of general libraries for algebra, probability and
-utilities. We check that $348$ main theorems are closed under the global context, that is, that they
+The development is written in the Rocq prover~\cite{Rocq}, version~9.2. It has about $33{,}700$
+lines of its own, plus about $4{,}600$ lines of general libraries for algebra and utilities. We
+check that $386$ main theorems are closed under the global context, that is, that they
 use no axioms. The primality certificate of $q$ is checked with the Pocklington checker of
 CoqPrime~\cite{GTW06}, which needs no axioms either.
 
 \paragraph{Structure.}
-The generic part (about $12{,}100$ lines) works over an arbitrary field with decidable equality. It
+The generic part (about $13{,}900$ lines) works over an arbitrary field with decidable equality. It
 contains the multilinear extension, sumcheck soundness and completeness, the masked sumcheck,
 Reed--Solomon codes and the opening, the row layouts of both proofs, the two soundness theorems, and
 the zero-knowledge statements for transcripts. Probabilities are counts. Given a duplicate-free list
 of all field elements, an event has probability at most $k/|\F|$ when at most $k\,|\F|^{n-1}$
 challenge tuples satisfy it, and the composition of several messages is a lemma about such counts.
-The instance part (about $15{,}500$ lines) fixes $\F=\Zq[t]/(t^2-3)$ for the $q$ of
+The instance part (about $19{,}800$ lines) fixes $\F=\Zq[t]/(t^2-3)$ for the $q$ of
 Section~\ref{sec:prelim}, proves that it is a field, and instantiates the generic theorems. It also
 contains the executable code.
 
@@ -1069,8 +1160,10 @@ transcript and the Merkle checks, which are only tested; the OCaml drivers that 
 compute code parameters; the extraction mechanism, the OCaml compiler and the integer library; the
 replacement of ten list functions, four arithmetic functions on natural numbers, and seven bit
 operations on integers (used by SHA-256 and the challenger) from the standard library by their OCaml
-counterparts; and the agreement of HACL*'s SHA-256 with the Rocq definition,
-which is tested. The soundness theorems themselves are about the interactive protocols, and
+counterparts; the agreement of HACL*'s SHA-256 with the Rocq definition,
+which is tested; and a short OCaml function that replaces the Rocq definition of the hash of
+serialised integers (the statement digest and the Merkle leaves): it writes the $10$ bytes of each
+integer into SHA-256's input directly, and is tested against the Rocq definition. The soundness theorems themselves are about the interactive protocols, and
 Section~\ref{sec:fs} is needed to transfer them to the hashed proofs.
 
 \paragraph{Engineering notes.}
@@ -1117,7 +1210,7 @@ this step.
 
 \begin{table}[t]
 \caption{Extracted shuffle prover and verifier, one core, $N=4096$, $\lambda=128$, $\Delta=3$,
-rate $1/4$. Memory is the peak resident size.}
+rate $1/4$. Median of three runs. Memory is the peak resident size.}
 \label{tab:xbench}
 \small
 \begin{tabular}{@{}rrrrrr@{}}
@@ -1125,9 +1218,9 @@ rate $1/4$. Memory is the peak resident size.}
 ballots & prove & verify & proof & prover & verifier\\
  & (s/ballot) & (s) & (MB) & memory (GB) & memory (GB)\\
 \midrule
-16  & 0.43 & 1.0 & 0.90 & 0.46 & 0.20\\
-256 & \xbProveA & \xbVerA & \xbSizeA & 5.9 & 2.1\\
-1024 & 0.29 & 17.6 & 3.78 & 19.8 & 8.3\\
+16  & 0.23 & 0.7 & 0.90 & 0.41 & 0.11\\
+256 & \xbProveA & \xbVerA & \xbSizeA & 4.5 & 1.1\\
+1024 & 0.24 & 9.3 & 3.78 & 17.6 & 4.0\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1135,11 +1228,13 @@ ballots & prove & verify & proof & prover & verifier\\
 \paragraph{Results.}
 Table~\ref{tab:xbench} gives the results. The extracted verifier accepts the proof in every run. The
 proof size follows from the parameters: it grows with the square root of the number of ballots
-(Section~\ref{sec:overview}), while the statement grows linearly. The prover's time per ballot falls
-as the number of ballots grows, because part of its work is per proof. Its memory is dominated by the
+(Section~\ref{sec:overview}), while the statement grows linearly. The prover's time per ballot is
+almost constant. A line through the totals at $16$ and $256$ ballots ($3.7$\,s and $57.9$\,s) has slope
+$0.23$\,s per ballot and an intercept of about $0.1$\,s, so little of the work is per proof; at $1024$
+ballots the prover takes $5\%$ longer than this line predicts. Its memory is dominated by the
 witness and the encoded matrices, which are held as lists of boxed integers.
 
-Three changes made the extracted code usable at this size. First, the verifier projects the public
+Four changes made the extracted code usable at this size. First, the verifier projects the public
 key with the adjoint of negacyclic multiplication (Section~\ref{sec:shuffle}), and the prover needs
 the same projection. Computed directly, it takes $N^2$ products. We replaced it by three NTTs and a
 pointwise product, and proved that the result is the same: at the roots $z$ of $X^N+1$, the adjoint
@@ -1148,12 +1243,20 @@ coefficients. The code checks the required facts about the chosen root of unity 
 falls back to the direct computation if they fail, so the equality holds without hypotheses.
 Extracted code does not share values between definitions, and the prover computed this projection
 $21$ times per proof. At $16$ ballots the change took the prover from $209$\,s to $7$\,s, and the
-verifier from $10.6$\,s to $1.0$\,s. Second, at extraction, the list functions of the standard
+verifier from $10.6$\,s to $1.0$\,s. The prover now computes the projection once: it binds the
+value, and the claims of the opening that depend on it, with a \texttt{let}, and passes them to copies
+of its definitions that take them as arguments. Each copy is equal to the original by unfolding, so
+the proofs about the prover are unchanged. Second, at extraction, the list functions of the standard
 library (\texttt{map}, \texttt{app}, \texttt{seq} and a few others) are replaced by OCaml's
 tail-recursive versions. The extracted definitions recurse once per element, and OCaml~5 scans the
 whole stack at every minor collection, which made the verifier quadratic in practice. Third, the
 opened columns of the slot and proximity vectors are read from one NTT encoding per vector instead of
-one Horner evaluation per column. Again we prove that the check computes the same values.
+one Horner evaluation per column. Again we prove that the check computes the same values. Fourth,
+the hash of the statement: extracted literally, it first builds the statement as a list with one
+cell per byte, $168$ million cells at $1024$ ballots. A short OCaml function, trusted and tested
+against the Rocq definition, writes the bytes into SHA-256's input directly. At $1024$ ballots this
+took the verifier from $16.8$\,s and $8.3$\,GB to $9.3$\,s and $4.0$\,GB, and the prover's memory from
+$22.7$ to $17.6$\,GB.
 
 \paragraph{Tests.}
 On four parameter sets in each proximity regime ($N$ from $8$ to $64$, $2$ to $64$ ballots), the
@@ -1163,8 +1266,8 @@ truncated proof, and the statement in which two outputs exchange one CRT slot
 
 \paragraph{Decryption proof.}
 For $16$ ballots, $28$ base-$4$ digits (a noise range of $2^{56}$) and the parameters above, the
-extracted decryption prover takes $62.5$\,s ($3.9$\,s per ballot, $2.4$\,GB) and the extracted
-decryption verifier takes $2.5$\,s. The proof has $1.93$\,MB. On four parameter sets in each
+extracted decryption prover takes $46.2$\,s ($2.9$\,s per ballot, $2.4$\,GB) and the extracted
+decryption verifier takes $2.1$\,s (medians of three runs). The proof has $1.93$\,MB. On four parameter sets in each
 proximity regime (digit bases $2$, $4$, $8$ and $16$), the extracted verifier accepts the extracted
 prover's proofs and rejects six bit-flipped proofs, a truncated proof and a changed statement.
 Running the prover at full size exposed a cost in the verifier's claims. The digit weights
@@ -1227,27 +1330,27 @@ Plan\c{c}on~\cite{LNP22}.
 %% =======================================================================================
 
 \paragraph{Proofs.}
-The soundness and zero-knowledge theorems of both proofs and Appendix~\ref{app:prox} are
-machine-checked. The following are not. The line lemma and the proximity gap
-of~\cite{DP23,BCIKS20} are cited and enter the mechanisation as hypotheses; we checked the cited
-statements against the papers, but not page by page. Proposition~\ref{prop:rbr} is proven on paper:
-its transitions are mechanised, but its state function and the composition are not. It covers the
-shuffle proof only: for the decryption proof we have not written out a state function or a
-round-by-round bound. The BCS
+The soundness and zero-knowledge theorems of both proofs and Appendix~\ref{app:prox}, including the
+line lemma for $3e<d$, are machine-checked. The following are not. The proximity gap
+of~\cite{BCIKS20} is cited and enters the mechanisation as a hypothesis in regime $\Delta=2$; we
+checked the cited statement against the paper, but not page by page. Propositions~\ref{prop:rbr}
+and~\ref{prop:rbr-dec} are proven on paper: their transitions are mechanised, but their state
+functions and the composition are not. The BCS
 transformation with its Merkle trees is outside the mechanised model, and Theorem~\ref{thm:nizk}
-relies on our hashing layout matching the compiler analysed in~\cite{BCS16,CMS19}. The line lemma
-is a hypothesis of the mechanised proximity statement for the given $e$; it is a theorem
-of~\cite{DP23} for $3e<d$, which is the case $\Delta=3$, and a conjecture beyond that. The
+and Corollary~\ref{cor:nizk-dec} rely on our hashing layout matching the compiler analysed
+in~\cite{BCS16,CMS19}. The
 zero-knowledge theorems are mechanised for provers over $\F$ built from the tables and row layout of
 the executable code. For both proofs, we prove that the extracted prover sends exactly these
-messages, at fixed challenges and apart from hashes, salts and Merkle paths. The composition of a
-verifier's algebraic part with the soundness theorem assumes that the opened entries are those of
-the committed words; this is what binding of the Merkle commitment provides, and it is not
-mechanised. For both proofs we prove that the witness soundness extracts, tables on the cube, is a
+messages, at fixed challenges and apart from hashes, salts and Merkle paths. We compose each extracted
+verifier, from the proof bytes on, with its soundness theorem: the count holds for runs in which the
+roots are Merkle roots of the committed words and no pair of SHA-256 inputs computed from the run is
+a collision; binding of the opened columns is proven under this condition. The probability of a
+collision and the Fiat--Shamir step are not mechanised. For both proofs we prove that the witness soundness extracts, tables on the cube, is a
 witness of the relation on lists of coefficients, and that this is the relation completeness
-assumes (for the decryption proof when $B\le q$). The refinement of
-a prover, the correspondence of coins and the permutation statement of the model are three
-theorems, not one. Finally, the theorems
+assumes (for the decryption proof when $B\le q$). Zero knowledge of each extracted
+prover is one theorem, which joins the refinement of the prover, the correspondence of coins and the
+permutation statement of the model; it holds for fixed challenges and is about the field elements of
+the proof, not its hashes, salts and Merkle paths. Finally, the theorems
 count the challenges for which events occur. The step from these counts to the success probability
 of an adversary in the random-oracle model is the standard one and is not mechanised.
 
@@ -1281,8 +1384,9 @@ $\Zq$. We project each ciphertext to one field element and prove the relation ov
 removes the algebraic structure that broke the ring-based shuffle argument and lets us use standard
 hash-based tools; neither proof rests on a lattice assumption. The soundness and zero knowledge of
 both proofs, and the correctness of the executable verifiers and provers, are machine-checked. Both
-extracted provers are complete and send the messages of the zero-knowledge model. Only a cited
-proximity lemma and the Fiat--Shamir step are left to pen and paper.
+extracted provers are complete and send the messages of the zero-knowledge model. Only the
+Fiat--Shamir step and, in the second proximity regime, a cited proximity gap are left to pen and
+paper.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
@@ -1294,7 +1398,7 @@ proximity lemma and the Fiat--Shamir step are left to pen and paper.
 \label{app:prox}
 %% =======================================================================================
 
-We prove Lemma~\ref{lem:prox} for $\Delta=3$ from the line lemma. Let $\mathcal{C}$ be a linear
+We prove Lemma~\ref{lem:prox} for $\Delta=3$, starting with the line lemma. Let $\mathcal{C}$ be a linear
 code of length $n$ and distance $d$ over $\F$, and let $e\le\lfloor(d-1)/3\rfloor$ with $e+1<|\F|$.
 A word is \emph{close} if it is within distance $e$ of $\mathcal{C}$.
 
@@ -1302,6 +1406,18 @@ A word is \emph{close} if it is within distance $e$ of $\mathcal{C}$.
 Let $x,y\in\F^n$. If more than $e+1$ points $\gamma\in\F$ make $x+\gamma y$ close, then there is a
 set of at most $e$ coordinates outside which both $x$ and $y$ agree with codewords.
 \end{lemma}
+
+\begin{proof}
+Let $T$ be the set of such $\gamma$. Take $t_1\ne t_2$ in $T$, with codewords $c_1,c_2$ within
+distance $e$ of $x+t_1y$ and $x+t_2y$, and let $c_y=(c_1-c_2)/(t_1-t_2)$ and $c_x=c_1-t_1c_y$. These
+are codewords, and $x=c_x$, $y=c_y$ outside the two error sets. For $t\in T$ with codeword $c_t$, the
+codewords $c_t$ and $c_x+tc_y$ agree outside three error sets, at most $3e<d$ coordinates, so
+$c_t=c_x+tc_y$. Let $D$ be the set of coordinates $j$ with $x_j\ne c_{x,j}$ or $y_j\ne c_{y,j}$. For
+$j\in D$, the error $(x_j-c_{x,j})+t\,(y_j-c_{y,j})$ of $x+ty$ at $j$ vanishes for at most one $t$. If
+$|D|>e$, take $e+1$ coordinates of $D$. Their errors vanish at no more than $e+1$ values of $t$ in
+all, and $|T|\ge e+2$, so at some $t\in T$ the word $x+ty$ differs from $c_t$ in all $e+1$ of them.
+This contradicts the choice of $c_t$. Hence $|D|\le e$, and $D$ is the set of the lemma.
+\end{proof}
 
 Let $U=m_{\mathsf{prox}}+\mathrm{span}(\mathit{row}_1,\dots,\mathit{row}_R)$, parametrised by
 $\gamma\in\F^{R}$, and suppose that more than an $(e+2)/|\F|$ fraction of $U$ is close. If $U$ is a
@@ -1323,5 +1439,9 @@ of its elements, with coefficients that avoid at most $e+1$ bad values, would ha
 such coefficients exist because $e+1<|\F|$. Hence the joint support has at most $e$ coordinates.
 Outside it, every element of $U$ and every direction of $U$, in particular every row, agrees with a
 codeword. This contradicts the hypothesis of Lemma~\ref{lem:prox}.
+
+Both steps are mechanised for any linear code with $3e<d$ and $e+1<|\F|$. For the two
+Reed--Solomon codes of the protocol, the soundness theorems use this proof in place of a hypothesis
+when $\Delta=3$.
 
 \end{document}

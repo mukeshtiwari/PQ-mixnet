@@ -157,8 +157,8 @@ Proof. intros x y. split; apply Z.mod_pos_bound; exact Q_pos. Qed.
 Lemma xinv_reduced : forall x, reduced (xinv x).
 Proof. intro x. split; apply Z.mod_pos_bound; exact Q_pos. Qed.
 
-Local Notation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
-Local Notation Zp2 := (@Zp Fq2 fone fmul fsub).
+Local Abbreviation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
+Local Abbreviation Zp2 := (@Zp Fq2 fone fmul fsub).
 
 Theorem to_F_eq_eval : forall r s, to_F (xeq_eval r s) = eqp2 (map to_F r) (map to_F s).
 Proof.

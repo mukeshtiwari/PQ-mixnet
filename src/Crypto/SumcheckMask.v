@@ -42,13 +42,13 @@ Section SumcheckMask.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation cube := (@cube F zero one).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation tsum := (@tsum F zero one add).
-  Local Notation rnd := (@rnd F zero one add).
-  Local Notation mul_nonzero := (@mul_nonzero F zero one add mul sub div opp inv Hf).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation tsum := (@tsum F zero one add).
+  Local Abbreviation rnd := (@rnd F zero one add).
+  Local Abbreviation mul_nonzero := (@mul_nonzero F zero one add mul sub div opp inv Hf).
 
   Definition two : F := one + one.
 

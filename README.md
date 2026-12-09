@@ -20,8 +20,8 @@ field GF(q^2) and prove it with sumchecks and a Reed-Solomon commitment.
 The repository has three parts:
 
 1. **A Rocq formalisation** (`src/`). It proves knowledge soundness of both proofs (Theorems 5.2 and
-   7.1 of the paper), zero knowledge of the shuffle proof (Theorem 5.3), and that the executable
-   verifiers and prover written in Rocq meet those statements. The audit checks that 348 main
+   7.1 of the paper), zero knowledge of both proofs (Theorem 5.3 and the zero-knowledge part of 7.1, honest verifier, field
+   level), and that the executable verifiers and provers written in Rocq meet those statements. The audit checks that 386 main
    theorems use no axioms. `THEOREMS.md` lists every theorem and says exactly what it does and does not
    cover.
 2. **Executables extracted from Rocq** (`src/Extraction`, `src/Executable`). They are a prover and a
@@ -40,7 +40,7 @@ unverified code kept apart.
 
 | Path | What it is |
 | --- | --- |
-| `src/Algebra`, `src/Utility`, `src/Probability` | general libraries (copied from SigmaProtocol) |
+| `src/Algebra`, `src/Utility` | general libraries (copied from SigmaProtocol) |
 | `src/Crypto` | the generic theory, over any field: sumcheck, masks, Reed-Solomon opening, the row layouts, soundness and zero knowledge |
 | `src/Examples` | instances at GF(q^2): the concrete field, the executable verifiers and prover (`Exec*.v`), zero knowledge for the shuffle proof's layout |
 | `src/Extraction` | one directory per extracted OCaml library, each with its `Extraction.v` (`Fpexeclib`: verifiers; `Fpprovelib`: provers), and `Hshalib`, the binding to HACL*'s SHA-256 |
@@ -67,7 +67,7 @@ For the Rocq part and the extracted OCaml code:
 
 - OCaml 5.3 or newer (the extraction uses `List.take` from the OCaml 5.3 standard library);
 - Rocq 9.2 and dune 3.23 or newer;
-- the opam packages `rocq-prover` (or `rocq-core` and `rocq-stdlib`), `coq-ext-lib`, `rocq-coqprime`,
+- the opam packages `rocq-prover` (or `rocq-core` and `rocq-stdlib`), `rocq-coqprime`,
   `rocq-bignums`, `zarith` and `hacl-star`.
 
 With opam, in a fresh switch:
@@ -75,10 +75,10 @@ With opam, in a fresh switch:
     opam switch create fp-mixnet ocaml-base-compiler.5.4.1
     eval $(opam env --switch=fp-mixnet)
     opam repo add rocq-released https://rocq-prover.org/opam/released
-    opam install dune rocq-prover coq-ext-lib rocq-coqprime rocq-bignums zarith hacl-star
+    opam install dune rocq-prover rocq-coqprime rocq-bignums zarith hacl-star
 
 All of these must be in the *same* switch, and that switch must be the active one when you run
-`dune`. If `dune build` says `Library "hacl-star" not found` or `Theory "ExtLib" has not been found`,
+`dune`. If `dune build` says `Library "hacl-star" not found` or `Theory "Coqprime" has not been found`,
 the active switch lacks these packages: check with `opam switch show`, or prefix the commands with
 `opam exec --switch=NAME --`.
 
@@ -353,6 +353,7 @@ In `Unverified/` (`./run_all.sh` does this for you):
     ./mixnative decverify N tau base kdig C1 C2 qbits STATEMENT PROOF
 
 `FP_PROX_DIV=2` selects the unique-decoding proximity regime (fewer queries; relies on the
-Reed-Solomon proximity-gap theorem). The default, 3, relies only on an elementary lemma.
+Reed-Solomon proximity-gap theorem, assumed in the Rocq proofs). The default, 3, relies only on an
+elementary lemma, the line lemma, which is proven in Rocq (`Proximity.v: line_lemma`).
 `FP_RATE_INV=2` selects code rate 1/2 instead of 1/4. It halves the encoding and hashing work, and
 with `FP_PROX_DIV=2` it gives the default proof size at about 1.6 times the prover speed.

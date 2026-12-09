@@ -23,13 +23,13 @@ Import ListNotations.
 
 Add Field fieldF2b : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation fsum := (@LogDer.fsum Fq2 fzero fadd).
-Local Notation dot := (@LogDer.dot Fq2 fzero fadd fmul).
-Local Notation pt2 := (@pt Fq2 fzero fone).
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
-Local Notation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
-Local Notation nF2 := (@nF Fq2 fzero fone fadd).
+Local Abbreviation F := Fq2.
+Local Abbreviation fsum := (@LogDer.fsum Fq2 fzero fadd).
+Local Abbreviation dot := (@LogDer.dot Fq2 fzero fadd fmul).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
+Local Abbreviation nF2 := (@nF Fq2 fzero fone fadd).
 
 (* ---------------------------------------------------------------------- *)
 (* sums over seq *)
@@ -46,11 +46,6 @@ Proof.
   intros f g n h. apply (@fsum_map_ext Fq2 fzero fadd). intros i hi. apply in_seq in hi. apply h. lia.
 Qed.
 
-Lemma nth_map_seq_any : forall {A : Type} (f : nat -> A) n i d, (i < n)%nat -> nth i (map f (seq 0 n)) d = f i.
-Proof.
-  intros A f n i d hi. rewrite (nth_indep _ d (f 0%nat)) by (rewrite length_map, length_seq; exact hi).
-  rewrite map_nth, seq_nth by exact hi. reflexivity.
-Qed.
 
 Lemma nth_ctxF : forall (cs : list (list Z * list Z)) i, nth i (map ctxF (cinX cs)) ([], []) = ctxF (nth i (cinX cs) ([], [])).
 Proof. intros cs i. exact (map_nth ctxF (cinX cs) ([], []) i). Qed.
@@ -159,15 +154,15 @@ Section Back.
   Variables wr we1 we2 : list (list Z).
   Variable k : coins.
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
 
-  Local Notation hPx := (hP ell pplain a b cin wr we1 we2).
-  Local Notation hhPx := (hhP cout sig).
-  Local Notation uPx := (uP ell pplain a b cin wr we1 we2).
-  Local Notation uhPx := (uhP cout sig).
-  Local Notation tablesAx := (tablesA ell pplain a b cin cout sig wr we1 we2).
+  Local Abbreviation hPx := (hP ell pplain a b cin wr we1 we2).
+  Local Abbreviation hhPx := (hhP cout sig).
+  Local Abbreviation uPx := (uP ell pplain a b cin wr we1 we2).
+  Local Abbreviation uhPx := (uhP cout sig).
+  Local Abbreviation tablesAx := (tablesA ell pplain a b cin cout sig wr we1 we2).
 
   (* ------------------------------------------------------------------ *)
   (* the statement and the witness *)
@@ -187,13 +182,13 @@ Section Back.
     /\ @Rmix Fq2 fzero fone fadd fmul fopp (map to_F (aX a)) (map to_F (aX b)) (to_F (bx pplain)) N tau
              (map ctxF (cinX cin)) (map ctxF (cinX cout)) sigma wsF.
 
-  Local Notation wshape := (witness_shape n1 ell cout sig wr we1 we2).
+  Local Abbreviation wshape := (witness_shape n1 ell cout sig wr we1 we2).
 
   Lemma wsF_nth : forall i, (i < tau)%nat ->
     nth i wsF ([], [], []) = (map to_F (map bx (nth i wr [])), map to_F (map bx (nth i we1 [])), map to_F (map bx (nth i we2 []))).
   Proof.
     intros i hi. unfold wsF.
-    exact (nth_map_seq_any (fun i => (map to_F (map bx (nth i wr [])), map to_F (map bx (nth i we1 [])),
+    exact (nth_map_seq (fun i => (map to_F (map bx (nth i wr [])), map to_F (map bx (nth i we1 [])),
                                        map to_F (map bx (nth i we2 [])))) tau i ([], [], []) hi).
   Qed.
 
@@ -217,7 +212,7 @@ Section Back.
                               (map to_F ru) (map to_F rv) (nth i wsF ([], [], []))))
                  (fmul (to_F be) (nF2 i))) (to_F al).
   Proof.
-    intros ru rv al be i hci hi. unfold hP. cbv zeta. rewrite (nth_map_seq_any _ _ _ xzero hi).
+    intros ru rv al be i hci hi. unfold hP. cbv zeta. rewrite (nth_map_seq _ _ _ xzero hi).
     rewrite (wsF_nth i hi).
     unfold zpubP. rewrite (nth_indep _ xzero (xproj ru rv ([], []))) by (unfold cinX; rewrite !length_map; lia).
     rewrite map_nth.
@@ -323,7 +318,7 @@ Section Back.
       rewrite Forall_forall in h2. apply h2, hp.
   Qed.
 
-  Local Notation tern2 := (@tern Fq2 fzero fone fopp).
+  Local Abbreviation tern2 := (@tern Fq2 fzero fone fopp).
 
   Lemma tern_rows : valid -> wshape -> forall t, In t [wr; we1; we2] ->
     Forall (fun z => tern2 (to_F (bx z))) (List.concat (map (map zm) t)).
@@ -378,7 +373,7 @@ Section Back.
   (* ------------------------------------------------------------------ *)
   (* sumcheck B *)
 
-  Local Notation tablesBx := (tablesB n1 pplain a b wr we1 we2 k).
+  Local Abbreviation tablesBx := (tablesB n1 pplain a b wr we1 we2 k).
 
   (* sum over the coefficients of rho'_p times the folded witness table *)
   Lemma sum_RW : forall (rp : list xf) (w : list (list Z)) (rA : list xf),

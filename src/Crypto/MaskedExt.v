@@ -31,10 +31,10 @@ Section MaskedExt.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation cube := (@cube F zero one).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation is_poly := (@is_poly F zero add mul).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation is_poly := (@is_poly F zero add mul).
 
   Fixpoint Zp (x : list F) : F :=
     match x with

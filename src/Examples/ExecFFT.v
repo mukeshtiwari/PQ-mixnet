@@ -57,10 +57,10 @@ Definition zenc (om : Z) (n : nat) (msg : list Z) : list Z :=
 
 Local Close Scope Z_scope.
 
-Local Notation peval := (@eval Fq2 fzero fadd fmul).
-Local Notation pw2 := (@pw Fq2 fone fmul).
+Local Abbreviation peval := (@eval Fq2 fzero fadd fmul).
+Local Abbreviation pw2 := (@pw Fq2 fone fmul).
 Definition bz (z : Z) : xf := (z, 0%Z).
-Local Notation PF := (fun l : list Z => map to_F (map bz l)).
+Local Abbreviation PF := (fun l : list Z => map to_F (map bz l)).
 
 Lemma xfft_bz_mod : forall z, to_F (bz (z mod Q)) = to_F (bz z).
 Proof. intro z. unfold to_F, bz. cbn [fst snd]. rewrite zq_of_mod. reflexivity. Qed.

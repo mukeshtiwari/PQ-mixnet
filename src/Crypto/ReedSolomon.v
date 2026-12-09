@@ -9,8 +9,8 @@
 
    - rs_ext, rs_add, rs_scale, rs_dist: the code is linear with distance
      n - k + 1. These are exactly the hypotheses of Section Proximity.
-   - rs_prox_affine: Lemma 4.2 (Delta = 3) for this code, given the line
-     lemma for it.
+   - rs_prox_affine: Lemma 4.2 (Delta = 3) for this code, for 3 e < n - k + 1,
+     with no further hypothesis (prox_affine3, which proves the line lemma).
    - rs_hiding_inj, rs_hiding: Lemma 4.4. For a row made of data symbols
      followed by nq pads, and any nq distinct columns, the map from the
      pads to the entries in these columns is a bijection of F^nq, whatever
@@ -35,13 +35,13 @@ Section ReedSolomon.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation pz := (@pzero F zero).
-  Local Notation pw := (@pw F one mul).
-  Local Notation pi := (@pi F zero add mul).
-  Local Notation mul_nonzero := (@mul_nonzero F zero one add mul sub div opp inv Hf).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation pz := (@pzero F zero).
+  Local Abbreviation pw := (@pw F one mul).
+  Local Abbreviation pi := (@pi F zero add mul).
+  Local Abbreviation mul_nonzero := (@mul_nonzero F zero one add mul sub div opp inv Hf).
 
   Variable omega : F.
   Variables n k : nat.
@@ -112,11 +112,7 @@ Section ReedSolomon.
 
   (* Lemma 4.2, Delta = 3, for the Reed-Solomon code. *)
   Theorem rs_prox_affine : forall (lf : list F), NoDup lf -> (forall x, In x lf) ->
-    forall e : nat, (2 * e < n - k + 1)%nat -> (e + 1 < length lf)%nat ->
-    (forall (x y : nat -> F) (ts : list F), NoDup ts -> (e + 1 < length ts)%nat ->
-       (forall t, In t ts -> close n e rs_code (fun j => x j + t * y j)) ->
-       exists E cx cy, (length E <= e)%nat /\ rs_code cx /\ rs_code cy /\
-         agree_out n E x cx /\ agree_out n E y cy) ->
+    forall e : nat, (3 * e < n - k + 1)%nat -> (e + 1 < length lf)%nat ->
     forall (m : nat -> F) (rows : list (nat -> F)) (cl : list F -> bool),
     (forall g, cl g = true -> close n e rs_code (pi m rows g)) ->
     ((e + 2) * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
@@ -124,9 +120,9 @@ Section ReedSolomon.
       (length E <= e)%nat /\ rs_code cm /\ agree_out n E m cm /\
       Forall2 (fun r c => rs_code c /\ agree_out n E r c) rows cs.
   Proof.
-    intros lf hnd hall e he hq hline m rows cl hcl hmany.
-    exact (@prox_affine F zero one add mul sub div opp inv Fdec Hf lf hnd hall n (n - k + 1) e rs_code
-             rs_ext rs_add rs_scale rs_dist he hq hline m rows cl hcl hmany).
+    intros lf hnd hall e he hq m rows cl hcl hmany.
+    exact (@prox_affine3 F zero one add mul sub div opp inv Fdec Hf n (n - k + 1) e rs_code
+             rs_ext rs_add rs_scale rs_dist he lf hnd hall hq m rows cl hcl hmany).
   Qed.
 
   (* ------------------------------------------------------------------ *)

@@ -9,7 +9,7 @@
  (rocq.extraction
   (prelude Extraction)
   (extracted_files fpexec.ml fpexec.mli)
-  (theories Stdlib Algebra Utility Probability Crypto Examples Coqprime Bignums))
+  (theories Stdlib Algebra Utility Crypto Examples Coqprime Bignums))
  (library
   (name fpexeclib)
   (modules fpexec)
@@ -20,7 +20,7 @@
  (rocq.extraction
   (prelude Extraction)
   (extracted_files fpprove_core.ml fpprove_core.mli)
-  (theories Stdlib Algebra Utility Probability Crypto Examples Coqprime Bignums))
+  (theories Stdlib Algebra Utility Crypto Examples Coqprime Bignums))
  (library
   (name fpprovelib)
   (modules fpprove_core)

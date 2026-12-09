@@ -21,11 +21,11 @@ Import ListNotations.
 
 Add Field fieldF2s : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation cube2 := (@cube Fq2 fzero fone).
-Local Notation tsum2 := (@tsum Fq2 fzero fone fadd).
-Local Notation rnd2 := (@rnd Fq2 fzero fone fadd).
-Local Notation peval2 := (@eval Fq2 fzero fadd fmul).
-Local Notation nF2 := (@nF Fq2 fzero fone fadd).
+Local Abbreviation cube2 := (@cube Fq2 fzero fone).
+Local Abbreviation tsum2 := (@tsum Fq2 fzero fone fadd).
+Local Abbreviation rnd2 := (@rnd Fq2 fzero fone fadd).
+Local Abbreviation peval2 := (@eval Fq2 fzero fadd fmul).
+Local Abbreviation nF2 := (@nF Fq2 fzero fone fadd).
 
 Fixpoint xcube (k : nat) : list (list xf) :=
   match k with

@@ -21,13 +21,13 @@ Import ListNotations.
 
 Add Field fieldF2 : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation nF2 := (@nF Fq2 fzero fone fadd).
-Local Notation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
-Local Notation pt2 := (@pt Fq2 fzero fone).
-Local Notation eqvec2 := (@eqvec Fq2 fzero fone fadd fmul fsub).
-Local Notation fsum2 := (@fsum Fq2 fzero fadd).
-Local Notation interpF2 := (@interpF Fq2 fzero fone fadd fmul fsub finv).
-Local Notation esc_verify2 := (@esc_verify Fq2 fzero fone fadd fmul fsub finv).
+Local Abbreviation nF2 := (@nF Fq2 fzero fone fadd).
+Local Abbreviation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation eqvec2 := (@eqvec Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation fsum2 := (@fsum Fq2 fzero fadd).
+Local Abbreviation interpF2 := (@interpF Fq2 fzero fone fadd fmul fsub finv).
+Local Abbreviation esc_verify2 := (@esc_verify Fq2 fzero fone fadd fmul fsub finv).
 
 (* ---------------------------------------------------------------------- *)
 (* small facts *)
@@ -213,7 +213,7 @@ Qed.
    entries (fp_core.py: lo_vec, hi_coefs); the table has 2^(length x)
    entries. *)
 
-Local Notation lovec2 := (@lovec Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation lovec2 := (@lovec Fq2 fzero fone fadd fmul fsub).
 
 Lemma map_repeat' : forall {A B : Type} (f : A -> B) (a : A) n, map f (repeat a n) = repeat (f a) n.
 Proof. intros A B f a n; induction n as [| n ih]; cbn; [reflexivity | rewrite ih; reflexivity]. Qed.

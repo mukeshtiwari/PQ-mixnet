@@ -37,11 +37,11 @@ Section SlotKinds.
 
   Local Infix "+" := add.
   Local Infix "*" := mul.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation vsum := (@vsum F zero add mul).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation vsum := (@vsum F zero add mul).
 
   Record gterm : Type := mk_gterm {
     tslot : nat;

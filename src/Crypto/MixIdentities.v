@@ -37,19 +37,19 @@ Section MixIdentities.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation nF := (@nF F zero one add).
-  Local Notation cube := (@cube F zero one).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation mstar := (@mstar F zero one add mul sub).
-  Local Notation Zp := (@Zp F one mul sub).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation tsum := (@tsum F zero one add).
-  Local Notation idr := (@idr F zero one add mul).
-  Local Notation coefs := (@coefs F zero one add mul sub).
-  Local Notation cube3 := (@cube3 F mul sub).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation mstar := (@mstar F zero one add mul sub).
+  Local Abbreviation Zp := (@Zp F one mul sub).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation tsum := (@tsum F zero one add).
+  Local Abbreviation idr := (@idr F zero one add mul).
+  Local Abbreviation coefs := (@coefs F zero one add mul sub).
+  Local Abbreviation cube3 := (@cube3 F mul sub).
 
   Lemma fsum_const : forall {A : Type} (c : F) (l : list A),
     fsum (map (fun _ => c) l) = nF (length l) * c.
@@ -80,7 +80,7 @@ Section MixIdentities.
     Variable csA : list (list F).
     Hypothesis Htc : length tc = ell.
 
-    Local Notation gA := (@gA F zero one add mul sub ell u uh sg h zh au auh asg ah alpha beta tc k1 k2 k3 rhoA a0A csA).
+    Local Abbreviation gA := (@gA F zero one add mul sub ell u uh sg h zh au auh asg ah alpha beta tc k1 k2 k3 rhoA a0A csA).
 
     (* the table hhat *)
     Definition hhtab (b : list F) : F := zh b + beta * sg b - alpha.
@@ -132,7 +132,7 @@ Section MixIdentities.
     Variable a0C : F.
     Variable csC : list (list F).
 
-    Local Notation gC := (@gC F zero one add mul sub m W1 W2 W3 aw1 aw2 aw3 tz kc1 kc2 kc3 rhoC a0C csC).
+    Local Abbreviation gC := (@gC F zero one add mul sub m W1 W2 W3 aw1 aw2 aw3 tz kc1 kc2 kc3 rhoC a0C csC).
 
     Definition TC1 (b : list F) : F := cube3 (W1 b).
     Definition TC2 (b : list F) : F := cube3 (W2 b).
@@ -173,7 +173,7 @@ Section MixIdentities.
     Hypothesis Hr : length r = ell.
     Hypothesis HcB : nF (2 ^ n1) * cB = ah * Zp r.
 
-    Local Notation gB := (@gB F zero one add mul sub n1 ell rp1 rp2 rp3 W1 W2 W3 r cB rhoB a0B csB).
+    Local Abbreviation gB := (@gB F zero one add mul sub n1 ell rp1 rp2 rp3 W1 W2 W3 r cB rhoB a0B csB).
 
     (* <rho', w_bb>: the effect of the re-randomiser of ballot bb on its projection *)
     Definition lintab (bb : list F) : F :=

@@ -35,12 +35,12 @@ Section MatQueries.
     {Fdec : forall x y : F, {x = y} + {x <> y}}
     {Hf : @field F (@eq F) zero one opp add sub mul inv div}.
 
-  Local Notation pw := (@pw F one mul).
-  Local Notation feqb := (@feqb F Fdec).
-  Local Notation feqb_true := (@feqb_true F Fdec).
-  Local Notation pi := (@pi F zero add mul).
-  Local Notation xw := (@xw F zero add mul).
-  Local Notation dm := (@dm F add mul).
+  Local Abbreviation pw := (@pw F one mul).
+  Local Abbreviation feqb := (@feqb F Fdec).
+  Local Abbreviation feqb_true := (@feqb_true F Fdec).
+  Local Abbreviation pi := (@pi F zero add mul).
+  Local Abbreviation xw := (@xw F zero add mul).
+  Local Abbreviation dm := (@dm F add mul).
 
   Variable omega : F.
   Variables n k e nq : nat.
@@ -48,8 +48,8 @@ Section MatQueries.
   Hypothesis Hnodes : forall i j, (i < n)%nat -> (j < n)%nat -> pw omega i = pw omega j -> i = j.
   Hypothesis He : (2 * e < n - k + 1)%nat.
 
-  Local Notation rs_enc := (@rs_enc F zero one add mul omega).
-  Local Notation rs_code := (@rs_code F zero one add mul omega n k).
+  Local Abbreviation rs_enc := (@rs_enc F zero one add mul omega).
+  Local Abbreviation rs_code := (@rs_code F zero one add mul omega n k).
 
   Variable X : nat -> nat -> F.
   Variable P : nat -> list F.

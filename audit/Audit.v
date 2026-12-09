@@ -7,6 +7,8 @@ Print Assumptions logder_count.
 Print Assumptions all_close.
 Print Assumptions affine_decode.
 Print Assumptions prox_affine.
+Print Assumptions line_lemma.
+Print Assumptions prox_affine3.
 Print Assumptions consistency.
 Print Assumptions mle_cube.
 Print Assumptions mle_zero_count.
@@ -354,3 +356,42 @@ Print Assumptions DecRelation.dec_witness_iff_Rdec.
 Print Assumptions ExecDecRelation.dvalid_Rdec.
 Print Assumptions ExecDecRelation.Rdec_dvalid.
 Print Assumptions ExecDecRelation.dvalid_iff_Rdec.
+Print Assumptions ExecDecRelation.range_int.
+Print Assumptions ExecDecRelation.range_int_unique.
+Print Assumptions ExecDecCompose.extracted_noise_int.
+From Examples Require ExecBind.
+Print Assumptions ExecBind.root_from_bind.
+Print Assumptions ExecBind.leaf_bind.
+Print Assumptions ExecBind.open_bind.
+Print Assumptions ExecBind.merkle_ok_bind.
+Print Assumptions ExecBind.xmix_parse_shape.
+Print Assumptions ExecBind.xmix_trG_some.
+Print Assumptions ExecCompose.cols_from_merkle.
+Print Assumptions ExecCompose.xmix_compose_merkle.
+Print Assumptions ExecBind.xdec_parse_shape.
+Print Assumptions ExecBind.xdec_front_some.
+From Examples Require ExecDecCompose.
+Print Assumptions ExecDecCompose.dcols_from_merkle.
+Print Assumptions ExecDecCompose.xdec_compose_merkle.
+From Examples Require ExecZkCompose ExecZkDecCompose.
+Print Assumptions ExecZkMain.get_I_range.
+Print Assumptions ExecDecComplete.dprove_transcriptG.
+Print Assumptions ExecZkCompose.sc_loop_tab.
+Print Assumptions ExecZkCompose.prove_some.
+Print Assumptions ExecZkCompose.run_chal.
+Print Assumptions ExecZkCompose.run_view.
+Print Assumptions ExecZkCompose.xmix_zk_runs.
+Print Assumptions ExecZkCompose.kcOf_ok.
+Print Assumptions ExecZkCompose.kcOf_onto.
+Print Assumptions ExecZkCompose.kcOf_inj.
+Print Assumptions ExecZkCompose.xmix_zk_extracted.
+Print Assumptions ExecZkDecCompose.dvalid_witW.
+Print Assumptions ExecZkDecCompose.dprove_some.
+Print Assumptions ExecZkDecCompose.drun_chal.
+Print Assumptions ExecZkDecCompose.run_viewD.
+Print Assumptions ExecZkDecCompose.dhon_sim.
+Print Assumptions ExecZkDecCompose.xdec_zk_runs.
+Print Assumptions ExecZkDecCompose.kcOf_okD.
+Print Assumptions ExecZkDecCompose.kcOf_ontoD.
+Print Assumptions ExecZkDecCompose.kcOf_injD.
+Print Assumptions ExecZkDecCompose.xdec_zk_extracted.

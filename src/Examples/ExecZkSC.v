@@ -24,13 +24,13 @@ Import ListNotations.
 
 Add Field fieldF2zs : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
-Local Notation pt2 := (@pt Fq2 fzero fone).
-Local Notation bidx2 := (@RowLayout.bidx Fq2 fone Fq2_dec).
-Local Notation cube2 := (@Mle.cube Fq2 fzero fone).
-Local Notation Zp2 := (@Zp Fq2 fone fmul fsub).
-Local Notation nF := (@nF Fq2 fzero fone fadd).
+Local Abbreviation F := Fq2.
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation bidx2 := (@RowLayout.bidx Fq2 fone Fq2_dec).
+Local Abbreviation cube2 := (@Mle.cube Fq2 fzero fone).
+Local Abbreviation Zp2 := (@Zp Fq2 fone fmul fsub).
+Local Abbreviation nF := (@nF Fq2 fzero fone fadd).
 
 (* ---------------------------------------------------------------------- *)
 (* folding is evaluation in the first variable *)
@@ -225,9 +225,9 @@ Section Loop.
   Variable terms : list sterm.
   Variables (a0 : xf) (cs : list (list xf)) (rho : xf).
 
-  Local Notation TF := (map sF terms).
-  Local Notation gF := (@gmask Fq2 fzero fadd fmul (to_F a0) (csF cs)).
-  Local Notation mks := (mF tmask).
+  Local Abbreviation TF := (map sF terms).
+  Local Abbreviation gF := (@gmask Fq2 fzero fadd fmul (to_F a0) (csF cs)).
+  Local Abbreviation mks := (mF tmask).
 
   Lemma sc_loop_prefix : forall ds j tables point ch msgs pt fin ch',
     sc_loop draw name tmask terms a0 cs rho ds j tables point ch = Some (msgs, pt, fin, ch') ->

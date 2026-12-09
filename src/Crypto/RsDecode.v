@@ -19,7 +19,7 @@
      open_sound for the rows rws of a matrix (xm is the proximity mask), P i = dec (X i) and
      clb g = closeb (the combination with coefficients g), from a
      proximity lemma Prox for this code. For Delta = 3, Prox with
-     pn = e + 2 is rs_prox_affine. *)
+     pn = e + 2 is rs_prox_affine (proven, for 3 e < n - k + 1). *)
 
 From Stdlib Require Import Utf8 List Lia Bool setoid_ring.Field Permutation PeanoNat Arith.
 From Algebra Require Import Hierarchy Group Monoid Field Integral_domain Ring.
@@ -38,11 +38,11 @@ Section RsDecode.
 
   Local Infix "+" := add.
   Local Infix "*" := mul.
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation pw := (@pw F one mul).
-  Local Notation feqb := (@feqb F Fdec).
-  Local Notation feqb_true := (@feqb_true F Fdec).
-  Local Notation pi := (@pi F zero add mul).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation pw := (@pw F one mul).
+  Local Abbreviation feqb := (@feqb F Fdec).
+  Local Abbreviation feqb_true := (@feqb_true F Fdec).
+  Local Abbreviation pi := (@pi F zero add mul).
 
   Variable lf : list F.
   Hypothesis Hall : forall x, In x lf.
@@ -53,8 +53,8 @@ Section RsDecode.
   Hypothesis Hnodes : forall i j, (i < n)%nat -> (j < n)%nat -> pw omega i = pw omega j -> i = j.
   Hypothesis He : (2 * e < n - k + 1)%nat.
 
-  Local Notation rs_enc := (@rs_enc F zero one add mul omega).
-  Local Notation rs_code := (@rs_code F zero one add mul omega n k).
+  Local Abbreviation rs_enc := (@rs_enc F zero one add mul omega).
+  Local Abbreviation rs_code := (@rs_code F zero one add mul omega n k).
 
   Definition msgs : list (list F) := all_lists lf k.
 

@@ -27,12 +27,12 @@ Import ListNotations.
 
 Add Field fieldF2j : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
-Local Notation gmask2 := (@gmask Fq2 fzero fadd fmul).
-Local Notation Zp2 := (@Zp Fq2 fone fmul fsub).
-Local Notation pt2 := (@pt Fq2 fzero fone).
-Local Notation nF2 := (@nF Fq2 fzero fone fadd).
+Local Abbreviation F := Fq2.
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation gmask2 := (@gmask Fq2 fzero fadd fmul).
+Local Abbreviation Zp2 := (@Zp Fq2 fone fmul fsub).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation nF2 := (@nF Fq2 fzero fone fadd).
 
 (* ---------------------------------------------------------------------- *)
 (* field elements as exec values *)
@@ -78,10 +78,10 @@ Definition kOf (k0 : coins) (x : @rand F) : coins :=
 Section Masks.
 
   Variables n1 ell : nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation dsA := (map (MixSummands.degA ell) (seq 0 ell)).
-  Local Notation dsB := (map (fun _ : nat => 2%nat) (seq 0 n1)).
-  Local Notation dsC := (map (MixSummands.degC m) (seq 0 m)).
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation dsA := (map (MixSummands.degA ell) (seq 0 ell)).
+  Local Abbreviation dsB := (map (fun _ : nat => 2%nat) (seq 0 n1)).
+  Local Abbreviation dsC := (map (MixSummands.degC m) (seq 0 m)).
 
   Variable k0 : coins.
   Variables (avs : list F) (aA aB aC : F) (csA csB csC : list (list F)).
@@ -90,8 +90,8 @@ Section Masks.
   Hypothesis HcB : @shaped F dsB csB.
   Hypothesis HcC : @shaped F dsC csC.
 
-  Local Notation kx := (kOf' k0 avs aA csA aB csB aC csC).
-  Local Notation km := (kmask kx).
+  Local Abbreviation kx := (kOf' k0 avs aA csA aB csB aC csC).
+  Local Abbreviation km := (kmask kx).
 
   Lemma dA_eq : dA ell = dsA.
   Proof. unfold dA, dAE. apply map_ext. intro i. reflexivity. Qed.
@@ -190,28 +190,28 @@ Section Join.
   Variable k0 : coins.                  (* the coins of the commitments other than the mask table *)
   Variable T : ptrace.                  (* the challenges *)
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation ru := (tru T).
-  Local Notation rv := (trv T).
-  Local Notation al := (ExecProve.alT T).
-  Local Notation be := (ExecProve.beT T).
-  Local Notation tc := (ttc T).
-  Local Notation kA := (tkA T).
-  Local Notation rhoA := (nth 0 (trhoA T) xzero).
-  Local Notation rhoB := (nth 0 (trhoB T) xzero).
-  Local Notation rhoC := (nth 0 (trhoC T) xzero).
-  Local Notation rA := (trA T).
-  Local Notation ry := (try T).
-  Local Notation tz := (ttz T).
-  Local Notation kC := (tkC T).
-  Local Notation rz := (trz T).
-  Local Notation rAF := (map to_F rA).
-  Local Notation ryF := (map to_F ry).
-  Local Notation rzF := (map to_F rz).
-  Local Notation wshape := (witness_shape n1 ell cout sig wr we1 we2).
-  Local Notation tablesBk := (fun k => tablesB n1 pplain a b wr we1 we2 k ru rv rA).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation ru := (tru T).
+  Local Abbreviation rv := (trv T).
+  Local Abbreviation al := (ExecProve.alT T).
+  Local Abbreviation be := (ExecProve.beT T).
+  Local Abbreviation tc := (ttc T).
+  Local Abbreviation kA := (tkA T).
+  Local Abbreviation rhoA := (nth 0 (trhoA T) xzero).
+  Local Abbreviation rhoB := (nth 0 (trhoB T) xzero).
+  Local Abbreviation rhoC := (nth 0 (trhoC T) xzero).
+  Local Abbreviation rA := (trA T).
+  Local Abbreviation ry := (try T).
+  Local Abbreviation tz := (ttz T).
+  Local Abbreviation kC := (tkC T).
+  Local Abbreviation rz := (trz T).
+  Local Abbreviation rAF := (map to_F rA).
+  Local Abbreviation ryF := (map to_F ry).
+  Local Abbreviation rzF := (map to_F rz).
+  Local Abbreviation wshape := (witness_shape n1 ell cout sig wr we1 we2).
+  Local Abbreviation tablesBk := (fun k => tablesB n1 pplain a b wr we1 we2 k ru rv rA).
 
   Hypothesis Hw : wshape.
   Hypothesis Hs : stmt_ok n1 ell a b cin.
@@ -293,10 +293,10 @@ Section Join.
   (* ------------------------------------------------------------------ *)
   (* the unmasked summands of A and C at the end point, from the masked evaluations *)
 
-  Local Notation specsJ := (specsL n1 ell pplain a b cin cout sig wr we1 we2 ru rv al be rA rz).
-  Local Notation kkx := (fun (l : list xf) i => to_F (nth i l xzero)).
-  Local Notation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
-  Local Notation cube3 := (@MixSummands.cube3 Fq2 fmul fsub).
+  Local Abbreviation specsJ := (specsL n1 ell pplain a b cin cout sig wr we1 we2 ru rv al be rA rz).
+  Local Abbreviation kkx := (fun (l : list xf) i => to_F (nth i l xzero)).
+  Local Abbreviation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
+  Local Abbreviation cube3 := (@MixSummands.cube3 Fq2 fmul fsub).
 
   Definition EA (ys : list F) : F :=
     fadd (fadd (fmul (eqp2 rAF (map to_F tc))
@@ -333,9 +333,9 @@ Section Join.
   Definition finOf (msgs : list (list F)) (rs : list F) (cl : F) : F :=
     match @Sumcheck.sc_verify Fq2 fzero fone fadd fmul Fq2_dec msgs rs cl with Some v => v | None => fzero end.
 
-  Local Notation rhoAF := (to_F rhoA).
-  Local Notation rhoBF := (to_F rhoB).
-  Local Notation rhoCF := (to_F rhoC).
+  Local Abbreviation rhoAF := (to_F rhoA).
+  Local Abbreviation rhoBF := (to_F rhoB).
+  Local Abbreviation rhoCF := (to_F rhoC).
 
   (* the nine targets, from a transcript of the layer *)
   Definition valsV (t : @view F) : list F :=
@@ -346,7 +346,7 @@ Section Join.
     [nth 0 ys fzero; nth 1 ys fzero; nth 2 ys fzero; finB; nth 4 ys fzero; nth 5 ys fzero; nth 6 ys fzero;
      fdiv (fsub finA (EA ys)) rhoAF; fdiv (fsub finC (EC ys)) rhoCF].
 
-  Local Notation cc := (to_F (nth 0 (tcl T) xzero)).
+  Local Abbreviation cc := (to_F (nth 0 (tcl T) xzero)).
 
   Definition cvV (t : @view F) : F := fmul cc (@LogDer.dot Fq2 fzero fadd fmul (map to_F (tkp T)) (valsV t)).
 
@@ -354,12 +354,12 @@ Section Join.
   (* ------------------------------------------------------------------ *)
   (* on honest layer transcripts, cvV is the true cv *)
 
-  Local Notation validx := (valid n1 ell pplain a b cin cout sig wr we1 we2 sigma).
-  Local Notation hPx := (hP ell pplain a b cin wr we1 we2 ru rv al be).
-  Local Notation hhPx := (hhP cout sig ru rv al be).
-  Local Notation dsA := (map (MixSummands.degA ell) (seq 0 ell)).
-  Local Notation dsB := (map (fun _ : nat => 2%nat) (seq 0 n1)).
-  Local Notation dsC := (map (MixSummands.degC m) (seq 0 m)).
+  Local Abbreviation validx := (valid n1 ell pplain a b cin cout sig wr we1 we2 sigma).
+  Local Abbreviation hPx := (hP ell pplain a b cin wr we1 we2 ru rv al be).
+  Local Abbreviation hhPx := (hhP cout sig ru rv al be).
+  Local Abbreviation dsA := (map (MixSummands.degA ell) (seq 0 ell)).
+  Local Abbreviation dsB := (map (fun _ : nat => 2%nat) (seq 0 n1)).
+  Local Abbreviation dsC := (map (MixSummands.degC m) (seq 0 m)).
 
   Hypothesis Hval : validx.
   Hypothesis Htc : length tc = ell.
@@ -368,14 +368,14 @@ Section Join.
   Hypothesis HrhoA : rhoAF <> fzero.
   Hypothesis HrhoC : rhoCF <> fzero.
 
-  Local Notation honLJ := (honLx n1 ell pplain a b cin cout sig wr we1 we2 ru rv al be tc kA rhoA rhoB rhoC rA ry tz kC rz).
+  Local Abbreviation honLJ := (honLx n1 ell pplain a b cin cout sig wr we1 we2 ru rv al be tc kA rhoA rhoB rhoC rA ry tz kC rz).
 
   Ltac lsplit := match goal with
                  | |- (?x :: ?l) = (?y :: ?l') => apply (f_equal2 (@cons _)); [| lsplit]
                  | |- [] = [] => reflexivity
                  end.
 
-  Local Notation ysJ := (fun avs => @evs Fq2 fzero fone fadd fmul fsub specsJ avs).
+  Local Abbreviation ysJ := (fun avs => @evs Fq2 fzero fone fadd fmul fsub specsJ avs).
 
   Lemma targets_k : forall avs aA aB aC csA csB csC, length avs = 7%nat ->
     @shaped F dsA csA -> @shaped F dsB csB -> @shaped F dsC csC ->
@@ -469,13 +469,13 @@ Section Join.
   (* ------------------------------------------------------------------ *)
   (* the join *)
 
-  Local Notation pok := (params_ok n1 ell lo1 lo2 kB nB nqB kS nS nqS).
-  Local Notation cok := (fun k => coins_ok n1 ell lo1 lo2 nB nqB nS nqS k).
-  Local Notation omBK := (zq_of omB).
-  Local Notation omSK := (zq_of omS).
-  Local Notation JBn := (map Z.to_nat (tJB T)).
-  Local Notation JSn := (map Z.to_nat (tJS T)).
-  Local Notation pwK := (@pw Zq qone qmul).
+  Local Abbreviation pok := (params_ok n1 ell lo1 lo2 kB nB nqB kS nS nqS).
+  Local Abbreviation cok := (fun k => coins_ok n1 ell lo1 lo2 nB nqB nS nqS k).
+  Local Abbreviation omBK := (zq_of omB).
+  Local Abbreviation omSK := (zq_of omS).
+  Local Abbreviation JBn := (map Z.to_nat (tJB T)).
+  Local Abbreviation JSn := (map Z.to_nat (tJS T)).
+  Local Abbreviation pwK := (@pw Zq qone qmul).
 
   Hypothesis Hp : pok.
   Hypothesis Hk0 : cok k0.
@@ -524,7 +524,7 @@ Section Join.
     - exact (proj1 h8). - exact (proj2 h8). - exact (proj1 h9). - exact (proj2 h9).
   Qed.
 
-  Local Notation coinsK := (fun k => coinsMix n1 ell lo1 lo2 kB kS pplain a b cin cout sig wr we1 we2 k T).
+  Local Abbreviation coinsK := (fun k => coinsMix n1 ell lo1 lo2 kB kS pplain a b cin cout sig wr we1 we2 k T).
 
   Lemma coins_eq : forall k, coinsK k = coinsK k0.
   Proof.
@@ -532,9 +532,9 @@ Section Join.
   Qed.
 
   (* the layer, its coins and its view *)
-  Local Notation RL1 := (@RL Fq2 lf2 specsJ dsA (map dgB (seq 0 n1)) dsC).
-  Local Notation simLJ := (simLx cin ru rv al be kA rhoA rhoB rhoC rA ry rz).
-  Local Notation VwLJ := (VwLx n1 ell pplain a b cin cout sig wr we1 we2 ru rv al be tc kA rhoA rhoB rhoC rA ry tz kC rz).
+  Local Abbreviation RL1 := (@RL Fq2 lf2 specsJ dsA (map dgB (seq 0 n1)) dsC).
+  Local Abbreviation simLJ := (simLx cin ru rv al be kA rhoA rhoB rhoC rA ry rz).
+  Local Abbreviation VwLJ := (VwLx n1 ell pplain a b cin cout sig wr we1 we2 ru rv al be tc kA rhoA rhoB rhoC rA ry tz kC rz).
 
   (* the opening, given the layer coins (honest) or the layer view (simulated) *)
   Definition hon2 (x : @rand F) y := honMix n1 ell lo1 lo2 omB omS pplain a b cin cout sig wr we1 we2 (kOf k0 x) T y.

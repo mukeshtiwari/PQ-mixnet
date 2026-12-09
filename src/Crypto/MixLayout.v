@@ -43,26 +43,26 @@ Section MixLayout.
 
   Local Infix "+" := add.
   Local Infix "*" := mul.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation mstar := (@mstar F zero one add mul sub).
-  Local Notation Zp := (@Zp F one mul sub).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation gB := (@gB F zero one add mul sub).
-  Local Notation gterm := (@gterm F).
-  Local Notation tabt := (@tabt F zero one add mul sub).
-  Local Notation lovec := (@lovec F zero one add mul sub).
-  Local Notation gfunv := (@gfunv F zero mul).
-  Local Notation funcv := (@funcv F one mul).
-  Local Notation unitv := (@unitv F zero one).
-  Local Notation ment := (@ment F zero add mul).
-  Local Notation maskA0 := (@maskA0 F zero add mul).
-  Local Notation maskCs := (@maskCs F zero add mul).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation mstar := (@mstar F zero one add mul sub).
+  Local Abbreviation Zp := (@Zp F one mul sub).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation gB := (@gB F zero one add mul sub).
+  Local Abbreviation gterm := (@gterm F).
+  Local Abbreviation tabt := (@tabt F zero one add mul sub).
+  Local Abbreviation lovec := (@lovec F zero one add mul sub).
+  Local Abbreviation gfunv := (@gfunv F zero mul).
+  Local Abbreviation funcv := (@funcv F one mul).
+  Local Abbreviation unitv := (@unitv F zero one).
+  Local Abbreviation ment := (@ment F zero add mul).
+  Local Abbreviation maskA0 := (@maskA0 F zero add mul).
+  Local Abbreviation maskCs := (@maskCs F zero add mul).
 
   Variable P : nat -> list F.          (* decoded rows *)
   Variable tg invN : F.                (* t, and 1/N *)
   Variables n1 ell lo1 lo2 SO : nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
   Variables dA dB dC : list nat.       (* round degrees of the three sumchecks *)
 
   Definition rw : nat := (2 ^ hiE m lo1)%nat.
@@ -87,7 +87,7 @@ Section MixLayout.
   Definition frowM (v : nat) : nat := rM.
 
   (* the tables and masks read off the decoded rows *)
-  Local Notation rdtab := (@rdtab F zero one Fdec P).
+  Local Abbreviation rdtab := (@rdtab F zero one Fdec P).
   Definition W1T : list F -> F := rdtab (rW 0) m lo1.
   Definition W2T : list F -> F := rdtab (rW 1) m lo1.
   Definition W3T : list F -> F := rdtab (rW 2) m lo1.
@@ -210,7 +210,7 @@ Section MixLayout.
     + unfold cl9 in ht. right; right; right. destruct ht as [<- | []]. apply (h4 _ _ eq_refl).
   Qed.
 
-  Local Notation gtval := (@gtval F zero add mul P kindM LtM).
+  Local Abbreviation gtval := (@gtval F zero add mul P kindM LtM).
 
   (* value of a term on the mask-table row *)
   Lemma gt4_val : forall coef lv, gtval [gt4 coef lv] = coef * dot Pm lv.

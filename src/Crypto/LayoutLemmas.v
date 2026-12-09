@@ -39,18 +39,18 @@ Section LayoutLemmas.
 
   Local Infix "+" := add.
   Local Infix "*" := mul.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation cube := (@cube F zero one).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation pt := (@pt F zero one).
-  Local Notation tval := (@tval F zero add mul).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation gtail := (@gtail F zero add mul).
-  Local Notation uni := (@uni F zero add mul).
-  Local Notation term := (@term F).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation pt := (@pt F zero one).
+  Local Abbreviation tval := (@tval F zero add mul).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation gtail := (@gtail F zero add mul).
+  Local Abbreviation uni := (@uni F zero add mul).
+  Local Abbreviation term := (@term F).
 
   Lemma fsum_swap : forall {A B : Type} (f : A -> B -> F) (la : list A) (lb : list B),
     fsum (map (fun a => fsum (map (fun b => f a b) lb)) la) =

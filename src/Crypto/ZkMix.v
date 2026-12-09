@@ -42,12 +42,12 @@ Section ZkMix.
     {Fdec : forall x y : F, {x = y} + {x <> y}}
     {Hf : @field F (@eq F) zero one opp add sub mul inv div}.
 
-  Local Notation mstar := (@mstar F zero one add mul sub).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation Zp := (@Zp F one mul sub).
-  Local Notation mview := (@mview F zero one add mul).
-  Local Notation params := (@params F one add mul).
-  Local Notation okparams := (@okparams F zero).
+  Local Abbreviation mstar := (@mstar F zero one add mul sub).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation Zp := (@Zp F one mul sub).
+  Local Abbreviation mview := (@mview F zero one add mul).
+  Local Abbreviation params := (@params F one add mul).
+  Local Abbreviation okparams := (@okparams F zero).
 
   (* masked evaluations of several tables *)
   Definition evspec : Type := (nat * (list F -> F) * list F)%type.

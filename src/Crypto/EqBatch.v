@@ -38,14 +38,14 @@ Section EqBatch.
 
   Local Infix "+" := add.
   Local Infix "*" := mul.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation allzero := (@allzero F zero Fdec).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation pz := (@pzero F zero).
-  Local Notation feqb := (@feqb F Fdec).
-  Local Notation feqb_true := (@feqb_true F Fdec).
-  Local Notation cube := (@cube F zero one).
-  Local Notation mle := (@mle F zero one add mul sub).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation allzero := (@allzero F zero Fdec).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation pz := (@pzero F zero).
+  Local Abbreviation feqb := (@feqb F Fdec).
+  Local Abbreviation feqb_true := (@feqb_true F Fdec).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.

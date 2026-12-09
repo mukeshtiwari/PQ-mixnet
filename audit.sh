@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 dune build @default 2>&1 | grep -B2 -A20 "^Error" && exit 1
 B=_build/default/src
-out=$(rocq compile -R $B/Algebra Algebra -R $B/Utility Utility -R $B/Probability Probability \
+out=$(rocq compile -R $B/Algebra Algebra -R $B/Utility Utility \
   -R $B/Crypto Crypto -R $B/Examples Examples -o /tmp/Audit.vo audit/Audit.v 2>&1) || true
 echo "$out"
 n=$(grep -c "^Print Assumptions" audit/Audit.v)

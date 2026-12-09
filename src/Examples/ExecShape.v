@@ -147,7 +147,7 @@ Proof.
 Qed.
 
 Lemma leaves_hashes : forall bt, Forall (fun h => List.length h = 32%nat) (leaves_of bt).
-Proof. intro bt. unfold leaves_of, leaf_hash. apply Forall_map, Forall_forall. intros. apply sha256_length. Qed.
+Proof. intro bt. unfold leaves_of, leaf_hash, sha256_ser. apply Forall_map, Forall_forall. intros. apply sha256_length. Qed.
 
 (* ---------------------------------------------------------------------- *)
 (* columns *)
@@ -262,9 +262,9 @@ Qed.
 Section Rows.
 
   Variables n1 ell lo1 lo2 : nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation rw := (MixLayout.rw n1 ell lo1).
-  Local Notation rs := (MixLayout.rs ell lo2).
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation rw := (MixLayout.rw n1 ell lo1).
+  Local Abbreviation rs := (MixLayout.rs ell lo2).
   Variable SO : nat.
   Variables (dA dB dC : list nat) (invN : xf) (r ry rz : list xf) (rhoB mrp1 mrp2 mrp3 : xf).
   Hypothesis Hr : List.length r = ell.

@@ -3,4 +3,4 @@
  (name Crypto)
  (synopsis "Generic theory: sumcheck, Reed-Solomon opening, soundness and zero knowledge of the shuffle and decryption proofs over any field")
  (modules (:standard))
- (theories Stdlib Algebra Utility Probability))
+ (theories Stdlib Algebra Utility))

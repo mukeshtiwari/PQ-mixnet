@@ -48,30 +48,30 @@ Section MixSoundA.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation nF := (@nF F zero one add).
-  Local Notation allzero := (@allzero F zero Fdec).
-  Local Notation cube := (@cube F zero one).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation mstar := (@mstar F zero one add mul sub).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation tsum := (@tsum F zero one add).
-  Local Notation sc_run := (@sc_run F zero one add mul Fdec).
-  Local Notation pt := (@pt F zero one).
-  Local Notation gA := (@gA F zero one add mul sub).
-  Local Notation TA1 := (@TA1 F one mul sub).
-  Local Notation TA2 := (@TA2 F one add mul sub).
-  Local Notation SA := (@SA F zero one add sub).
-  Local Notation GtrueA := (@GtrueA F zero one add mul).
-  Local Notation hhtab := (@hhtab F add mul sub).
-  Local Notation form := (@form F one opp).
-  Local Notation Sin := (@Sin F zero one add opp).
-  Local Notation Tout := (@Tout F one opp).
-  Local Notation is_shuffle := (@is_shuffle F zero one add).
-  Local Notation kk := (@kk F zero).
-  Local Notation ctx := (@ctx F).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation allzero := (@allzero F zero Fdec).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation mstar := (@mstar F zero one add mul sub).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation tsum := (@tsum F zero one add).
+  Local Abbreviation sc_run := (@sc_run F zero one add mul Fdec).
+  Local Abbreviation pt := (@pt F zero one).
+  Local Abbreviation gA := (@gA F zero one add mul sub).
+  Local Abbreviation TA1 := (@TA1 F one mul sub).
+  Local Abbreviation TA2 := (@TA2 F one add mul sub).
+  Local Abbreviation SA := (@SA F zero one add sub).
+  Local Abbreviation GtrueA := (@GtrueA F zero one add mul).
+  Local Abbreviation hhtab := (@hhtab F add mul sub).
+  Local Abbreviation form := (@form F one opp).
+  Local Abbreviation Sin := (@Sin F zero one add opp).
+  Local Abbreviation Tout := (@Tout F one opp).
+  Local Abbreviation is_shuffle := (@is_shuffle F zero one add).
+  Local Abbreviation kk := (@kk F zero).
+  Local Abbreviation ctx := (@ctx F).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.
@@ -90,7 +90,7 @@ Section MixSoundA.
 
   Variables N ell : nat.
   Hypothesis Hell : (1 <= ell)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
 
   (* the statement and the committed first message *)
   Variables rr co : nat -> ctx.

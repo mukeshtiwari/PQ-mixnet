@@ -29,7 +29,7 @@ From Crypto Require Import Counting LogDer Mle Negacyclic CubeIndex Sumcheck Sum
 From Examples Require Import ConcreteField ExecField ExecSumcheck ExecHash ExecOpen ExecPublic ExecVerify ExecProveBase ExecFold ExecFront ExecProve ExecBack ExecBackD ExecBackO ZkLayer ZkOpenMix ZkMixJoin ExecZkSC ExecZkTables ExecZkMsgs ExecZkOpen.
 Import ListNotations.
 
-Local Notation F := Fq2.
+Local Abbreviation F := Fq2.
 
 (* the messages as values at the nodes *)
 Definition encM (ds : list nat) (hm : list (list F)) : list (list F) :=
@@ -56,8 +56,14 @@ Section Main.
   Variables wr we1 we2 : list (list Z).
   Variable sigma : list nat.
   Variable k0 : coins.
+  (* the challenger: any one with the shape facts of get_F and get_I (get_F_shape, get_I_range) *)
+  Variable gF : chal -> bytes -> nat -> option (list xf * chal).
+  Variable gI : chal -> bytes -> nat -> Z -> option (list Z * chal).
+  Hypothesis HgF : forall ch nm n r ch', gF ch nm n = Some (r, ch') -> List.length r = n /\ Forall reduced r.
+  Hypothesis HgI : forall ch nm nq d r ch', gI ch nm nq (Z.of_nat (2 ^ d)) = Some (r, ch') ->
+    Forall (fun j => (j < 2 ^ d)%nat) (map Z.to_nat r).
 
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
 
   (* the model summands only read the first seven mask coefficients *)
   Lemma pf_app : forall avs rest, length avs = 7%nat ->
@@ -72,13 +78,13 @@ Section Main.
     cbn [app]. unfold pfA, pfB, pfC, fA, fB, fC, cBv. cbn [nth]. split; [| split]; reflexivity.
   Qed.
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation rw := (rwE n1 ell lo1).
-  Local Notation rs := (rsE ell lo2).
-  Local Notation SO := (SOE n1 ell lo1).
-  Local Notation dsA := (map (MixSummands.degA ell) (seq 0 ell)).
-  Local Notation dsB := (map (fun _ : nat => 2%nat) (seq 0 n1)).
-  Local Notation dsC := (map (MixSummands.degC m) (seq 0 m)).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation rw := (rwE n1 ell lo1).
+  Local Abbreviation rs := (rsE ell lo2).
+  Local Abbreviation SO := (SOE n1 ell lo1).
+  Local Abbreviation dsA := (map (MixSummands.degA ell) (seq 0 ell)).
+  Local Abbreviation dsB := (map (fun _ : nat => 2%nat) (seq 0 n1)).
+  Local Abbreviation dsC := (map (MixSummands.degC m) (seq 0 m)).
 
   Variables (avs : list F) (aA aB aC : F) (csA csB csC : list (list F)).
   Variables (pB pS : list (list Zq)) (mB mS : list (list F)) (qB qS : list F).
@@ -94,8 +100,8 @@ Section Main.
   Hypothesis HcC : @shaped F dsC csC.
   Hypothesis Hsh : shapedZ n1 ell lo1 lo2 kB nqB kS nqS pB pS mB qB mS qS.
 
-  Local Notation kx := (kOf' k0 avs aA csA aB csB aC csC).
-  Local Notation kc := (kz ell lo1 lo2 kx pB pS mB qB mS qS).
+  Local Abbreviation kx := (kOf' k0 avs aA csA aB csB aC csC).
+  Local Abbreviation kc := (kz ell lo1 lo2 kx pB pS mB qB mS qS).
 
   Lemma cok_kx : coins_ok n1 ell lo1 lo2 nB nqB nS nqS kx.
   Proof.
@@ -108,12 +114,12 @@ Section Main.
   Lemma cok_kc : coins_ok n1 ell lo1 lo2 nB nqB nS nqS kc.
   Proof. exact (kz_ok n1 ell lo1 lo2 kB nB nqB kS nS nqS kx Hp cok_kx pB pS mB qB mS qS Hsh). Qed.
 
-  Local Notation restF := (mflat (aA, csA) ++ mflat (aB, csB) ++ mflat (aC, csC)).
+  Local Abbreviation restF := (mflat (aA, csA) ++ mflat (aB, csB) ++ mflat (aC, csC)).
 
   Lemma km_kc : map to_F (kmask kc) = avs ++ restF.
   Proof. cbn [kz kOf' kmask]. unfold kmaskOf'. apply map_to_F_of_F. Qed.
 
-  Local Notation ptransx := (ptrans n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 kc get_F get_I).
+  Local Abbreviation ptransx := (ptrans n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 kc gF gI).
 
   (* the lengths of the challenges of a run *)
   Lemma T_shape : forall P T, ptransx P T ->
@@ -127,8 +133,8 @@ Section Main.
     destruct hT as (_ & hdr & _ & _ & _ & (c0A & c1A & eA) & (c0B & fB0 & c1B & eB) & (c0C & c1C & eC) & _).
     unfold drawn in hdr. cbv zeta in hdr.
     destruct hdr as (dru & drv & _ & _ & _ & _ & _ & _ & _ & _ & dkp & _ & dgB & dgS & dJB & dJS).
-    assert (gl : forall nm n x, (exists c c', get_F c (sb nm) n = Some (x, c')) -> length x = n)
-      by (intros nm n x (c & c' & h); exact (proj1 (get_F_shape _ _ _ _ _ h))).
+    assert (gl : forall nm n x, (exists c c', gF c (sb nm) n = Some (x, c')) -> length x = n)
+      by (intros nm n x (c & c' & h); exact (proj1 (HgF _ _ _ _ _ h))).
     pose proof Hp as (_ & _ & hnB & _ & hnS & _).
     split; [exact (gl _ _ _ dru) |]. split; [exact (gl _ _ _ drv) |].
     split; [rewrite (sc_loop_ptlen _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ eA); cbn; apply ExecBackD.dA_len |].
@@ -136,12 +142,12 @@ Section Main.
     split; [rewrite (sc_loop_ptlen _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ eC); cbn; apply ExecBackD.dC_len |].
     split; [exact (gl _ _ _ dkp) |]. split; [exact (gl _ _ _ dgB) |]. split; [exact (gl _ _ _ dgS) |].
     split; apply Forall_forall.
-    - exact (drawn_indices _ _ _ _ _ hnB dJB).
-    - exact (drawn_indices _ _ _ _ _ hnS dJS).
+    - destruct dJB as (c & c' & h). rewrite hnB in h |- *. exact (HgI _ _ _ _ _ _ h).
+    - destruct dJS as (c & c' & h). rewrite hnS in h |- *. exact (HgI _ _ _ _ _ _ h).
   Qed.
 
-  Local Notation xL := (avs, ((aA, csA), ((aB, csB), (aC, csC)))).
-  Local Notation VL := (fun T => honLx n1 ell pplain a b cin cout sig wr we1 we2 (tru T) (trv T)
+  Local Abbreviation xL := (avs, ((aA, csA), ((aB, csB), (aC, csC)))).
+  Local Abbreviation VL := (fun T => honLx n1 ell pplain a b cin cout sig wr we1 we2 (tru T) (trv T)
                                    (ExecProve.alT T) (ExecProve.beT T) (ttc T) (tkA T)
                                    (nth 0 (trhoA T) xzero) (nth 0 (trhoB T) xzero) (nth 0 (trhoC T) xzero)
                                    (trA T) (try T) (ttz T) (tkC T) (trz T) xL).
@@ -181,11 +187,11 @@ Section Main.
   Proof.
     intros P T hT.
     pose proof (evals_run n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 kc sigma
-                  Hs Hw cok_kc Hval P T hT) as hev.
+                  gF gI HgF Hs Hw cok_kc Hval P T hT) as hev.
     pose proof (G_run n1 ell a b cin kc Hs) as hG.
-    pose proof (fun i => msgsA n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 kc Hs Hw P T hT i) as hA.
-    pose proof (fun i => msgsB n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 kc Hs Hw P T hT i) as hB.
-    pose proof (fun i => msgsC n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 kc Hs Hw P T hT i) as hC.
+    pose proof (fun i => msgsA n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 kc gF gI HgF Hs Hw P T hT i) as hA.
+    pose proof (fun i => msgsB n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 kc gF gI HgF Hs Hw P T hT i) as hB.
+    pose proof (fun i => msgsC n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 kc gF gI HgF Hs Hw P T hT i) as hC.
     pose proof hT as (eP & _ & _ & _ & _ & (c0A & c1A & eA) & (c0B & fB0 & c1B & eB) & (c0C & c1C & eC) & _).
     pose proof (sc_loop_prefix _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ eA) as [_ lA].
     pose proof (sc_loop_prefix _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ eB) as [_ lB].
@@ -222,12 +228,12 @@ Section Main.
       + intros i hi. rewrite ExecBackD.dC_len in hi. rewrite hmsgs_nth by exact hi. apply hC, hi.
   Qed.
 
-  Local Notation xO := (pB, pS, ((mB, qB), (mS, qS))).
-  Local Notation omBK := (zq_of omB).
-  Local Notation omSK := (zq_of omS).
-  Local Notation JBn := (fun T => map Z.to_nat (tJB T)).
-  Local Notation JSn := (fun T => map Z.to_nat (tJS T)).
-  Local Notation Xe := (fun P T i j => to_F (fXe (fT n1 ell lo1 lo2 P T) i j)).
+  Local Abbreviation xO := (pB, pS, ((mB, qB), (mS, qS))).
+  Local Abbreviation omBK := (zq_of omB).
+  Local Abbreviation omSK := (zq_of omS).
+  Local Abbreviation JBn := (fun T => map Z.to_nat (tJB T)).
+  Local Abbreviation JSn := (fun T => map Z.to_nat (tJS T)).
+  Local Abbreviation Xe := (fun P T i j => to_F (fXe (fT n1 ell lo1 lo2 P T) i j)).
 
   (* the opening: mu, slot vectors, proximity vectors, opened columns *)
   Theorem open_refines : forall P T, ptransx P T ->
@@ -316,3 +322,14 @@ Section Main.
   Proof. intros P T hT. split; [exact (layer_refines P T hT) | exact (open_refines P T hT)]. Qed.
 
 End Main.
+
+(* the concrete challenger has the shape facts assumed in Main *)
+Lemma get_I_range : forall ch nm nq d r ch', get_I ch nm nq (Z.of_nat (2 ^ d)) = Some (r, ch') ->
+  Forall (fun j => (j < 2 ^ d)%nat) (map Z.to_nat r).
+Proof.
+  intros ch nm nq d r ch' h. rewrite Nat2Z.inj_pow in h. cbn [Z.of_nat Pos.of_succ_nat] in h.
+  replace (Z.pos 2) with 2%Z in h by reflexivity.
+  destruct (get_I_shape _ _ _ _ _ _ h) as [_ hr].
+  apply Forall_map. eapply Forall_impl; [| exact hr]. intros z hz. cbn beta in hz.
+  apply Nat2Z.inj_lt. rewrite Z2Nat.id by lia. rewrite Nat2Z.inj_pow. exact (proj2 hz).
+Qed.

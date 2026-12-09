@@ -41,14 +41,14 @@ Section ZkSumcheck.
 
   Local Infix "+" := add.
   Local Infix "*" := mul.
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation gtail := (@gtail F zero add mul).
-  Local Notation W := (@W F zero one add mul).
-  Local Notation p2 := (@p2 F one add mul).
-  Local Notation rnd := (@rnd F zero one add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation gtail := (@gtail F zero add mul).
+  Local Abbreviation W := (@W F zero one add mul).
+  Local Abbreviation p2 := (@p2 F one add mul).
+  Local Abbreviation rnd := (@rnd F zero one add).
 
   (* ------------------------------------------------------------------ *)
   (* Componentwise affine maps on lists of coefficient lists *)
@@ -216,11 +216,11 @@ Section ZkSumcheckBij.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation W := (@W F zero one add mul).
-  Local Notation p2 := (@p2 F one add mul).
-  Local Notation mview := (@mview F zero one add mul).
-  Local Notation params := (@params F one add mul).
-  Local Notation okparams := (@okparams F zero).
+  Local Abbreviation W := (@W F zero one add mul).
+  Local Abbreviation p2 := (@p2 F one add mul).
+  Local Abbreviation mview := (@mview F zero one add mul).
+  Local Abbreviation params := (@params F one add mul).
+  Local Abbreviation okparams := (@okparams F zero).
 
   Lemma shaped_length : forall degs (ls : list (list F)), shaped degs ls -> length ls = length degs.
   Proof. intros degs ls h. induction h; cbn; [reflexivity | rewrite IHh; reflexivity]. Qed.

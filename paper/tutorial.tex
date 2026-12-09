@@ -9,6 +9,10 @@
 %%     Its full output is ../docs/TOY_EXAMPLE.md.
 %%   * the code parameters of the section "The commitment" were recomputed and agree with Table 3 of main.tex.
 %%   * the quadratic-test example of the section "A simpler instantiation" by ../docs/tutorial_scripts/ligero_mini.py.
+%%   * the examples of Part III ("The formalisation, file by file") by Compute on the definitions of src/,
+%%     in ../docs/tutorial_scripts/formal_examples.v.
+%%   * the examples of the subsection "The Rocq skeleton" by Compute on the definitions of skeleton/,
+%%     in ../docs/tutorial_scripts/skeleton_examples.v.
 
 \documentclass[11pt,a4paper]{article}
 
@@ -27,7 +31,7 @@
   frame=leftline,framerule=1.2pt,rulecolor=\color{blue!45!black},framesep=6pt,
   literate={'}{{\textquotesingle}}1,
   morecomment=[s]{(*}{*)},commentstyle=\color{black!58},
-  morekeywords={Definition,Fixpoint,Lemma,Theorem,Record,Class,Variable,Variables,Hypothesis,Notation,
+  morekeywords={Definition,Fixpoint,Lemma,Theorem,Record,Class,Variable,Variables,Hypothesis,Notation,Abbreviation,
     Admitted,Infix,Declare,Delimit,Scope,match,with,end,fun,forall,exists,let,in,if,then,else,Type,Prop},
   keywordstyle=\color{blue!55!black}}
 \newcommand{\rocq}[1]{\lstinputlisting[style=rocq]{snip/#1.v}}
@@ -164,7 +168,8 @@ Rocq compiles. Three things to know when reading a block:
   function from lists of bits, an index is a natural number, and out-of-range entries are read as zero.
 \item Where the development has no counterpart of an item, the block says so. In two places
   (BGV decryption, Merkle binding) a skeleton from \texttt{skeleton/Background.v} is printed instead:
-  programs, and statements that are \emph{not proven}.
+  programs, and statements proven there, outside the audited development
+  (Section~\ref{sec:m1-skel}).
 \end{itemize}
 
 \section{Arithmetic modulo a prime}
@@ -484,9 +489,9 @@ re-randomisers must be proven \emph{short} (ternary).
 
 \inrocq The development does not define decryption. The block below is a skeleton, in
 \texttt{skeleton/Background.v}: programs for key generation, encryption and decryption over lists of
-integers, and two statements \emph{without proofs} (\texttt{Admitted}). \texttt{skeleton/Test.v}
-decrypts one ciphertext and one re-randomised ciphertext with these programs ($N=4$, $q=7681$,
-$p=2$).
+integers, and two statements, proven in that file but outside the audited development. The test
+file \texttt{skeleton/Test.v} decrypts one ciphertext and one re-randomised ciphertext with these
+programs ($N=4$, $q=7681$, $p=2$).
 \rocq{bg-bgv}
 
 
@@ -1640,9 +1645,10 @@ probability $t/2^{128}$).
 
 \inrocq The development has the tree and the theorem that honest paths verify (above). Binding
 and the salts are outside its model. The block below is a skeleton, in
-\texttt{skeleton/Background.v}: the tree over any hash function, and binding stated as the
-extraction of a collision, \emph{without proof} (\texttt{Admitted}). The probability of a collision
-in the random-oracle model is not stated.
+\texttt{skeleton/Background.v}: the tree over any hash function, and binding proven as the
+extraction of a collision. The proof compares hash outputs, so it assumes that equality of outputs
+is decidable (\texttt{X\_dec}). The probability of a collision in the random-oracle model is not
+stated.
 \rocq{bg-merkle}
 
 
@@ -1956,7 +1962,7 @@ $\alpha$ with probability at most $\tau/|\F|$ (Fact~\ref{fact:nozd}).
 
 \inrocq The product test over a field is not in the development; the fact under it is
 \texttt{roots\_bound} (Section~\ref{sec:modular}). A grand product with tags is used in Method~2
-(Section~\ref{sec:m2}, \texttt{grand\_product}, stated without proof).
+(Section~\ref{sec:m2}, \texttt{grand\_product}, proven in the skeleton).
 
 
 \subsection{Why it fails in $\Rq$: the slot attack}
@@ -2948,9 +2954,13 @@ In the ROM a Merkle root fixes at most one value per leaf, except with probabili
 oracle queries.
 \end{lemma}
 
-\inrocq Not in the development: the theorems take the committed words as given (in
-\texttt{ExecCompose.v} this is the hypothesis \texttt{agrees}). The combinatorial part is stated,
-without proof, as \texttt{merkle\_binding} in Section~\ref{sec:merkle}.
+\inrocq The combinatorial part is proven for the extracted verifier and the concrete SHA-256,
+in \texttt{ExecBind.v} (\texttt{open\_bind} and \texttt{merkle\_ok\_bind}). Since SHA-256 has collisions, the
+statement is a reduction: a function \texttt{tpairs} computes from the opened column, its path and
+the committed tree a list of pairs of hash inputs, and if none of them is a collision the opened
+column is the committed one. The probability bound $t^2/2^{256}$ (the random-oracle step) is not
+mechanised. The skeleton proves the same combinatorial fact for any hash function whose outputs
+have a decidable equality, as \texttt{merkle\_binding} in Section~\ref{sec:merkle}.
 
 \begin{example}[Binding in numbers]
 A cheater who wants to open leaf $j$ to two different columns needs two different inputs with the same
@@ -2967,7 +2977,7 @@ $\Pr_\gamma[\,m_{\mathsf{prox}}+\sum_i\gamma_i\mathit{row}_i\text{ is within dis
 with $\epsprox=(e+2)/|\F|$ for $\Delta=3$ and $n/|\F|$ for $\Delta=2$.
 \end{lemma}
 
-\inrocq Delta = 3 only, as the contrapositive, and assuming the line lemma (Hypothesis \texttt{LineLemma}). The Delta = 2 proximity gap is not formalised.
+\inrocq Delta = 3 only, as the contrapositive. \texttt{prox\_affine} assumes the line lemma (Hypothesis \texttt{LineLemma}); \texttt{prox\_affine3} and \texttt{rs\_prox\_affine} prove it for $3e<d$ (\texttt{line\_lemma}). The Delta = 2 proximity gap is not formalised.
 \rocq{s058}
 
 
@@ -4059,6 +4069,35 @@ $2^{-128.52}$, so $\epsrbr\approx2^{-128.52}$. Both are almost the same as the i
 Section~\ref{sec:sound}, because the queries dominate both.
 \end{example}
 
+\begin{proposition}[Round-by-round soundness of the decryption proof, sketch; paper Proposition 7.2]
+\[
+  \epsrbr^{\mathrm{dec}}=\max\Bigl\{\frac{\max(m+1,\,2\,\mathit{base}+1,\,7)}{|\F|},\ \epsprox,\
+  \Bigl(1-\frac en\Bigr)^{\nq}\Bigr\}\le 2^{-128}.
+\]
+\end{proposition}
+
+The state function follows Theorem~7.1 in the same way. One point differs from the shuffle: the
+verifier sends $\theta,\theta_1,\theta_2$ and the range challenges $t_z,k^G,\rho_G$ with no prover
+message in between, so they are one message. A doomed transcript leaves the doomed state only if
+every false part of its claim becomes true, so the escape of that message is the larger of $m/|\F|$
+(compression of (D) and (K)) and $(m+1)/|\F|$ (range batch), not their sum.
+
+\inrocq As for the shuffle: the transitions are counted events of the soundness proof, namely
+\texttt{mle\_zero\_count}, \texttt{eq\_batch\_card} and \texttt{sc\_round\_rbr}. The state function is
+on paper.
+
+\begin{example}[$\epsrbr^{\mathrm{dec}}$ at the size of the evaluation]
+$N=4096$, $16$ ballots ($\ell=4$, $m=16$), $28$ digits of base $4$, $\Delta=3$; this is the proof of
+$1927380$ bytes.
+\begin{itemize}[leftmargin=1.2em]
+\item One field challenge: $\max(m+1,2\,\mathit{base}+1,7)=\max(17,9,7)=17$, and $17/2^{156}\approx2^{-151.9}$.
+\item Proximity: $2^{-143.0}$ (big matrix) and $2^{-144.0}$ (small matrix).
+\item Queries: $2^{-128.39}$ (big, $314$ queries) and $2^{-128.04}$ (small, $318$ queries).
+\end{itemize}
+So $\epsrbr^{\mathrm{dec}}\approx2^{-128.04}$, set by the queries to the small matrix. For $\Delta=2$ it is
+$2^{-128.22}$. The values come from the parameter routine of \texttt{Unverified/fp\_core.py}.
+\end{example}
+
 \begin{theorem}[Non-interactive security; paper Theorem 6.2]
 In the ROM the non-interactive proof has knowledge error at most $t\,\epsrbr+O(t^2/2^{256})$ against $t$
 classical queries, and $O(t^2\epsrbr+t^3/2^{256})$ against $t$ quantum queries. It is statistically zero
@@ -4268,14 +4307,14 @@ HACL*'s verified implementation. A $\Zq$-element takes 10 bytes on the wire ($q<
 
 
 \paragraph{Measurements} (extracted code, one core of an Apple M5~Max, $N=4096$, $q\approx2^{78}$,
-$\lambda=128$, proximity regime $\Delta=3$, rate $1/4$; memory is the peak resident size).
+$\lambda=128$, proximity regime $\Delta=3$, rate $1/4$; median of three runs; memory is the peak resident size).
 \begin{center}\small
 \begin{tabular}{@{}rrrrrr@{}}
 \toprule
 ballots & prove (s/ballot) & verify (s) & proof (MB) & prover (GB) & verifier (GB)\\\midrule
-16 & 0.43 & 1.0 & 0.90 & 0.46 & 0.20\\
-256 & 0.30 & 5.6 & 2.19 & 5.9 & 2.1\\
-1024 & 0.29 & 17.6 & 3.78 & 19.8 & 8.3\\
+16 & 0.23 & 0.7 & 0.90 & 0.41 & 0.11\\
+256 & 0.23 & 3.2 & 2.19 & 4.5 & 1.1\\
+1024 & 0.24 & 9.3 & 3.78 & 17.6 & 4.0\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -4284,12 +4323,14 @@ ballots & prove (s/ballot) & verify (s) & proof (MB) & prover (GB) & verifier (G
 \begin{itemize}[leftmargin=1.3em]
 \item \emph{Square-root growth:} 64 times more ballots ($16\to1024$) make the proof only $4.2$ times larger
   ($0.90\to3.78$\,MB), as predicted by $O(\sqrt{\nq\tau N})$.
-\item \emph{Time per ballot falls} as the number of ballots grows, since part of the work is per proof.
+\item \emph{Time per ballot is almost constant} ($0.23$ to $0.24$\,s): little of the work is per proof.
 \item \emph{Why the code is slow:} it computes with lists of arbitrary-precision integers, because it is
-  written to be proven, not to be fast. Three changes made it usable: the adjoint by three NTTs instead
-  of $N^2$ products (proven equal), tail-recursive list functions at extraction, and NTT encoding of the
-  slot and proximity vectors (proven equal).
-\item \emph{Decryption proof:} 16 ballots with 28 base-4 digits take $62.5$\,s to prove and $2.5$\,s to
+  written to be proven, not to be fast. Five changes made it usable: the adjoint by three NTTs instead
+  of $N^2$ products (proven equal), tail-recursive list functions at extraction, NTT encoding of the
+  slot and proximity vectors (proven equal), computing the projection once per proof instead of
+  $21$ times (equal by unfolding), and hashing the statement without building it as a list of
+  bytes (a trusted OCaml function, tested).
+\item \emph{Decryption proof:} 16 ballots with 28 base-4 digits take $46.2$\,s to prove and $2.1$\,s to
   verify; the proof has $1.93$\,MB.
 \end{itemize}
 
@@ -4340,11 +4381,12 @@ rule above, not a measurement.)
 \end{example}
 
 \begin{example}[Time per ballot, as a fixed cost plus a cost per ballot]
-Total prover times: $7.0$\,s ($16$ ballots), $77.4$\,s ($256$), $301.8$\,s ($1024$). A straight line
-through the last two has slope $(301.8-77.4)/768\approx0.292$\,s per ballot and intercept
-$77.4-256\cdot0.292\approx2.6$\,s. It predicts $2.6+16\cdot0.292\approx7.3$\,s for 16 ballots, close to the
-measured $7.0$\,s. So, as an estimate from three points: about $2.6$\,s per proof plus $0.29$\,s per
-ballot, which is why the time per ballot falls from $0.43$ to $0.29$\,s.
+Total prover times: $3.7$\,s ($16$ ballots), $57.9$\,s ($256$), $243.4$\,s ($1024$). A straight line
+through the first two has slope $(57.9-3.7)/240\approx0.226$\,s per ballot and intercept
+$3.7-16\cdot0.226\approx0.1$\,s. It predicts about $0.1+1024\cdot0.226\approx231$\,s for 1024 ballots; the
+measured $243.4$\,s is $5\%$ more. So, as an estimate from three points: almost no cost per proof, about
+$0.23$\,s per ballot, and a little more per ballot at $1024$ ballots, for a reason we have not profiled.
+(Before the prover computed the projection once, the cost per proof was about $2.6$\,s.)
 \end{example}
 
 \begin{example}[Three NTTs instead of $N^2$ products]
@@ -4352,7 +4394,8 @@ The adjoint $A^{\top}\rho_u$ at $N=4096$, computed from the definition, takes $N
 Three NTTs of length $N$ take $3\cdot(N/2)\log_2N=3\cdot2048\cdot12=73728$ butterflies, plus $N=4096$
 pointwise products: $77824$ operations, about $215$ times fewer. The prover computed this projection
 $21$ times per proof, so the saving at 16 ballots, $209$\,s down to $7$\,s, is mostly this one change.
-(Operation counts, not measurements.)
+It now computes it once, which took the 16-ballot prover from $6.3$\,s to $4.3$\,s (one run each).
+(The operation counts are counts, not measurements; the times are measured.)
 \end{example}
 
 \inrocq Measurements themselves have no counterpart.
@@ -4380,8 +4423,8 @@ permutation and shortness.
 \paragraph{Limitations stated by the paper.}
 \begin{itemize}[leftmargin=1.3em]
 \item Machine-checked: both soundness theorems, both zero-knowledge theorems, the appendix, the completeness
-  of both provers and their refinement of the zero-knowledge model. Not machine-checked: the line lemma and
-  the proximity gap (cited, entered as hypotheses), the round-by-round proposition (on paper; its transitions
+  of both provers and their refinement of the zero-knowledge model, and the line lemma for $3e<d$. Not
+  machine-checked: the proximity gap of regime $\Delta=2$ (cited, entered as a hypothesis), the round-by-round proposition (on paper; its transitions
   are mechanised), the BCS transformation with its Merkle trees, and the step from counts to adversary
   probabilities.
 \item Scope: one mix server and one decryption server; no mix-net-level theorem (noise growth over several
@@ -4446,7 +4489,17 @@ If more than $e+1$ points $\gamma\in\F$ make $x+\gamma y$ close, then $x$ and $y
 common set of at most $e$ coordinates.
 \end{lemma}
 
-\inrocq 
+\emph{Proof.} Take two close points $t_1\ne t_2$ with codewords $c_1,c_2$, and let
+$c_y=(c_1-c_2)/(t_1-t_2)$, $c_x=c_1-t_1c_y$: codewords, and $x=c_x$, $y=c_y$ outside the two error sets. For
+any close $t$ with codeword $c_t$, the codewords $c_t$ and $c_x+tc_y$ agree outside three error sets, at most
+$3e<d$ columns, so $c_t=c_x+tc_y$. Let $D$ be the columns where $x\ne c_x$ or $y\ne c_y$. At a column of $D$
+the error $(x_j-c_{x,j})+t(y_j-c_{y,j})$ vanishes for at most one $t$. If $|D|>e$, then $e+1$ columns of $D$
+rule out at most $e+1$ values of $t$; at one of the more than $e+1$ close points none of them vanishes, so that
+point has more than $e$ errors. Hence $|D|\le e$. This is the only place where $3e<d$ is used: given the line lemma,
+the extension to affine spaces below needs only $2e<d$.
+
+\inrocq \texttt{LineLemma} is the hypothesis of \texttt{prox\_affine} (for $2e<d$); \texttt{line\_lemma}
+proves it for $3e<d$.
 \rocq{s089}
 
 \begin{example}[The line lemma on the code of Section~\ref{sec:rs}]
@@ -4886,8 +4939,9 @@ reference.
 
 \begin{caution}[Status]
 The protocol of this section was designed for this tutorial. It is \emph{not} implemented, and
-no proof size has been computed for it. In Rocq its constructions are written as programs and its
-lemmas and theorems are \emph{stated, not proven} (Section~\ref{sec:m1-skel}). The proofs below are
+no proof size has been computed for it. In Rocq its constructions are written as programs over lists
+and its lemmas and theorems are proven in \texttt{skeleton/}, outside the audited development
+(Section~\ref{sec:m1-skel}). The proofs below are
 complete on paper, in the same model as the paper's Theorem~5.2: the committed matrix is a fixed function,
 challenges are uniform, and a probability is a count of challenge tuples. One statement is taken
 as a hypothesis, exactly as in the Rocq development: the proximity lemma for the row code
@@ -4903,19 +4957,21 @@ block marked \textbf{In Rocq}. The blocks are cut by a script from three files,
 \texttt{skeleton/ListPoly.v},\qquad \texttt{skeleton/Method1.v},\qquad \texttt{skeleton/Method2.v},
 \end{center}
 so what is printed here is what Rocq accepts. Every \texttt{Definition} and \texttt{Fixpoint} is a
-program that computes. Every \texttt{Lemma} and \texttt{Theorem} is a statement that ends with
-\texttt{Admitted}: \emph{its proof is not written}. The directory \texttt{skeleton/} is outside the
-audited development (\texttt{dune} builds only \texttt{src/}, and \texttt{audit.sh} does not look at
-it). The command \texttt{skeleton/check.sh} compiles the three files, runs \texttt{skeleton/Test.v},
-and cuts the blocks again.
+program that computes. Every \texttt{Lemma} and \texttt{Theorem} is proven (8 December 2026). The
+blocks print the statements only; the proofs, and the helper lemmas they use, are in the files. The
+directory \texttt{skeleton/} is outside the audited development (\texttt{dune} builds only
+\texttt{src/}, and \texttt{audit.sh} does not look at it). The command \texttt{skeleton/check.sh}
+compiles the files, runs \texttt{Print Assumptions} on every lemma and theorem in them and fails
+unless each is closed under the global context, runs \texttt{skeleton/Test.v}, and cuts the blocks
+again.
 
 \begin{caution}[What the test shows and what it does not]
 \texttt{Test.v} runs the definitions over $\Z_{97}$ on one small instance of each method. The
 verifier accepts the honest prover's view and the simulator's view, with and without a repeated
 query, and rejects the honest computation from a non-ternary table, from a wrong permutation table,
 and a message of the wrong length; the divisions of Method~2 leave remainder zero. This catches mistakes in the programs. It
-proves nothing about the statements: a statement marked \texttt{Admitted} may still be wrong or
-unprovable as written, and you may have to adjust hypotheses when you prove it.
+proves nothing about the statements; their proofs do that. Neither shows that a statement says what
+the text means: that is checked by reading it.
 \end{caution}
 
 \paragraph{Conventions.}
@@ -4962,6 +5018,157 @@ unprovable as written, and you may have to adjust hypotheses when you prove it.
 \rocq{poly}
 \noindent Their basic lemmas:
 \rocq{polylemmas}
+
+\noindent The four examples below were computed with \texttt{Compute} on the definitions of the
+skeleton, at the instances of \texttt{Test.v}; the script is
+\texttt{docs/tutorial\_scripts/skeleton\_examples.v}. Numbers are residues modulo $97$ (modulo $7681$
+in Example~\ref{ex:skel-bgv}), and $-1$ is printed as $96$.
+
+\begin{example}[What \texttt{check.sh} prints]\label{ex:skel-check}
+The script compiles four files and counts the statements that end in \texttt{Admitted}. Each count
+is now $0$. The skeleton started with these statements to prove:
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+file & statements & content \\
+\midrule
+\texttt{ListPoly.v}   & 21 & lists, sums, polynomials \\
+\texttt{Method1.v}    & 35 & Section~\ref{sec:m1} \\
+\texttt{Method2.v}    & 34 & Section~\ref{sec:m2} \\
+\texttt{Background.v} &  4 & BGV and the Merkle tree \\
+\midrule
+total                 & 94 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+All 94 are proven (8 December 2026), and \texttt{Print Assumptions} reports every lemma and theorem
+of the four files closed under the global context. \texttt{Test.v} has one \texttt{Admitted},
+\texttt{Z97\_field}, the field axioms of $\Z_{97}$. Its goals are closed by \texttt{vm\_compute;
+reflexivity}, which only evaluates and never uses these axioms. The first three goals test the
+polynomials. With $x=(2,5,8,11)$ and $y=(5,6,9,14)$ (entries $3i+2$ and $i^2+5$),
+$\mathtt{interp}\ x\ y$ takes the value $y_i$ at $x_i$. $\mathtt{peval}$ of a product at $7$ is the
+product of the values at $7$. $\mathtt{zpoly}\ x$ vanishes at the four points.
+\end{example}
+
+\begin{example}[The Method~1 instance of \texttt{Test.v}]\label{ex:skel-m1}
+\emph{Parameters.} $\tau=2$, $N_2=N_3=2$ (the matrix is $2\times 2$, so this is not a BGV
+statement, only a test of the programs), $\ell=2$, $t=2$, $k=4$, $n=8$, $e=0$, $n_q=2$. The data
+points are $\zeta=(1,2,3,4)$ and the code points $\eta=(10,\dots,17)$.
+
+\emph{Statement.} $\Mpk=\begin{psmallmatrix}1&4\\6&9\end{psmallmatrix}$, $c_0=(2,9)$, $c_1=(13,20)$. The
+witness is $W_0=(0,1)$, $W_1=(1,-1)$ with $\sigma$ the swap, so $s=(1,0)$. The outputs are
+\begin{align*}
+  \ch_0&=c_1+\Mpk W_1=(13,20)+(1-4,\ 6-9)=(10,17),\\
+  \ch_1&=c_0+\Mpk W_0=(2,9)+(4,9)=(6,18).
+\end{align*}
+
+\emph{First challenge.} $\rho=(4,17)$, $\alpha=17$, $\beta=29$. Then
+\begin{align*}
+  \rho'&=\rho\Mpk=(4+102,\ 16+153)=(9,72),\\
+  \zpub&=(\ip{\rho}{c_0},\ip{\rho}{c_1})=(161,392)=(64,4),\\
+  \zh&=(\ip{\rho}{\ch_0},\ip{\rho}{\ch_1})=(329,330)=(38,39),\\
+  h_0&=64+\ip{\rho'}{W_0}+0-17=64+72-17=22,\\
+  h_1&=4+\ip{\rho'}{W_1}+29-17=4+(9-72)+12=-47=50,\\
+  \hh_0&=38+29\cdot1-17=50,\qquad \hh_1=39+29\cdot 0-17=22.
+\end{align*}
+The two lists $(22,50)$ and $(50,22)$ are the same multiset, so no entry is zero (\texttt{abort} is
+\texttt{false}) and $1/22+1/50=75+33=11$ on both sides.
+
+\emph{The messages.} The honest prover's $p$, $q$, $p_0$ have lengths $4=k$, $6=k+\ell$ and $7=2k-1$,
+which is what \texttt{msg5\_ok} checks. Each opened column has $n_I=12$ entries.
+
+\emph{The verifier, one check at a time.} The script splits \texttt{verify} into
+\texttt{msg5\_ok}, (V1) (the linear test, which contains (L1) and (L2)), (V2) (the quadratic test) and
+the three column checks at each of the two opened columns $J=(3,5)$:
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+view & \texttt{msg5\_ok} & (V1) & (V2) & (V3p, V3q, V3z) $\times 2$ \\
+\midrule
+honest, $W$, $s=(1,0)$       & true & true  & true  & all true \\
+simulator                    & true & true  & true  & all true \\
+honest from $W^{\mathrm{bad}}$ & true & false & false & all true \\
+honest from $s=(0,1)$          & true & false & true  & all true \\
+\bottomrule
+\end{tabular}
+\end{center}
+$W^{\mathrm{bad}}=((0,2),(2,0))$ puts $2$ where $W$ has $1$, and $0$ where $W$ has $-1$. It gives
+$h=(94,34)$. Then $\sum 1/h=32+20=52\ne 11=\sum 1/\hh$, so (L2) fails and (V1) rejects. Also
+$2\cdot2\cdot2=8\ne2$, so (Q3b) fails and (V2) rejects. The wrong table $s=(0,1)$ gives
+$\hh=(38-17,\ 39+29-17)=(21,51)$, and $\sum 1/\hh=37+78=18\ne 11$: only (V1) rejects. The column
+checks pass in both cases. The prover computed its messages and its columns from the same rows, so
+they agree; what is false is the constraint system that the rows encode. The repeated query
+$J=(5,5)$ is accepted for the honest view and for the simulator's view.
+\end{example}
+
+\begin{example}[The Method~2 instance of \texttt{Test.v}]\label{ex:skel-m2}
+\emph{Parameters.} $\tau=2$, $N=2$, $n=\tau N=4$, $\omega=22$. The powers of $22$ modulo $97$ are
+$1,22,96,75,1$ ($22^2=484=4\cdot97+96$), so $\omega$ has order $4=n$ and $\tilde\omega=\omega^N=96=-1$
+has order $\tau=2$.
+
+\emph{Statement.} $\Mpk$ is $4\times 6$ with entry $5r+3a+1$; $c_0=(2,9,16,23)$, $c_1=(13,20,27,34)$;
+$W_0=(0,1,-1,0,1,-1)$, $W_1=(1,-1,0,1,-1,0)$, $\sigma$ the swap. Row $r$ of $\Mpk$ against $W_1$ gives
+$(5r+1)-(5r+4)+(5r+10)-(5r+13)=-6$ for every $r$; against $W_0$ it gives $-3-3=-6$ as well. So
+\[
+  \ch_0=c_1-6=(7,14,21,28),\qquad \ch_1=c_0-6=(-4,3,10,17)=(93,3,10,17).
+\]
+
+\emph{Tables.} With $\rho=(4,17,30,43)$, $\alpha=17$, $\beta=29$: $h=(79,75)$ and $\hh=(75,79)$. The
+accumulator starts at $Z_0=1$ and multiplies by $h_i/\hh_i$:
+$Z_1=79/75=89$ (check: $75\cdot89=6675=68\cdot97+79$), and the next step returns to $89\cdot75/79=1$.
+\texttt{Zacc} gives $(1,89)$.
+
+\emph{Challenges.} $\lambda=41$, $\delta=53$, $z=7$. Here $z\ne0$ and $z^n=7^4=73\ne1$, so
+$z\in\F_o$ (\texttt{inFo} is \texttt{true}), and $v=z^N=49$. The honest values are
+$W(z)=(17,37,20)$, $h(v)=45$, $Z(v)=43$, $Z(\tilde\omega v)=88$, $\tilde T(v)=62$,
+$T_H(z)=56$, $g_S(0)=77$.
+
+\emph{The checks, each side computed separately:}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+evaluations from & (E1) & (E2) & (E4) \\
+\midrule
+honest, $W$, $s=(1,0)$          & $2=2$        & $55=55$      & $77=77$ \\
+$W^{\mathrm{bad}}$ ($2$ for $1$, $0$ for $-1$) & $66\ne 21$ & $80\ne 36$ & $77=77$ \\
+$s=(0,1)$                       & $53\ne 64$   & $55=55$      & $77=77$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+With $s=(0,1)$ the prover gets $\hh=(46,11)$, a different multiset from $h$. The accumulator does
+not close, so the quotient $\tilde T$ has a remainder that the prover drops, and (E1) fails. $W$ is
+unchanged, so (E2) still holds. $W^{\mathrm{bad}}$ has entries $2$ with $2^3\ne 2$. The cube
+quotient $T_H$ then has a remainder, and (E2) fails as well. (E4) does not see either error: it
+checks the constant term of $g_S$ against a value fixed by the statement.
+
+\emph{Lengths and divisions.} The honest messages have lengths $(5,5,5)$ for the three $W$
+polynomials ($n+1$), $3$ for $s$ ($\tau+1$), $3$ for $h$, $4$ for $Z$ ($\tau+2$), $5$ for $M$; and
+$4,9,4,4$ for $\tilde T, T_H, q_S, g_S$ ($\tau+2$, $2n+1$, $n$, $n$). Both divisions of step~5 leave
+remainder zero: $C_1+\delta C_2$ by $X^\tau-1$, and $\sum_k\delta^kC_{3,k}$ by $X^n-1$.
+\end{example}
+
+\begin{example}[\texttt{Background.v}: one BGV ciphertext and one Merkle path]\label{ex:skel-bgv}
+\emph{BGV}, $N=4$, $q=7681$, $p=2$. The key is $a=(1234,77,5000,-1)$, $s=(1,0,-1,1)$, $e=(0,1,1,-1)$,
+so $b=as+2e=(6157,2759,3769,1154)$. The message is $m=(1,0,1,1)$, encrypted with $r=(0,0,1,1)$,
+$e_1=(0,-1,0,1)$, $e_2=(-1,0,0,0)$:
+\[
+  u=(2604,2680,1235,1313),\qquad v=(1152,2758,5004,1236).
+\]
+Decryption computes $v-su=(7674,0,5,7680)$, centres it to $(-7,0,5,-1)$, and reduces modulo $2$:
+$(1,0,1,1)=m$. The noise is $\bigl((-7,0,5,-1)-m\bigr)/2=(-4,0,2,-1)$, within the bound $2N+1=9$ of
+\texttt{dec\_enc}. The hypothesis $2p(2N+2)=40<7681$ of \texttt{dec\_enc} holds. Adding an
+encryption of $0$ (re-randomisation) also decrypts to $m$, the second goal.
+
+\emph{Merkle}, with the toy hash $H(x)=$ \texttt{fold\_right} of $a,\mathit{acc}\mapsto 3\,\mathit{acc}+a+1
+\bmod 1009$ from $7$, which is not collision resistant. The leaves are $[5],[9],[2],[11]$:
+\begin{align*}
+  H([5;9])&=3\,(3\cdot7+9+1)+5+1=3\cdot31+6=99,\qquad H([2;11])=3\cdot33+3=102,\\
+  \mathtt{mroot}&=H([99;102])=3\,(3\cdot7+102+1)+99+1=3\cdot124+100=472.
+\end{align*}
+For $j=2$, \texttt{mpath} is $([11],[99])$: the sibling leaf, then the sibling node.
+\texttt{root\_from} goes back up: $j=2$ is even, so $H([2]\mathbin{+\!\!+}[11])=[102]$; then $j=1$ is odd,
+so $H([99]\mathbin{+\!\!+}[102])=[472]$, the root. \texttt{Test.v} checks this for all four $j$.
+\end{example}
 
 \subsection{Setting}
 
@@ -5183,9 +5390,9 @@ from $\mathcal C$ is at most $\epsprox\,|\F|^m$.
 \end{definition}
 \noindent This is Lemma~\ref{lem:prox}. For Reed--Solomon codes it holds with $\epsprox=n/|\F|$ when
 $2e<n-k+1$ (Ben-Sasson et al.\ 2020) and with $\epsprox=(e+2)/|\F|$ when $3e<n-k+1$ (line lemma plus
-Section~\ref{sec:appendix}). In Rocq it is the hypothesis \texttt{ProxB} of \texttt{MixFinal.v};
-\texttt{prox\_affine} and \texttt{rs\_prox\_affine} derive it from the line lemma, which
-\texttt{Proximity.v} assumes.
+Section~\ref{sec:appendix}). In Rocq it is \texttt{ProxB} of \texttt{MixFinal.v}: a lemma that
+\texttt{rs\_prox\_affine} proves when $\epsprox=(e+2)/|\F|$ and $3e<n-k+1$, and an assumption
+otherwise (hypothesis \texttt{HproxB}).
 
 \inrocq With $\epsprox=c_{\mathsf{prox}}/|\F|$, the bound $\epsprox|\F|^m$ is
 $c_{\mathsf{prox}}\,|\F|^{m-1}$.
@@ -5888,8 +6095,8 @@ proofs of the three.
 
 \begin{caution}[Status]
 This protocol was designed for this tutorial. It is \emph{not} implemented. In Rocq its
-constructions are written as programs and its lemmas and theorems are \emph{stated, not proven}
-(Section~\ref{sec:m1-skel}). Sections~\ref{sec:m2-tools} to~\ref{sec:m2-zk} are self-contained: every lemma is proven,
+constructions are written as programs over lists and its lemmas and theorems are proven in
+\texttt{skeleton/}, outside the audited development (Section~\ref{sec:m1-skel}). Sections~\ref{sec:m2-tools} to~\ref{sec:m2-zk} are self-contained: every lemma is proven,
 and the theorems are stated for a \emph{polynomial IOP}, where the prover's messages are polynomials
 of bounded degree that the verifier can evaluate. Section~\ref{sec:m2-pcs} replaces these ideal
 polynomials by a commitment scheme; there the security of FRI, WHIR and Basefold is \emph{cited}, not
@@ -6287,6 +6494,63 @@ they are polynomial identities.
 \inrocq
 \rocq{m2-compl}
 
+\begin{toyrun}[{$\Pi_2$ on the two-ciphertext shuffle, over $\Z_{17}$}]
+Domains and tables as in the examples above ($n=8$, $\omega=2$, $\omega_\tau=-1$). A script draws
+the blinders and recomputes every number.
+
+\emph{Step 1.} $(b_1,b_2,b_3)=(6,13,11)$ and $b_\sigma=1$, so $\tilde W_k=W_k+b_k(X^8-1)$ (nine
+coefficients each) and $\tilde\sigma=9+9X+(X^2-1)=8+9X+X^2$.
+
+\emph{Steps 2--3.} $\kappa$ as before. The prover aborts if $\hh_j=0$, which happens for
+$\alpha=\zh_j+\beta s_j\in\{16,3\}$: $2$ of $17$ values, the bound $\tau/|\F|$. With $\alpha=1$:
+$h=(2,15)$ and $Z=(1,16)$, so $h(X)=2X$ and $Z(X)=X$. The prover draws $b_h=5$, $(e_0,e_1)=(1,3)$,
+$b_M=8$ and $m'=11+2X^2+14X^3+15X^4+3X^5+10X^6$, and sends
+\begin{align*}
+  \tilde h&=2X+5(X^2-1)=12+2X+5X^2,\\
+  \tilde Z&=X+(1+3X)(X^2-1)=16+15X+X^2+3X^3,\\
+  \tilde M&=X\,m'+8(X^8-1)=9+11X+2X^3+14X^4+15X^5+3X^6+10X^7+8X^8 .
+\end{align*}
+\emph{Step 4.} $\lambda=2$, $\delta=5$.
+
+\emph{Step 5.} $\hh(X)=\zh+7\tilde\sigma-1=(6+3X)+(56+63X+7X^2)-1=10+15X+7X^2$. Then
+\begin{align*}
+  C_1&=\tilde Z(-X)\,\hh-\tilde Z\,\tilde h=2+14X+13X^2+5X^3+2X^4+15X^5,\\
+  C_2&=L_0\,(\tilde Z-1)=16+15X+8X^2+2X^3+10X^4 .
+\end{align*}
+Both vanish at $\pm1$. (Without blinders $C_1$ would be the zero polynomial here:
+$Z(-X)\hh-Zh=(-X)(15X)-X\cdot2X=-17X^2=0$. The blinders make it non-zero off $H_\tau$.) The
+division of $C_1+5C_2$ by $X^2-1$ is exact, with quotient $T_\tau=3+13X+X^2+15X^3$ (degree
+$3<\tau+2$). $\sum_k5^{k-1}(\tilde W_k^3-\tilde W_k)$ has degree $24$ and vanishes on $H$, and its
+quotient $T_H$ has degree $16<2n+1$. Finally $F$ has degree $15$, and its division by $X^8-1$ gives
+\begin{align*}
+  q_S&=1+5X+15X^2+8X^3+10X^4+5X^5+8X^6+X^7,\\
+  g_S&=5+12X+13X^2+9X^3+5X^4+5X^5+2X^6+10X^7 .
+\end{align*}
+\emph{Step 6.} $z=3\in\F^\circ$, $v=3^4=81=13$, $\omega_\tau v=-13=4$, and $z^8-1=v^2-1=15$.
+
+\emph{Step 7.} The thirteen values and the public ones:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+at $z=3$ & $\tilde W_1,\tilde W_2,\tilde W_3=15,11,6$;\ $\tilde M=7$;\ $T_H=11$;\ $q_S=7$;\ $g_S=2$ & $A_1,A_2,A_3=8,7,13$\\
+at $v=13$ & $\tilde\sigma=5$;\ $\tilde h=16$;\ $\tilde Z=1$;\ $T_\tau=10$ & $\zh=11$, $R=7$, $L_0=7$\\
+at $4$, $0$ & $\tilde Z(4)=12$;\ $g_S(0)=5$ & $c=10$\\
+\bottomrule
+\end{tabular}
+\end{center}
+With $\hh(v)=11+7\cdot5-1=45=11$:
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+\item (E1): $12\cdot11-1\cdot16+5\cdot7\cdot(1-1)=132-16=116=14$, and $T_\tau(v)\cdot15=150=14$.
+  (Here $\tilde Z(v)=1$ by chance, so the $\delta$ term is $0$.)
+\item (E2): $\tilde W^3-\tilde W$ at $15,11,6$ is $11,11,6$. With weights $1,5,25$ this gives
+  $11+55+150=216=12$, and $T_H(z)\cdot15=165=12$.
+\item (E3): $R(v)\tilde h(v)=7\cdot16=112=10$ and $4\,(8\cdot15+7\cdot11+13\cdot6)=4\cdot275=1100=12$,
+  so the left side is $10-12+7=5$. The right side is $7\cdot15+2=107=5$.
+\item (E4): $g_S(0)=5=c/\tau=10/2$.
+\end{itemize}
+The verifier accepts. As a cross-check of Lemma~\ref{lem:m2-F}, $\sum_HF=8\,g_S(0)=40=6=N\,c$.
+\end{toyrun}
+
 \subsection{Soundness}\label{sec:m2-sound}
 
 \begin{theorem}[Knowledge soundness of $\Pi_2$]\label{thm:m2-sound}
@@ -6381,6 +6645,36 @@ $\tilde W_k,\tilde\sigma,\tilde h,\tilde Z,\tilde M$ and $d_{T_\tau},d_{T_H},d_q
 \end{align*}
 Only Step~A uses the bounds.
 
+\begin{example}[Why $\lambda^{i+1}$; the bound in numbers]
+\emph{Step C with a hidden defect.} In the toy run, a cheater sends $\tilde h$ with $h_0=3$ instead of
+$2$, so $d_0=1$ and $d_1=0$. It also sends a mask $\tilde M$ with $S_M=\sum_H\tilde M=-N d_0=-4=13$
+instead of $0$. (Any $\tilde M$ whose remainder modulo $X^8-1$ has constant coefficient
+$13/8=13\cdot15=8$ will do, by Lemma~\ref{lem:m2-sum}.)
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+\item With the weights $\lambda^{i+1}$ of $\Pi_2$, the sumcheck holds exactly when
+  $S_M+4(\lambda d_0+\lambda^2d_1)=13+4\lambda=0$, that is $\lambda=-13/4=4\cdot13=52=1$. One value
+  of $17$, within $\tau/|\F|=2/17$. The run's $\lambda=2$ gives $13+8=21=4\ne0$. Then
+$\sum_HF\ne Nc$, and by Lemma~\ref{lem:m2-usc} no $q_S,g_S$ satisfy (E3) as an identity together
+with (E4).
+\item With weights $\lambda^i$ instead, the condition would be $13+4(d_0+\lambda d_1)=13+4=17=0$,
+  true for every $\lambda$. The defect in $h_0$ would pass the sumcheck with certainty.
+\end{itemize}
+(This cheater also breaks the accumulator, since $\prod h$ becomes $3\cdot15=11\ne13$; the example
+isolates Step~C.)
+
+\emph{Step A for the toy.} The three $\Delta_e$ have degrees at most $2n+N=20$, $3n=24$ and
+$2n-1=15$, together $59=7n+N-1$. That is more than the $8$ points of $\F^\circ$: the toy bound
+$\frac{7}{17}+\frac{59}{8}\approx7.8$ says nothing. The run shows the mechanics, not security.
+
+\emph{At scale (an estimate from the formula; nothing was run).} Take $\tau=2^{10}$ ballots and
+$N=2^{12}$, so $n=2^{22}$, and $|\F|=q^2\approx2^{156}$, assuming a subgroup of order $2^{22}$ exists
+(the caution on (D1)). The first term is $(2^{11}+3)/2^{156}\approx2^{-145}$. The second is
+$(7\cdot2^{22}+2^{12}-1)/(2^{156}-2^{22}-1)\approx2^{24.81-156}=2^{-131.2}$. The total is about
+$2^{-131.2}$. The large-degree identities (E2), of degree $3n$, dominate. Unlike Method~1, no query
+count has to be tuned: the polynomial IOP's error is degree over field size. The commitment's error
+$\varepsilon_{\mathsf{pc}}$ comes on top.
+\end{example}
+
 \subsection{Zero knowledge of the polynomial IOP}\label{sec:m2-zk}
 
 \begin{theorem}[Honest-verifier zero knowledge of $\Pi_2$]\label{thm:m2-zk}
@@ -6430,6 +6724,36 @@ The nine values are thus bijective images of independent uniform sources:
 one random multiple of the vanishing polynomial; $\tilde Z$ is opened at two points and gets two.
 Without the mask $\tilde M$, $g_S$ would be $G_0$, a function of the witness, and $g_S(z)$ would leak.
 Without $b_M$, the pair $(\tilde M(z),g_S(z))$ would reveal $G_0(z)$.
+
+\begin{example}[The blinders and the simulator in the toy run]
+At $z=3$, $z^8-1=15$, and at $v=13$, $v^2-1=15$; both are non-zero, as $z\in\F^\circ$.
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+\item $W_1(3)=10$, a value of the witness polynomial. The verifier sees $\tilde W_1(3)=10+15b_1$, which
+  is $10+90=100=15$ for $b_1=6$. As $b_1$ runs over $\Z_{17}$, so does $10+15b_1$. Likewise
+  $\tilde\sigma(13)=\sigma(13)+15b_\sigma=7+15=5$ and $\tilde h(13)=h(13)+15b_h=9+75=84=16$.
+\item $Z(X)=X$ gives $Z(13)=13$ and $Z(4)=4$. The blinder adds $(e_0+13e_1)\cdot15$ and
+  $(e_0+4e_1)\cdot15$. With $(e_0,e_1)=(1,3)$ that is $40=6$ and $13$, giving $13+90=103=1$ and
+  $4+195=199=12$. The map $(e_0,e_1)\mapsto(e_0+13e_1,e_0+4e_1)$ has determinant
+  $4-13=-9=8=v(\omega_\tau-1)=13\cdot(-2)$, which is non-zero. With one blinder $e_0$ only, the
+  difference $\tilde Z(13)-\tilde Z(4)=Z(13)-Z(4)$ would be visible.
+\item $G_0=g_S-X\,m'=5+X+13X^2+7X^3+8X^4+7X^5+16X^6$, with $G_0(0)=5=c/\tau$ and $G_0(3)=13$, a function
+  of the witness. The verifier sees $g_S(3)=G_0(3)+3\,m'(3)=13+3\cdot2=19=2$ and
+  $\tilde M(3)=3\,m'(3)+15b_M=6+120=126=7$. The first is uniform through $m'(3)$, and the second,
+  given $m'$, through $b_M$.
+\end{itemize}
+\emph{The simulator.} It draws the nine values
+\[
+ \tilde W_k(3)=8,11,16;\ \tilde\sigma(13)=0;\ \tilde h(13)=14;\ \tilde Z(13)=7;\ \tilde Z(4)=1;\
+ \tilde M(3)=5;\ g_S(3)=3,
+\]
+and sets $g_S(0)=c/\tau=5$. Then $\hh(13)=11+0-1=10$, and the three equations give
+\begin{align*}
+ T_\tau(13)&=\tfrac{1\cdot10-7\cdot14+5\cdot7\cdot6}{15}=7, \qquad
+ T_H(3)=\tfrac{\sum_k5^{k-1}(\tilde W_k^3-\tilde W_k)}{15}=1,\\
+ q_S(3)&=\tfrac{7\cdot14-4(8\cdot8+7\cdot11+13\cdot16)+5-3}{15}=2 .
+\end{align*}
+(E1)--(E4) hold for this view (checked by the script), and it was made without $W$, $s$ or $\sigma$.
+\end{example}
 
 \subsection{From the polynomial IOP to a proof: FRI, WHIR, Basefold}\label{sec:m2-pcs}
 
@@ -6502,6 +6826,17 @@ $1-u_i=1/(1+z^{2^i})$, so the product is $\prod_i(z^{2^i})^{j_i}/\prod_i(1+z^{2^
 
 \inrocq
 \rocq{m2-ml}
+
+\begin{example}[$g_S(3)$ as a multilinear evaluation]
+$g_S$ of the toy run has $d=8=2^3$ coefficients $c=(5,12,13,9,5,5,2,10)$ and $z=3$. The first formula
+evaluates $\hat P$ at $(z,z^2,z^4)=(3,9,13)$. For the second, $1+z^{2^i}$ is $4$, $10$, $14$, all
+non-zero, and
+\[
+  u=\Bigl(\tfrac34,\tfrac9{10},\tfrac{13}{14}\Bigr)=(3\cdot13,\ 9\cdot12,\ 13\cdot11)=(5,6,7),
+\]
+using $1/4=13$, $1/10=12$, $1/14=11$. The script gives $\mle c(5,6,7)=15$, and the prefactor is
+$4\cdot10\cdot14=560=16$. So $g_S(3)=16\cdot15=240=2$, the value the verifier used in (E3).
+\end{example}
 \noindent So a scheme that commits to a multilinear polynomial given by its $2^\mu$ coefficients
 (first formula) or by its $2^\mu$ values on the cube (second formula) commits to a univariate
 polynomial of degree $<2^\mu$ and opens it at any $z$. Such schemes have bounds that are powers of
@@ -6534,6 +6869,21 @@ $H\setminus\{\omega^j\}$; at $\omega^j$ it equals $n\,\omega^{j(n-1)}=n\,\omega^
 \inrocq
 \rocq{m2-lag}
 
+\begin{example}[$A_1(3)$ without interpolating]
+The prefactor is $(3^8-1)/8=15\cdot15=225=4$ ($1/8=15$). The terms $\omega^jA_1(\omega^j)/(3-\omega^j)$,
+with the table of $A_1$ above, are
+\begin{center}\small
+\begin{tabular}{@{}l|cccccccc@{}}
+$\omega^j$ & 1&2&4&8&16&15&13&9\\
+$A_1(\omega^j)$ & 14&11&4&8&2&4&7&14\\\hline
+term & 7&5&1&11&8&12&13&13
+\end{tabular}
+\end{center}
+For example $j=0$: $1\cdot14/(3-1)=7$; $j=1$: $2\cdot11/(3-2)=22=5$. The terms sum to $70=2$, so
+$A_1(3)=4\cdot2=8$, the value in the toy run's table. That is $8$ subtractions, one batch inversion
+of the $8$ differences, and $O(n)$ multiplications.
+\end{example}
+
 \paragraph{Verifier work.} The verifier computes $\rho'$, $\zpub$ and $\zh$ as in the paper (linear in
 the statement). With Lemma~\ref{lem:m2-lag} it then computes $A_k(z)$ for $k=1,2,3$ in $O(n)$
 operations and one batch inversion, and $R(v)$, $\zh(v)$, $L_0(v)$ in $O(\tau)$. The four checks are
@@ -6545,6 +6895,15 @@ batched opening. For the three schemes the opening is polylogarithmic in $n=\tau
 $O(\sqrt{\nq\,\tau N})$ for the paper and for Method~1. The price is assumption (D1), a prover that
 runs FFTs over a domain several times larger than $n$ (the constraint $C_{3,k}$ has degree $3n$), and
 a zero-knowledge analysis that remains to be done.
+
+\begin{example}[What the toy run sends]
+Eleven polynomials with their declared bounds: $\tilde W_1,\tilde W_2,\tilde W_3,\tilde M$ ($9$ each),
+$\tilde\sigma,\tilde h$ ($3$), $\tilde Z$ ($4$), $T_\tau$ ($4$), $T_H$ ($17$), $q_S,g_S$ ($8$). That
+is $36+6+4+4+17+16=83$ coefficients in the ideal model. The compiled proof replaces them by $11$ commitments, the
+$13$ values, and one batched opening. The values are $13$ elements of $\Z_{17}$ for a witness of
+$3n+\tau=26$ entries. At this size nothing is gained. The gain is asymptotic: the $13$ values stay
+$13$ for every $n$, and the opening grows like a polylogarithm of $n$.
+\end{example}
 
 \paragraph{What to formalise, in order.}
 \begin{center}\small
@@ -6645,13 +7004,24 @@ This avoids real numbers and measure theory entirely. The cost is that ``probabi
 appears as a word in the files; it appears as a length of a filtered list or as the predicate
 \texttt{card\_le} of \texttt{Card.v} (Section~\ref{sec:fm-counting}).
 
+\paragraph{The examples of this part.} Each example box below runs definitions of \texttt{src/} on the
+numbers of the earlier chapters. The generic files (layers 2 to 7) are instantiated at
+$F=\Z_{17}$, the field \texttt{Zpfield} of \texttt{Zpstar.v} at $p=17$, exactly as \texttt{SlotAttack.v}
+does. The executable files (layers 9 and 10) use the real $q$. The commands are collected in
+\texttt{docs/tutorial\_scripts/formal\_examples.v}, which evaluates them with \texttt{Compute} after
+\texttt{dune build}; the outputs printed below are copied from that run. Field elements are printed
+as integers in $[0,17)$, through the projection \texttt{v} of \texttt{Zpfield}; for example
+\texttt{zs [3;1;0;2]} is the list $(3,1,0,2)$ of field elements. The commands are printed in
+short form: the script passes the field operations explicitly (\texttt{@nmul F zero add mul opp
+\dots}) and wraps results in \texttt{v} or \texttt{vs}; we omit both. A \texttt{Compute} checks a
+\emph{program} on one input; it proves nothing about the theorems.
+
 \subsection{The layers}
 
 The files form a hierarchy. Listed from the bottom:
 \begin{enumerate}[leftmargin=1.6em,itemsep=1pt]
-\item \textbf{General libraries} (\texttt{src/Algebra}, \texttt{src/Utility},
-  \texttt{src/Probability}): the algebraic hierarchy up to fields, modular arithmetic and Fermat's
-  little theorem, SHA-256 (Section~\ref{sec:fm-lib}).
+\item \textbf{General libraries} (\texttt{src/Algebra}, \texttt{src/Utility}): the algebraic
+  hierarchy up to fields, modular arithmetic and Fermat's little theorem (Section~\ref{sec:fm-lib}).
 \item \textbf{Counting and polynomials over any field} (\texttt{src/Crypto}, first files):
   counting, root bounds, multilinear extensions, the negacyclic ring, BGV
   (Section~\ref{sec:fm-base}).
@@ -6723,15 +7093,12 @@ often take one line. The file also proves $xx^{-1}=1$ for $x\ne0$, uniqueness of
 a product of non-zero elements is non-zero, so every field with decidable equality is an integral
 domain.
 
-\paragraph{\texttt{Vector\_space.v}, \texttt{Product\_space.v}, \texttt{Vector\_product\_space.v}.}
-Vector spaces read multiplicatively (a group with exponents in a field, as in discrete-logarithm
-protocols), and products of vector spaces. They are not used by the mix-net development.
+\subsection{\texttt{src/Utility}: arithmetic modulo a prime}
 
-\subsection{\texttt{src/Utility}: arithmetic modulo a prime, and SHA-256}
-
-\paragraph{\texttt{Util.v}.} Infrastructure for fixed-length vectors and finite index types
-(conversions, take and drop, pairs of distinct positions) and a few modular-arithmetic facts. It is
-used by the other Utility files.
+\paragraph{\texttt{Util.v}.} A few helpers for fixed-length vectors (\texttt{vector\_inv\_S},
+\texttt{zip\_with}, \texttt{take}), transparent proofs of natural-number arithmetic, and modular-arithmetic
+facts for a prime. It is used by the other Utility files. The parts nothing used were removed on
+8 December 2026.
 
 \paragraph{\texttt{Functions.v}.} Fast modular exponentiation by square-and-multiply, proven equal to
 the slow repeated multiplication (\texttt{npow\_mod\_exp\_unary\_binary\_eqv}) and to Rocq's
@@ -6749,20 +7116,26 @@ inverse is $v^{p-2}$, and \texttt{zp\_field} proves the field axioms (the invers
 theorem). This is the field $\Zq$ of the implementation. The file also defines the multiplicative
 group $\mathbb{Z}_p^*$ and a Schnorr subgroup, which the mix-net does not use.
 
-\paragraph{\texttt{SchnorrOrder.v}, \texttt{Insert.v}.} Order of elements in a Schnorr group, and
-inserting an element into a vector. Not used here.
+\begin{example}[\texttt{Zpfield} at $p=17$: inverses by Fermat]
+\texttt{zp\_inv} computes $u^{p-2}$. For $u=15$ it returns $15^{15}\bmod17=8$, and indeed
+$15\cdot8=120=7\cdot17+1$. For $u=2$ it returns $9$, since $2\cdot9=18$.
+\begin{verbatim}
+Compute v (inv (z 15)).     (* = 8 *)
+Compute v (inv (z 2)).      (* = 9 *)
+\end{verbatim}
+The field axioms of \texttt{zp\_field} hold for every prime; \texttt{prime17} in
+\texttt{SlotAttack.v} is the proof that $17$ is prime: for each $n=2,\dots,16$, \texttt{lia} shows
+that $kn=17$ has no integer solution $k$.
+\end{example}
 
-\paragraph{\texttt{Sha256.v}.} A Rocq definition of SHA-256 following FIPS 180-4, with proofs about
-the padding and four NIST test vectors checked by computation. Nothing deeper is proven about
-SHA-256: in the security analysis the hash is a random oracle, so its internals do not matter.
-
-\subsection{\texttt{src/Probability}}
-
-\texttt{Prob.v} (non-negative rationals) and \texttt{Distr.v} (finite distributions as weighted
-lists, and the fact that a bijection of the coins does not change a uniform distribution) come from
-the same earlier library. \emph{No file of the mix-net development imports them}: as explained in
-Section~\ref{sec:formal-intro}, probabilities here are counts, and the zero-knowledge statements
-are permutations of lists.
+\paragraph{Files moved out of \texttt{src/}.} The earlier library contained eight more files that no
+theorem of the mix-net development uses. They are kept in \texttt{archive/src/} and are not built:
+vector spaces (\texttt{Vector\_space.v}, \texttt{Product\_space.v}, \texttt{Vector\_product\_space.v}),
+Schnorr group orders and vector insertion (\texttt{SchnorrOrder.v}, \texttt{Insert.v}), a second
+SHA-256 definition with padding lemmas (\texttt{Sha256.v}; the one the development runs is in
+\texttt{ExecHash.v}), and \texttt{src/Probability} (\texttt{Prob.v}, \texttt{Distr.v}: finite
+distributions as weighted lists). Probabilities here are counts (Section~\ref{sec:formal-intro}),
+and the zero-knowledge statements are permutations of lists.
 
 %% =====================================================================================
 \section{Layer 2: counting and polynomials over any field}
@@ -6808,6 +7181,19 @@ is the falling factorial, the number of duplicate-free $t$-tuples from $p$ eleme
 most $d|X|$. Swap the two sums with \texttt{count\_swap}. For each fixed $t$, the map $\varphi_t$
 permutes $X$ (an injective map of a finite set to itself is onto), so it hits exactly as many bad
 points as there are; the swapped sum is $\#\mathit{bad}\cdot\#t$.
+
+\begin{example}[Sample spaces and the falling factorial]
+\begin{verbatim}
+Compute all_lists [0;1] 2.        (* = [[0;0]; [0;1]; [1;0]; [1;1]] *)
+Compute (fall 8 2, fall 6 2, fall 5 2).   (* = (56, 30, 20) *)
+\end{verbatim}
+$\mathtt{all\_lists}\ [0;1]\ 2$ is the cube $\{0,1\}^2$, first coordinate first.
+$\mathtt{fall}(8,2)=8\cdot7=56$ is the number of pairs of distinct columns out of $8$. If only $5$
+columns pass a test, $\mathtt{fall}(5,2)=20$ pairs pass on both columns. That is a fraction
+$20/56\approx0.357$, below the bound $(5/8)^2\approx0.391$ of \texttt{distinct\_query\_bound}. Distinct
+queries do a little better than independent ones, because the second query cannot repeat a passing
+column.
+\end{example}
 
 \subsection{\texttt{Card.v}: events that are not decidable, and composing layers}
 
@@ -6862,6 +7248,20 @@ the distance of Reed--Solomon codes, the injectivity of evaluation, and the loga
 lemma. The file also has \texttt{pigeonhole\_notin}: if fewer than $|\mathtt{lf}|$ elements are
 ``bad'', some element of $\mathtt{lf}$ is good.
 
+\begin{example}[Synthetic division and Horner's rule]
+Take $p=2+14X+X^2=(X-1)(X-2)$, the list \texttt{zs [2;14;1]}.
+\begin{verbatim}
+Compute v (eval (zs [2;14;1]) (z 4)).       (* = 6 *)
+Compute vs (divide (zs [2;14;1]) (z 1)).    (* = [15; 1; 0] *)
+Compute vs (divide (zs [2;14;1]) (z 4)).    (* = [1; 1; 0] *)
+\end{verbatim}
+Horner: $p(4)=2+4(14+4\cdot1)=74=6$. Entry $i$ of $\mathtt{divide}\ p\ r$ is the value at $r$ of the
+tail of $p$ after coefficient $i$: $15=14+1$ and $1$, then $0$. So the quotient by $X-1$ is
+$15+X=X-2$, and \texttt{divide\_spec} reads $p(x)=(x-1)(x-2)+p(1)$ with $p(1)=0$. At $r=4$ the
+quotient is $1+X$ and $p(x)=(x-4)(x+1)+6$. The proof of \texttt{roots\_bound} uses the first case:
+at a root the remainder is $0$, and the other root $2$ is a root of the shorter quotient.
+\end{example}
+
 \subsection{\texttt{LogDer.v}: the logarithmic-derivative lemma}
 
 This file proves Lemma~5.1 of the paper (``tagged logarithmic derivative'', Section~\ref{sec:logder}
@@ -6901,6 +7301,20 @@ with $\ip{s}{\mathit{dir}}=0$ and $\ip{b}{\mathit{dir}}\ne0$ for all other $b$
 The file is imported by almost every later file (for $\mathtt{fsum}$, $\mathtt{dot}$, $\mathtt{nF}$);
 the theorem itself is used in \texttt{MixMultiset.v}.
 
+\begin{example}[\texttt{logder\_count} on the wrong permutation table, by enumeration]
+Section~\ref{sec:m1} used the projected mini shuffle with the wrong tags $s'=(0,1)$:
+$S=\{(3,0),(9,1)\}$ and $T=\{(9,0),(3,1)\}$. As items of \texttt{LogDer.v} they are
+$a=(-1,z,\mathit{tag})$, and a challenge is $p=(\alpha,c_1,c_2)\in F^3$, so
+$\ip ap=c_1z+c_2\,\mathit{tag}-\alpha$. The script enumerates all $17^3=4913$ challenges:
+\begin{verbatim}
+Compute length (filter event (all_lists lf 3)).   (* = 720 *)
+\end{verbatim}
+where \texttt{event} is ``no denominator is $0$ and $\sum_S1/\ip ap=\sum_T1/\ip ap$''. The theorem
+bounds this count by $(2\tau-1)|F|^n=3\cdot17^2=867$, and $720\le867$. The challenges with $c_1=1$
+are the $29$ pairs $(\alpha,\beta)$ found in Section~\ref{sec:m1}. Among them is $(1,1,7)$, the
+challenge of the bare run: there both sums are $0$.
+\end{example}
+
 \subsection{\texttt{PolyFun.v}: ``this function is a polynomial of degree $\le d$''}
 
 $\mathtt{is\_poly}\ d\ f$ means that some coefficient list $p$ with at most $d+1$ entries satisfies
@@ -6934,6 +7348,21 @@ induction), or the expression in $x_0$ is a non-zero affine function, which has 
 This theorem justifies all ``batching'' challenges: if $\sum_x\eq(t,x)T(x)=0$ at a random $t$,
 then $T$ is zero on the cube, except with probability $m/|F|$.
 
+\begin{example}[\texttt{mle} and \texttt{mle\_zero\_count}]
+For $T=(3,5,7,10)$ of Section~\ref{sec:mle} (\texttt{T4} in the script, with $T(1,0)=5$, $T(0,1)=7$):
+\begin{verbatim}
+Compute v (mle 2 T4 (zs [5;11])).      (* = 10 *)
+\end{verbatim}
+This is $\mle T(5,11)=13+9\cdot11=112=10$, the value of the complete sumcheck of
+Section~\ref{sec:sumcheck}. For the table $T=(1,0,0,0)$, $\mle T(x)=(1-x_0)(1-x_1)$ vanishes when
+$x_0=1$ or $x_1=1$: $17+17-1=33$ points. The script counts them over all $289$ points:
+\begin{verbatim}
+Compute length (filter (fun x => isz (mle 2 Tdelta x))
+                       (all_lists lf 2)).        (* = 33 *)
+\end{verbatim}
+The theorem allows $m|F|^{m-1}=2\cdot17=34$, so the bound is nearly tight here.
+\end{example}
+
 \subsection{\texttt{CubeIndex.v}: cube points and indices}
 
 The implementation stores a table as an array indexed by integers; the proofs see a function on
@@ -6946,6 +7375,15 @@ extension. The file also proves that $\mathtt{mle}$ is linear (\texttt{mle\_add}
 \texttt{mle\_fsum}) and the ``prefix'' rule
 $\mathtt{mle}_{n+l}T(y,r)=\mathtt{mle}_l\bigl(T(y,\cdot)\bigr)(r)$ for $y$ on the cube
 (\texttt{mle\_prefix\_cube}), which gives the table $\mle W(y,r)$ of sumcheck~B.
+
+\begin{example}[Indices and cube points]
+$5=1+0\cdot2+1\cdot4$, so $\mathtt{pt}\ 3\ 5=(1,0,1)$, least significant bit first, and
+$\mathtt{idr}(1,0,1)=1+4=5$:
+\begin{verbatim}
+Compute vs (pt 3 5).            (* = [1; 0; 1] *)
+Compute v (idr (pt 3 5)).       (* = 5 *)
+\end{verbatim}
+\end{example}
 
 \subsection{\texttt{Negacyclic.v}: the ring $F[X]/(X^N+1)$}
 
@@ -6994,6 +7432,33 @@ $\rho'_3=p\rho_v$.
 \item $\mathtt{Rmix}$ is the shuffle relation of the paper: lengths $\tau$, $\sigma$ a permutation of
   $\{0,\dots,\tau-1\}$, every $w_i$ ternary of length $N$, and $\hat c_j=c_{\sigma(j)}+\mathtt{enc0}(w_{\sigma(j)})$.
 \end{itemize}
+
+\begin{example}[The mini key through \texttt{Negacyclic.v} and \texttt{Bgv.v}]
+The key of Section~\ref{sec:rerand}: $a=(3,1,0,2)$, $b=(3,5,14,16)$, $p=2$, and $\rho_u=(3,7,1,10)$,
+$\rho_v=(5,2,11,4)$.
+\begin{verbatim}
+Compute vs (xmul (zs [0;1;0;0])).           (* = [0; 0; 1; 0] *)
+Compute vs (nmulF a (zs [0;1;0;0])).        (* = [15; 3; 1; 0] *)
+Compute vs (nadjF a ru).                    (* = [2; 16; 16; 8] *)
+Compute (dotF ru (nmulF a X), dotF (nadjF a ru) X).  (* = (16, 16) *)
+\end{verbatim}
+($X$ abbreviates \texttt{zs [0;1;0;0]}.) $a\cdot X=3X+X^2+2X^4=-2+3X+X^2$, so $(15,3,1,0)$.
+\texttt{nmul\_adjoint} at $r=X$: $\ip{\rho_u}{aX}=3\cdot15+7\cdot3+1\cdot1=67=16$, and
+$\ip{\mathtt{nadj}\ a\ \rho_u}{X}$ is entry $1$ of $(2,16,16,8)$, also $16$.
+
+At the root $\zeta=2$ ($2^4=-1$), \texttt{nmul\_eval} gives $(aX)(2)=a(2)\cdot2=8$ on both sides.
+\texttt{eval\_nadj} with $z=2$, $w=2^{-1}=9$ gives $(\mathtt{nadj}\ a\ \rho_u)(2)=a(9)\rho_u(2)=9$.
+\begin{verbatim}
+Compute vs (rho_r a b ru rv).                     (* = [7; 2; 1; 12] *)
+Compute enc0 a b two w0.             (* = ([13;3;1;2], [3;3;3;14]) *)
+Compute v (proj ru rv c0).                        (* = 16 *)
+Compute v (wdot a b two ru rv w0).                (* = 4 *)
+Compute v (proj ru rv (cadd c0 (enc0 a b two w0))).   (* = 3 *)
+\end{verbatim}
+The first line is $\rho'_1$ of the bare run. $\mathtt{enc0}(w_0)$ is $\ch_1-c_0$, and
+\texttt{proj\_rerand} reads $3=16+4$. Finally, filtering the $17$ field elements by $x^3-x=0$ leaves
+$[0;1;16]$, the three elements of \texttt{cube\_ternary}.
+\end{example}
 
 \subsection{\texttt{SlotAttack.v}: the attack, as a theorem}
 
@@ -7079,6 +7544,25 @@ $Z(x)=\prod_ix_i(1-x_i)$ and $\msk T(x)=\mathtt{mstar}\ m\ T\ a\ x=\mle T(x)+aZ(
 has degree $1$; in the last variable it has degree $2$. This is the ``Degrees'' remark of the
 paper: the mask terms change only the last round's degree.
 
+\begin{example}[\texttt{gmask}, \texttt{mask\_tsum} and \texttt{mstar}]
+Take $a_0=5$, $c_1=2$, $c_2=3+X$, so $\mathtt{gmask}(x)=5+2x_1+x_2(3+x_2)$.
+\begin{verbatim}
+Compute map gm (cube 2).          (* = [5; 9; 7; 11] *)
+Compute fold_right add zero (map gm (cube 2)).   (* = 15 *)
+Compute v (W [zs [2]; zs [3;1]]).                (* = 12 *)
+\end{verbatim}
+The sum is $5+9+7+11=32=15$. \texttt{mask\_tsum} predicts $2^2a_0+W(cs)=20+12=32$, where
+$W=2^1c_1(1)+2\cdot(2^0c_2(1))=4+8$.
+
+For \texttt{mstar} take $T=(3,5,7,10)$ and $a=7$:
+\begin{verbatim}
+Compute map ms (cube 2).                 (* = [3; 7; 5; 10] *)
+Compute (v (ms (zs [5;11])), v (Zp (zs [5;11])).   (* = (8, 7) *)
+\end{verbatim}
+On the cube (order $(0,0),(0,1),(1,0),(1,1)$) the mask is invisible, as \texttt{mstar\_cube\_pos}
+says. At $(5,11)$, $Z=5(1-5)\cdot11(1-11)=2200=7$ and $\msk T=10+7\cdot7=59=8$.
+\end{example}
+
 \subsection{\texttt{Interp.v}: from values at nodes to coefficients}
 
 The implementation sends each round polynomial as its values at $0,2,3,\dots,d$; the value at $1$
@@ -7099,6 +7583,29 @@ nodes are distinct).
   the true round function.
 \end{itemize}
 
+\begin{example}[The complete sumcheck of Section~\ref{sec:sumcheck}, replayed by the verifiers]
+The rounds were $p_0=7+3X+13X^2$ and $p_1=16+13X+13X^2$, with challenges $5,11$ and claim $13$.
+\begin{verbatim}
+Definition msgs := [zs [7;3;13]; zs [16;13;13]].
+Compute sc_verify msgs (zs [5;11]) (z 13).      (* = Some 15 *)
+Compute sc_verify msgs (zs [5;11]) (z 14).      (* = None *)
+Compute mul (mle 2 T4 (zs [5;11]))
+            (mle 2 T4 (zs [5;11])).             (* = 15 *)
+\end{verbatim}
+The verifier checks $p_0(0)+p_0(1)=7+6=13$, moves to $p_0(5)=7$, checks $p_1(0)+p_1(1)=16+8=24=7$,
+and returns $p_1(11)=15$. That is $g(5,11)=\mle T(5,11)^2=10^2=100=15$, the final check. With the
+false claim $14$ the first check fails. In the implementation's format the messages are the values at
+$0$ and $2$:
+\begin{verbatim}
+Compute esc_verify [zs [7;14]; zs [16;9]] (zs [5;11]) (z 13).
+                                                (* = Some 15 *)
+Compute lagr (zs [7;6;14]).                     (* = [7; 3; 13] *)
+\end{verbatim}
+\texttt{fullvals} inserts the value at $1$, $13-7=6$, and \texttt{lagr} turns the values $(7,6,14)$
+at $0,1,2$ back into the coefficients of $p_0$. That is \texttt{esc\_sound} on one input: same
+final claim, same coefficient lists.
+\end{example}
+
 %% =====================================================================================
 \section{Layer 4: Reed--Solomon codes and the opening}
 \label{sec:fm-codes}
@@ -7116,10 +7623,11 @@ with an abstract code: a predicate \texttt{code} closed under addition and scali
 equal. Let $2e<d$ and $e+1<|F|$. A word $x$ is \emph{close} if it agrees with some codeword outside
 a set $E$ of at most $e$ columns (\texttt{agree\_out}, \texttt{close}).
 
-The \emph{line lemma} (Section~\ref{sec:appendix}; Diamond--Posen Thm.~2.1) is
-\textbf{a hypothesis} (\texttt{LineLemma}): if more than $e+1$ points $x+ty$ are close, then $x$ and
-$y$ agree with codewords outside one common set of at most $e$ columns. From it the file proves the
-extension to affine spaces of the appendix.
+The \emph{line lemma} of Section~\ref{sec:appendix} (Diamond--Posen, Thm.~2.1) says: if more than
+$e+1$ points $x+ty$ are close, then $x$ and $y$ agree with codewords outside one common set of at
+most $e$ columns. It is the hypothesis \texttt{LineLemma} of \texttt{prox\_affine}, which proves the
+extension to affine spaces of the appendix. The theorem \texttt{line\_lemma} proves the line lemma
+when $3e<d$, and \texttt{prox\_affine3} is \texttt{prox\_affine} with the hypothesis discharged.
 \begin{theorem}[\texttt{prox\_affine}]
 Let $\pi(\gamma)=m+\sum_i\gamma_i\,\mathit{row}_i$. If more than an $(e+2)/|F|$ fraction of the
 $\gamma\in F^R$ make $\pi(\gamma)$ close, then there is one set $E$ with $|E|\le e$ and codewords
@@ -7142,14 +7650,23 @@ $\mathtt{rs\_code}(c)$: $c$ is the encoding of a polynomial with at most $k\le n
 \begin{itemize}[leftmargin=1.3em]
 \item \texttt{rs\_dist}: the code has distance $n-k+1$ (a non-zero polynomial with $k$ coefficients has
   fewer than $k$ roots).
-\item \texttt{rs\_prox\_affine}: \texttt{prox\_affine} for this code, still assuming the line lemma
-  for it.
+\item \texttt{rs\_prox\_affine}: \texttt{prox\_affine3} for this code, for $3e<n-k+1$, with no
+  further hypothesis.
 \item \texttt{rs\_hiding} (Lemma~4.4, hiding): for $|J|$ distinct opened columns and a row
   ``data followed by $|J|$ pads'', the map from pads to the opened entries is a bijection of
   $F^{|J|}$, whatever the data. So uniform pads make the opened entries uniform and independent of
   the data. \emph{Proof:} $(\mathit{data}\|\mathit{pads})(x)=\mathit{data}(x)+x^{|\mathit{data}|}\mathit{pads}(x)$, and a
   polynomial with $|J|$ coefficients is determined by its values at $|J|$ distinct points.
 \end{itemize}
+
+\begin{example}[\texttt{rs\_enc} with $\omega=2$, $n=8$]
+\begin{verbatim}
+Compute map (fun j => v (rs_enc (z 2) (zs [4;9;6]) j)) (seq 0 8).
+                                    (* = [2; 12; 0; 1; 1; 10; 13; 10] *)
+\end{verbatim}
+This is $\mathrm{RS}(4,9,6)$ of Section~\ref{sec:commit}: $4+9+6=19=2$ at $\omega^0=1$, and
+$4+18+24=46=12$ at $\omega=2$. With $k=3$, \texttt{rs\_dist} gives distance $n-k+1=6$.
+\end{example}
 
 \subsection{\texttt{RsDecode.v}: the extractor's decoder}
 
@@ -7213,6 +7730,13 @@ decodes but some slot vector is inconsistent, then at most $\mathtt{fall}(n-e-1,
 $\mathtt{fall}(n,\nq)$ query tuples pass. This is the last line of the error budget,
 $(1-e/n)^{\nq}$.
 
+\begin{example}[The query term with $n=8$, $e=1$, $\nq=2$]
+At most $n-e-1=6$ columns pass. Of the $\mathtt{fall}(8,2)=56$ query pairs, at most
+$\mathtt{fall}(6,2)=30$ pass, a fraction $30/56\approx0.536$. The bound $(1-e/n)^{\nq}=(7/8)^2\approx0.766$
+of the theorem is weaker. It counts $n-e$ passing columns where the lemma has $n-e-1$, and
+independent queries.
+\end{example}
+
 \subsection{\texttt{OpenSound.v}: soundness of the opening}
 
 This file puts the pieces together for two committed matrices (big B and small S). The challenges
@@ -7237,10 +7761,12 @@ the formalisation).
 
 \subsection{\texttt{OpenSoundDec.v}, \texttt{SlotKinds.v}, \texttt{OpenClaims.v}}
 
-\texttt{OpenSoundDec.v} instantiates the decoding hypotheses of \texttt{open\_sound} with the decoder
-of \texttt{RsDecode.v}. What remains assumed is one \textbf{proximity statement per code}
-(\texttt{ProxB}, \texttt{ProxS}); for $\Delta=3$ it is \texttt{rs\_prox\_affine} with $p=e+2$, which rests on
-the line lemma, and for $\Delta=2$ it is the proximity gap of BCIKS20 with $p=n$.
+The file \texttt{OpenSoundDec.v} instantiates the decoding hypotheses of \texttt{open\_sound} with
+the decoder of \texttt{RsDecode.v}. What remains is one \textbf{proximity statement per code}
+(\texttt{ProxB}, \texttt{ProxS}). For $\Delta=3$ it is the theorem \texttt{rs\_prox\_affine} with
+$p=e+2$. For $\Delta=2$ it is the proximity gap of BCIKS20 with $p=n$, which is assumed: the
+hypotheses \texttt{HproxB} and \texttt{HproxS} of \texttt{MixFinal.v} and \texttt{DecFinal.v}
+allow either case.
 
 \texttt{SlotKinds.v} formalises the two kinds of slot (Section~\ref{sec:opening}). A general claim is a
 list of terms $(\mathit{slot},\mathit{row},\mathit{coef},\mathit{vector})$ and has value
@@ -7298,6 +7824,17 @@ $\sigma_j$:
   applied to the contrapositive of \texttt{perm\_witness}, and it is the first line of the error
   budget.
 \end{itemize}
+
+\begin{example}[\texttt{form} and \texttt{dot\_form} for the mini shuffle]
+The re-randomised input $c_0+\mathtt{enc0}(w_0)$ has tag $0$; its form is $(-1,u,v,0)$:
+\begin{verbatim}
+Compute vs (form rr0 zero).
+                  (* = [16; 15; 8; 13; 6; 14; 10; 16; 14; 0] *)
+Compute v (dotF (form rr0 zero) (z 1 :: ru ++ rv ++ [z 7])).    (* = 2 *)
+\end{verbatim}
+The challenge point is $(\alpha,\rho_u,\rho_v,\beta)=(1,\rho_u,\rho_v,7)$. The inner product is
+$\mathtt{proj}+\beta\cdot0-\alpha=3-1=2$, which is $h_0$ of the bare run.
+\end{example}
 
 \subsection{\texttt{MixSummands.v}: the three summands and their degrees}
 
@@ -7416,6 +7953,20 @@ where the query term is exactly $\max_M\mathtt{fall}(n_M-e_M-1,n_{q,M})/\mathtt{
 at most $(1-e/n)^{\nq}$.
 \end{theorem}
 
+\begin{example}[The constants at the size of the mini shuffle]
+Take $\tau=2$ ($\ell=1$), $N=4$ ($n_1=\log N=2$), so $m=n_1+\ell=3$. The definition of
+\texttt{mix\_K} in \texttt{MixSound.v} adds seven terms:
+\[
+ \underbrace{(2\tau-1)}_{3}+\underbrace{(\ell+1)}_{2}+\underbrace{\textstyle\sum\deg_A}_{5}+1
+ +\underbrace{\textstyle\sum\deg_B}_{2+2}+\underbrace{(m+1)}_{4}+\underbrace{\textstyle\sum\deg_C}_{4+4+7}=34,
+\]
+which is $2\tau+4\ell+2\log N+5m+7=4+4+4+15+7$. With $\ell=1$ the only round of A is its last, of
+degree $5$, and C has degrees $4,4,7$. The numerator of Theorem~5.2 adds the opening's terms:
+$2\tau+9\ell+7\log N+9=36$. Over $\mathrm{GF}(17^2)$ that is $36/289$, plus $2\epsprox$ and the
+query term. At the real sizes the same formula gives the $2^{-128}$ of
+Section~\ref{sec:sound}.
+\end{example}
+
 %% =====================================================================================
 \section{Layer 6: soundness of the decryption proof}
 \label{sec:fm-dec}
@@ -7459,6 +8010,10 @@ are ternary, and all $D_{i,x}$ and $K_x$ vanish.
 \begin{itemize}[leftmargin=1.3em]
 \item \texttt{range\_exact}: if all digits are roots of $\mathtt{rangep}(\mathit{base})$, then every
   $E_{i,x}=v-\mathit{off}$ for a natural number $v<\mathit{base}^{k}$. This is the exact range proof.
+\item \texttt{range\_int}, \texttt{range\_int\_unique} (\texttt{ExecDecRelation.v}): over $\mathrm{GF}(q^2)$,
+  every such $E_{i,x}$ is the image of an integer $z$ with $-\mathit{off}\le z<B-\mathit{off}$,
+  $B=\mathit{base}^k$, and for $B\le q$ that integer is unique; \texttt{extracted\_noise\_int}
+  (\texttt{ExecDecCompose.v}) says this for the extracted witness.
 \item \texttt{dec\_sound}: if the committed tables are not a witness, the compression challenges
   $\theta$ and the two zero tests accept (with ideal checks) at most a $\mathtt{dec\_K}/|F|$
   fraction, with $\mathtt{dec\_K}=(\mathit{base}+3)m+6n_1+\mathit{base}+5$ (\texttt{dec\_K\_value}).
@@ -7468,6 +8023,24 @@ are ternary, and all $D_{i,x}$ and $K_x$ vanish.
   (\texttt{mle\_zero\_card}).
 \item \texttt{dec\_full}: as \texttt{mix\_full}, with an abstract opening for the $kd+6$ claimed values.
 \end{itemize}
+
+\begin{example}[\texttt{rangep} and the digits, base $4$]
+\begin{verbatim}
+Compute vs (rangep 4).                          (* = [0; 11; 11; 11; 1] *)
+Compute vs (filter (fun x => isz (ev (rangep 4) x)) lf).   (* = [0;1;2;3] *)
+Compute (v (ev (rangep 4) (z 4)), v (ev (rangep 4) (z 16))).  (* = (7, 7) *)
+\end{verbatim}
+$\mathtt{rangep}(4)=X(X-1)(X-2)(X-3)=X^4-6X^3+11X^2-6X$, and $-6=11$. Its roots in $\Z_{17}$ are
+exactly $0,1,2,3$ (\texttt{rangep\_root}). At $4$ and at $-1$ it is $24=7$, the value of the
+out-of-range example of Section~\ref{sec:dec}. The prover's \texttt{digit} of \texttt{ExecDecProve.v}
+with base $4$ and offset $32$:
+\begin{verbatim}
+Compute map (fun d => digit 4 32 d (-5)) [0;1;2].   (* = [3; 2; 1] *)
+Compute map (fun d => digit 4 32 d 31) [0;1;2].     (* = [3; 3; 3] *)
+\end{verbatim}
+$-5+32=27=3+2\cdot4+1\cdot16$, and $31+32=63$, the largest value with three digits
+(\texttt{range\_exact}).
+\end{example}
 
 \subsection{\texttt{DecLayout.v}: the claims of the decryption proof}
 
@@ -7574,6 +8147,18 @@ $f$ of the coins: $\mathit{hon}(x)=\mathit{sim}(f(x))$. This is \texttt{zk\_perm
   probability of bad challenges.
 \end{itemize}
 
+\begin{example}[\texttt{mstar\_inj}, \texttt{mstar\_surj} as a list]
+With $T=(3,5,7,10)$ and $r=(5,11)$, $Z(r)=7\ne0$. The script maps $a=0,1,\dots,16$ to $\msk T(r)$:
+\begin{verbatim}
+Compute map (fun a0 => v (mstar 2 T4 a0 (zs [5;11]))) lf.
+   (* = [10; 0; 7; 14; 4; 11; 1; 8; 15; 5; 12; 2; 9; 16; 6; 13; 3] *)
+\end{verbatim}
+This is $10+7a$, and every element of $\Z_{17}$ occurs once. So the list of honest values over all
+coins $a$ is a permutation of the list of simulated values over all draws $0,\dots,16$. That is the
+form of every zero-knowledge statement of this layer (\texttt{zk\_perm}), here for one masked
+evaluation.
+\end{example}
+
 \subsection{\texttt{ZkSumcheck.v}: one masked sumcheck}
 
 \texttt{hmsg} is the honest round-$j$ message of the masked sumcheck: the unmasked round polynomial
@@ -7674,6 +8259,16 @@ $1,\dots,\max(2\mathit{base}+2,8)$ are non-zero), and the true sums $0$ for a wi
   \texttt{lf2\_NoDup}). It is never computed: proofs only use these two facts about it.
 \end{itemize}
 
+\begin{example}[Euler's criterion for $3$]
+\begin{verbatim}
+Compute Zpow_mod 3 ((Q - 1) / 2) Q.     (* = 302231454903657394339840 *)
+Compute Q - 1.                          (* = 302231454903657394339840 *)
+\end{verbatim}
+So $3^{(q-1)/2}=-1\ne1$, and $3$ is not a square modulo $q$. \texttt{three\_nonres} turns this
+computation into the statement $\forall x.\ x^2\ne3$. Over $\Z_{17}$ the same holds: $3^8=6561=-1$
+modulo $17$, which is why the toy field of Section~\ref{sec:bgv} is $\Z_{17}[t]/(t^2-3)$.
+\end{example}
+
 \subsection{\texttt{ConcreteInstance.v}}
 
 \texttt{mix\_theorem\_5\_2\_Fq2} and \texttt{dec\_theorem\_7\_1\_Fq2}: the two soundness theorems with the
@@ -7712,6 +8307,20 @@ sends a representation to the field element.
   abstract ones.
 \end{itemize}
 
+\begin{example}[Pairs of integers at the real $q$]
+\begin{verbatim}
+Compute xmul (1,2) (3,4).        (* = (27, 10) *)
+Compute xmul (0,1) (0,1).        (* = (3, 0) *)
+Compute xinv (1,1).
+   (* = (151115727451828697169920, 151115727451828697169921) *)
+Compute xmul (1,1) (xinv (1,1)). (* = (1, 0) *)
+\end{verbatim}
+$(1+2t)(3+4t)=3+10t+8t^2=27+10t$, and $t\cdot t=3$. For $x=1+t$ the norm is $1-3=-2$, so
+$x^{-1}=(1-t)/(-2)=-\tfrac12+\tfrac12t$. Modulo $q$, $\tfrac12=(q+1)/2$ and $-\tfrac12=(q-1)/2$,
+which are the two printed integers. The product is $(1,0)$. Read through \texttt{to\_F}, each line
+is an instance of \texttt{to\_F\_mul} or \texttt{to\_F\_inv}.
+\end{example}
+
 \subsection{\texttt{ExecSumcheck.v}: the sumcheck verifier}
 
 \texttt{xeq\_table} computes the table $(\eq(\mathtt{pt}(i),r))_i$ (variable $0$ is the least significant
@@ -7737,7 +8346,12 @@ facts for the prover's side.
 the Fiat--Shamir challenger (absorb a labelled message; draw field elements by rejection sampling;
 draw distinct column indices) and Merkle path recomputation. \emph{Nothing is proven about these}
 beyond four SHA-256 test vectors: they are outside the model of the soundness theorems. At
-extraction, SHA-256 is replaced by HACL*'s verified implementation. \texttt{ExecMerkle.v} builds Merkle
+extraction, SHA-256 is replaced by HACL*'s verified implementation, and the hash of serialised
+integers, \texttt{sha256\_ser pre l} $=$ \texttt{sha256 (pre ++ flat\_map ser\_base l)} (the statement
+digest and the Merkle leaves), by an OCaml function that writes the $10$ bytes of each integer into
+the hash input directly. Extracted literally, \texttt{flat\_map ser\_base} builds one list cell per
+byte: $168$ million for the statement at $1024$ ballots, about $4$\,GB. The OCaml function is trusted
+and tested against the Rocq definition. \texttt{ExecMerkle.v} builds Merkle
 trees and proves that the verifier's path check accepts every path the tree produces
 (\texttt{root\_from\_path}), which is used for completeness.
 
@@ -7845,10 +8459,15 @@ from the committed words are not a witness, then
 \texttt{xdec\_compose}, against \texttt{dec\_theorem\_7\_1}.
 
 \begin{caution}[What $\mathtt{agrees}$ assumes]
-The hypothesis on the opened entries is where the Merkle tree would enter: binding of the commitment
-is what makes the opened entries those of one fixed matrix. It is assumed here, not proven. The
-parser and the Fiat--Shamir transcript, which produce the record from the proof bytes, are also
-outside these theorems.
+$\mathtt{agrees}\ f$ has two halves: the messages of $f$ are the prover's
+(\texttt{agrees\_msgs}), and the opened entries are the committed words (\texttt{agrees\_cols}).
+The second half is where the Merkle tree enters, and \texttt{xmix\_compose\_merkle} proves it:
+it counts the challenge tuples at which the whole extracted verifier accepts some byte string
+(parser, transcript replay with any challenger, Merkle checks, back end), the messages agree, the
+roots are the Merkle roots of committed salted columns whose entries are the model's words, and no
+pair of SHA-256 inputs computed from the run is a collision (\texttt{ExecBind.v}). The bound is the
+same. \texttt{xdec\_compose\_merkle} does the same for decryption. Still outside: Fiat--Shamir as a
+random oracle, and the probability of a collision.
 \end{caution}
 
 \subsection{What is extracted, and what is trusted}
@@ -7856,11 +8475,13 @@ outside these theorems.
 \texttt{src/Extraction/*/Extraction.v} extract \texttt{xmix\_verify}, \texttt{xdec\_verify\_bytes} and the
 provers to OCaml. Integers become arbitrary-precision integers (Zarith); ten list functions
 (\texttt{map}, \texttt{app}, \texttt{seq}, \dots) and four natural-number operations are replaced by their
-OCaml counterparts for speed; SHA-256 is replaced by HACL*. The OCaml drivers in
+OCaml counterparts for speed; SHA-256 is replaced by HACL*, and the hash of serialised integers
+(\texttt{sha256\_ser}) by an OCaml function that serialises into HACL*'s input. The OCaml drivers in
 \texttt{src/Executable} read files and compute the code parameters. Proven: the back ends (soundness
 direction) and the provers' completeness (Section~\ref{sec:fm-prove}). Not proven and trusted: the
 parsers, the transcript replay and the Merkle checks (tested only), the drivers, the extraction
-mechanism, the OCaml compiler and Zarith, the replaced functions, and HACL*.
+mechanism, the OCaml compiler and Zarith, the replaced functions, the serialising hash function,
+and HACL*.
 
 %% =====================================================================================
 \section{Layer 10: the executable provers and their completeness}
@@ -7908,6 +8529,18 @@ $\mathit{fin}_k=\mle{T_k}(pt)+a_kZ(pt)$.
 \emph{Proof idea.} Each message is a polynomial of degree at most $d$ (by the closure rules of
 \texttt{PolyFun}) whose values at $0$ and $1$ sum to the claim; interpolation at the nodes recovers it
 (\texttt{interp\_step}), so the verifier's next claim is its value at $r$.
+
+\begin{example}[\texttt{xfold} at the real $q$]
+\begin{verbatim}
+Compute xfold [(3,0);(5,0);(7,0);(10,0)] (5,0).   (* = [(13,0); (22,0)] *)
+Compute xfold [(3,0);(5,0);(7,0);(10,0)] (0,1).   (* = [(3,2); (7,3)] *)
+\end{verbatim}
+Folding $T=(3,5,7,10)$ at $r_0=5$ gives $3+5(5-3)=13$ and $7+5(10-7)=22$. Modulo $17$ the second is
+$5$, the folded table of the sumcheck example. Modulo $q$ there is no reduction, so it stays $22$. At
+$r_0=t$ the table becomes $(3+2t,\ 7+3t)$. \texttt{mle\_fold} says
+$\mle{T'}(r_1)=\mle T(r_0,r_1)$; over $\Z_{17}$ the script checks $\mathtt{mle}\ 1\ (13,5)\ (11)=10$,
+the value of $\mle T(5,11)$ above.
+\end{example}
 
 \texttt{ExecProveSC.v} is an earlier, stand-alone sumcheck prover that sums over the cube directly,
 with its own completeness theorem \texttt{xsc\_complete}; no other file uses it.
@@ -8129,8 +8762,8 @@ theorem that supply it.
   (\texttt{OpenSound.v} $\leftarrow$ \texttt{batch\_count}, \texttt{c\_count}, \texttt{opening\_values} of
   \texttt{Opening.v} and \texttt{mat\_bad\_queries} of \texttt{MatQueries.v}) with the decoder of
   \texttt{RsDecode.v} and the proximity hypotheses.
-\item \textbf{The hypotheses that remain.} One proximity statement per code (for $\Delta=3$:
-  \texttt{rs\_prox\_affine} of \texttt{ReedSolomon.v}, which rests on the line lemma), the code
+\item \textbf{The hypotheses that remain.} For $\Delta=2$, one proximity statement per code (for
+  $\Delta=3$ it is proven: \texttt{rs\_prox\_affine} of \texttt{ReedSolomon.v}), the code
   parameters, and $\tau,N<q$.
 \end{enumerate}
 
@@ -8140,7 +8773,7 @@ theorem that supply it.
 discharged by \texttt{open\_sound\_claims} and \texttt{layout\_identityD} (\texttt{DecLayout.v}).
 \texttt{dec\_sound} splits into the range test and the ternary test (\texttt{soundZ} of \texttt{ZeroTest.v},
 the same chain as \texttt{soundC}) and the two compressions (\texttt{mle\_zero\_count}). The exact range
-statement is \texttt{range\_exact}. The secret product $u_i\cdot s$ becomes a linear claim through
+statement is \texttt{range\_exact}, and \texttt{range\_int} takes it to the integers. The secret product $u_i\cdot s$ becomes a linear claim through
 \texttt{nmul\_adjoint} (\texttt{Negacyclic.v}).
 
 \subsection{Zero knowledge, from the running code to the simulator}
@@ -8161,14 +8794,22 @@ For the shuffle proof three statements fit together.
   \texttt{ZkBlocks.v}) and \texttt{mix\_open\_zk} (\texttt{ZkOpenMix.v} $\leftarrow$ \texttt{open3\_zk} of
   \texttt{ZkJoin.v} $\leftarrow$ \texttt{rs\_hiding} of \texttt{ReedSolomon.v}), glued by \texttt{cv\_honest}.
 \end{enumerate}
+\begin{sloppypar}
 Together: for fixed challenges and salts, the field elements output by the extracted prover with
-uniform coins have the distribution of the simulator's output. The development states the three
-pieces separately; it does not contain one theorem that composes them. For the decryption proof
-the three pieces are \texttt{xdec\_prove\_refines} (\texttt{ExecZkDecM.v}), \texttt{dcoins\_onto},
-\texttt{ddecode\_shaped}, \texttt{dcoins\_back} (\texttt{ExecZkDecC.v}) and \texttt{dec\_zk}
-(\texttt{ZkDecJoin.v}). Two limits remain, as in the paper: the challenges are fixed, whereas the
+uniform coins have the distribution of the simulator's output. \texttt{xmix\_zk\_extracted}
+(\texttt{ExecZkCompose.v}) is this sentence as one theorem. The challenges are fixed by a table that
+answers every challenge by name (\texttt{gFt}, \texttt{gIt}), so every run has the table's challenges
+(\texttt{run\_chal}); over every list that enumerates the prover's coin records once each, the field
+elements of the proofs the extracted prover returns are a permutation of the simulated ones. For
+the decryption proof the three pieces are \texttt{xdec\_prove\_refines} (\texttt{ExecZkDecM.v}),
+\texttt{dcoins\_onto}, \texttt{ddecode\_shaped}, \texttt{dcoins\_back} (\texttt{ExecZkDecC.v}) and
+\texttt{dec\_zk} (\texttt{ZkDecJoin.v}), composed in \texttt{xdec\_zk\_extracted}
+(\texttt{ExecZkDecCompose.v}); its witness hypothesis is \texttt{dvalid}, the one of completeness,
+from which \texttt{dvalid\_witW} derives \texttt{is\_dec\_witness} on the witness tables, the
+hypothesis of \texttt{dec\_zk}. Two limits remain, as in the paper: the challenges are fixed, whereas the
 non-interactive prover derives them from the hash, and hashes, salts and Merkle paths are not
 modelled.
+\end{sloppypar}
 
 \subsection{The executable code}
 
@@ -8195,19 +8836,77 @@ soundness theorem with the relation of completeness and zero knowledge; for decr
 \item \texttt{./audit.sh} compiles \texttt{audit/Audit.v}, which runs \texttt{Print Assumptions} on $348$ main
   theorems, and fails unless every one is ``Closed under the global context''.
 \item \texttt{./run\_all.sh} runs the build, the audit and the tests of the extracted code.
-\item \texttt{skeleton/check.sh} compiles the statements of Sections~\ref{sec:m1} and~\ref{sec:m2}
+\item \texttt{skeleton/check.sh} compiles the statements and proofs of Sections~\ref{sec:m1} and~\ref{sec:m2}
   (Section~\ref{sec:m1-skel}) and of \texttt{skeleton/Background.v}, runs their test, and cuts all
   Rocq blocks of this tutorial again, including those of Parts I and II that quote \texttt{src/}. The
-  statements in \texttt{skeleton/} have no proofs and are not part of the audit.
+  statements in \texttt{skeleton/} are proven there and checked with \texttt{Print Assumptions} by
+  \texttt{check.sh}, but are not part of the audit.
 \end{itemize}
+
+\begin{example}[\texttt{Print Assumptions} on three theorems]
+The last lines of \texttt{formal\_examples.v} are
+\begin{verbatim}
+Print Assumptions logder_count.
+Print Assumptions mix_theorem_5_2_Fq2.
+Print Assumptions ExecComplete.xmix_complete.
+\end{verbatim}
+and Rocq answers ``Closed under the global context'' three times. The proximity lemma does not
+appear: it is a hypothesis in the statement of \texttt{mix\_theorem\_5\_2\_Fq2}, not an axiom.
+\texttt{audit/Audit.v} has $348$ such lines.
+\end{example}
 
 % =====================================================================================
 \section{Index of the files}
 \label{sec:fm-index}
 % =====================================================================================
 
-All $119$ files, in an order in which each file comes after every file it imports. ``Level'' is the
+All $114$ files, in an order in which each file comes after every file it imports. ``Level'' is the
 length of the longest chain of imports below the file. Line counts include comments.
+
+\begin{example}[Reading a level, and the numbers of the table]
+\emph{A level.} \texttt{LogDer.v} imports eight files of the development: \texttt{Counting.v}
+(level $0$) and the algebra chain up to \texttt{PolyRoots.v}. Its level is one more than the largest
+level among them. The longest chain below it is
+\begin{gather*}
+ \texttt{Hierarchy}\to\texttt{Monoid}\to\texttt{Group}\to\texttt{Ring}\\
+ \to\texttt{Integral\_domain}\to\texttt{Field}\to\texttt{PolyRoots}\to\texttt{LogDer},
+\end{gather*}
+with levels $0,1,\dots,7$, so \texttt{LogDer.v} has level $7$. \texttt{Counting.v}, at level $0$,
+does not lengthen it. In the same way \texttt{MixFinal.v} (Theorem~5.2) has level $18$: the chain
+continues through \texttt{Mle}, \texttt{Proximity}, \texttt{ReedSolomon}, \texttt{Opening},
+\texttt{EqBatch}, \texttt{MixIdentities}, \texttt{MixBridge}, \texttt{LayoutLemmas}, \texttt{RowLayout}
+and \texttt{MixLayout}.
+
+\emph{The longest chain} ends in \texttt{ExecZkDecCompose.v}, level $42$. It has $43$ files: the $17$ of the
+chain to \texttt{RowLayout} (levels $0$--$16$), then the executable verifier
+(\texttt{ExecSumcheck}, \dots, \texttt{ExecVerify}, levels $17$--$23$), the prover and its
+completeness (\texttt{ExecMerkle}, \dots, \texttt{ExecBackO}, $24$--$33$), and the zero-knowledge
+refinement (\texttt{ZkLayer}, \texttt{ExecZkTables}, \texttt{ExecZkMsgs}, \texttt{ExecZkMain}, and the
+four \texttt{ExecZkDec*} files, $34$--$41$), and \texttt{ExecZkDecCompose} ($42$). The levels go up by one along it: every file in the
+chain needs the one before it.
+
+\emph{Totals.} The script \texttt{docs/tutorial\_scripts/file\_index.py} reads the imports and line counts of
+\texttt{src/} and compares them with this table. It finds $114$ files with $38288$ lines:
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+directory & files & lines\\
+\midrule
+\texttt{Algebra} & 6 & 1055\\
+\texttt{Utility} & 4 & 3320\\
+\texttt{Crypto} & 54 & 14127\\
+\texttt{Examples} & 50 & 19786\\
+\midrule
+total & 114 & 38288\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every level, directory and import order in the table agrees with the files. Two line counts had
+drifted and are corrected: \texttt{Proximity.v} has $458$ lines and \texttt{ZkMixJoin.v} $611$.
+The general libraries (\texttt{Algebra}, \texttt{Utility}) are $4375$
+lines, under an eighth of the total, and of those the mix-net uses mainly \texttt{Hierarchy.v},
+\texttt{Field.v}, \texttt{Zpstar.v} and \texttt{Fermat.v}.
+\end{example}
 
 {\small
 \begin{longtable}{@{}rlp{0.12\textwidth}rp{0.42\textwidth}@{}}
@@ -8218,25 +8917,17 @@ level & file & directory & lines & content\\
 \bottomrule
 \endfoot
 0 & \texttt{Hierarchy.v} & Algebra & 302 & algebraic classes: monoid, group, ring, field, vector space\\
-0 & \texttt{Functions.v} & Utility & 502 & fast modular exponentiation\\
-0 & \texttt{Sha256.v} & Utility & 884 & SHA-256 definition and test vectors\\
-0 & \texttt{Util.v} & Utility & 2427 & vectors, finite indices, modular facts\\
-0 & \texttt{Prob.v} & Probability & 218 & rational weights (unused here)\\
-0 & \texttt{Counting.v} & Crypto & 385 & probability as counting; averaging\\
+0 & \texttt{Functions.v} & Utility & 197 & fast modular exponentiation\\
+0 & \texttt{Util.v} & Utility & 444 & vector helpers, nat arithmetic, modular facts\\
+0 & \texttt{Counting.v} & Crypto & 394 & probability as counting; averaging\\
 1 & \texttt{Monoid.v} & Algebra & 93 & monoid identities\\
-1 & \texttt{Product\_space.v} & Algebra & 83 & products of vector spaces (unused here)\\
-1 & \texttt{Vector\_product\_space.v} & Algebra & 231 & powers of vector spaces (unused here)\\
-1 & \texttt{Fermat.v} & Utility & 1780 & Fermat's little theorem\\
-1 & \texttt{Insert.v} & Utility & 159 & vector insertion (unused here)\\
-1 & \texttt{Distr.v} & Probability & 1723 & finite distributions (unused here)\\
+1 & \texttt{Fermat.v} & Utility & 1392 & Fermat's little theorem\\
 1 & \texttt{Card.v} & Crypto & 304 & counts of non-decidable events; composing layers\\
 2 & \texttt{Group.v} & Algebra & 173 & group identities\\
-2 & \texttt{Zpstar.v} & Utility & 1404 & the field $\mathbb{Z}_p$ (and $\mathbb{Z}_p^*$)\\
+2 & \texttt{Zpstar.v} & Utility & 1287 & the field $\mathbb{Z}_p$ (and $\mathbb{Z}_p^*$)\\
 3 & \texttt{Ring.v} & Algebra & 257 & ring identities; link to the \texttt{ring} tactic\\
-3 & \texttt{SchnorrOrder.v} & Utility & 173 & Schnorr group orders (unused here)\\
 4 & \texttt{Integral\_domain.v} & Algebra & 46 & integral domains\\
 5 & \texttt{Field.v} & Algebra & 184 & field facts; link to the \texttt{field} tactic\\
-6 & \texttt{Vector\_space.v} & Algebra & 127 & vector spaces (unused here)\\
 6 & \texttt{PolyRoots.v} & Crypto & 191 & polynomials; root bound\\
 7 & \texttt{LogDer.v} & Crypto & 621 & logarithmic-derivative lemma\\
 8 & \texttt{Mle.v} & Crypto & 176 & cube, multilinear extension, zero count\\
@@ -8244,15 +8935,15 @@ level & file & directory & lines & content\\
 8 & \texttt{PolyFun.v} & Crypto & 134 & degree of functions\\
 8 & \texttt{ConcreteField.v} & Examples & 262 & $q$ prime; $\mathrm{GF}(q^2)$\\
 9 & \texttt{Bgv.v} & Crypto & 121 & ciphertexts, projection, $\Rmix$\\
-9 & \texttt{CubeIndex.v} & Crypto & 203 & cube points and indices; linearity of mle\\
+9 & \texttt{CubeIndex.v} & Crypto & 216 & cube points and indices; linearity of mle\\
 9 & \texttt{MaskedExt.v} & Crypto & 131 & masked extensions and their degrees\\
 9 & \texttt{NttInverse.v} & Crypto & 238 & adjoint at the roots; inverse NTT\\
-9 & \texttt{Proximity.v} & Crypto & 453 & proximity and consistency lemmas\\
+9 & \texttt{Proximity.v} & Crypto & 584 & line lemma, proximity and consistency lemmas\\
 9 & \texttt{SlotAttack.v} & Crypto & 143 & the slot attack as a theorem\\
 9 & \texttt{Sumcheck.v} & Crypto & 144 & sumcheck verifier; one round\\
 10 & \texttt{Interp.v} & Crypto & 286 & values at nodes vs.\ coefficients\\
 10 & \texttt{MixMultiset.v} & Crypto & 177 & multiset step of the shuffle\\
-10 & \texttt{ReedSolomon.v} & Crypto & 195 & the row code; hiding\\
+10 & \texttt{ReedSolomon.v} & Crypto & 191 & the row code; hiding\\
 10 & \texttt{SumcheckMask.v} & Crypto & 122 & the sumcheck mask\\
 10 & \texttt{SumcheckSound.v} & Crypto & 147 & sumcheck soundness; round-by-round step\\
 10 & \texttt{ExecField.v} & Examples & 175 & executable field; \texttt{to\_F}\\
@@ -8282,18 +8973,18 @@ level & file & directory & lines & content\\
 15 & \texttt{OpenClaims.v} & Crypto & 154 & opening soundness for compiled claims\\
 15 & \texttt{ZkOpenTranscript.v} & Crypto & 242 & opening transcript, one matrix\\
 16 & \texttt{MixSound.v} & Crypto & 483 & shuffle sumcheck layer; \texttt{mix\_full}\\
-16 & \texttt{RowLayout.v} & Crypto & 323 & rows of the implementation\\
+16 & \texttt{RowLayout.v} & Crypto & 333 & rows of the implementation\\
 16 & \texttt{ZkDecLayer.v} & Crypto & 262 & decryption layer ZK\\
 16 & \texttt{ZkJoin.v} & Crypto & 546 & joining layers; subfield opening\\
 17 & \texttt{DecLayout.v} & Crypto & 475 & decryption claims and layout\\
 17 & \texttt{MixLayout.v} & Crypto & 300 & shuffle claims and layout\\
 17 & \texttt{MixAgree.v} & Crypto & 188 & acceptance depends only on the messages at the tuple\\
-17 & \texttt{MixRelation.v} & Crypto & 146 & \texttt{is\_witness} is \texttt{Rmix}\\
+17 & \texttt{MixRelation.v} & Crypto & 139 & \texttt{is\_witness} is \texttt{Rmix}\\
 17 & \texttt{ExecSumcheck.v} & Examples & 250 & executable sumcheck verifier\\
 18 & \texttt{DecAgree.v} & Crypto & 76 & the same for decryption\\
 18 & \texttt{DecRelation.v} & Crypto & 153 & \texttt{Rdec}; \texttt{is\_dec\_witness} is \texttt{Rdec}\\
-18 & \texttt{DecFinal.v} & Crypto & 371 & Theorem 7.1\\
-18 & \texttt{MixFinal.v} & Crypto & 468 & Theorem 5.2\\
+18 & \texttt{DecFinal.v} & Crypto & 390 & Theorem 7.1\\
+18 & \texttt{MixFinal.v} & Crypto & 487 & Theorem 5.2\\
 18 & \texttt{ExecClaims.v} & Examples & 175 & executable shuffle claims\\
 19 & \texttt{ConcreteInstance.v} & Examples & 43 & soundness at $\mathrm{GF}(q^2)$\\
 19 & \texttt{ExecOpen.v} & Examples & 412 & executable opening checks\\
@@ -8302,40 +8993,43 @@ level & file & directory & lines & content\\
 22 & \texttt{ExecDerive.v} & Examples & 297 & executable sumcheck layer\\
 23 & \texttt{ExecProveSC.v} & Examples & 120 & stand-alone sumcheck prover (unused)\\
 23 & \texttt{ExecVerify.v} & Examples & 401 & shuffle verifier\\
-24 & \texttt{ExecCompose.v} & Examples & 318 & shuffle verifier composed with Theorem 5.2\\
 24 & \texttt{ExecDec.v} & Examples & 544 & decryption verifier\\
 24 & \texttt{ExecMerkle.v} & Examples & 131 & Merkle trees\\
-25 & \texttt{ExecDecCompose.v} & Examples & 274 & decryption verifier composed with Theorem 7.1\\
 25 & \texttt{ExecProveBase.v} & Examples & 295 & prover pieces; folding sumcheck\\
 26 & \texttt{ExecDecProve.v} & Examples & 218 & decryption prover\\
-26 & \texttt{ExecRows.v} & Examples & 210 & tables in rows\\
+26 & \texttt{ExecRows.v} & Examples & 199 & tables in rows\\
 26 & \texttt{ExecSerial.v} & Examples & 205 & parser reads serialiser\\
+27 & \texttt{ExecBind.v} & Examples & 562 & Merkle binding; parser and front-end shapes\\
 27 & \texttt{ExecFold.v} & Examples & 673 & completeness of folding sumcheck\\
 27 & \texttt{ExecNtt.v} & Examples & 207 & NTT facts, prover side\\
+28 & \texttt{ExecCompose.v} & Examples & 460 & whole shuffle verifier composed with Theorem 5.2\\
 28 & \texttt{ExecFront.v} & Examples & 231 & front end accepts; challenger shapes\\
 28 & \texttt{ExecZkSC.v} & Examples & 375 & executable sumcheck = model messages\\
 29 & \texttt{ExecShape.v} & Examples & 327 & shape facts\\
 30 & \texttt{ExecProve.v} & Examples & 632 & shuffle prover\\
-31 & \texttt{ExecBack.v} & Examples & 527 & true sums for a witness\\
-32 & \texttt{ExecBackD.v} & Examples & 495 & verifier's sumcheck layer accepts\\
+31 & \texttt{ExecBack.v} & Examples & 522 & true sums for a witness\\
+32 & \texttt{ExecBackD.v} & Examples & 499 & verifier's sumcheck layer accepts\\
 33 & \texttt{ExecBackO.v} & Examples & 748 & opening checks accept\\
 34 & \texttt{ExecComplete.v} & Examples & 82 & completeness, shuffle\\
-34 & \texttt{ExecDecComplete.v} & Examples & 1620 & completeness, decryption\\
+34 & \texttt{ExecDecComplete.v} & Examples & 1668 & completeness, decryption\\
 34 & \texttt{ZkLayer.v} & Examples & 443 & shuffle layer ZK at $\mathrm{GF}(q^2)$\\
-34 & \texttt{ZkOpenMix.v} & Examples & 813 & shuffle opening ZK\\
-35 & \texttt{ExecDecRelation.v} & Examples & 154 & \texttt{dvalid} is \texttt{Rdec} at $\mathrm{GF}(q^2)$\\
+34 & \texttt{ZkOpenMix.v} & Examples & 816 & shuffle opening ZK\\
+35 & \texttt{ExecDecRelation.v} & Examples & 212 & \texttt{dvalid} is \texttt{Rdec} at $\mathrm{GF}(q^2)$\\
 35 & \texttt{ExecZkOpen.v} & Examples & 513 & executable opening = model\\
 35 & \texttt{ExecZkTables.v} & Examples & 211 & executable summands = model\\
-35 & \texttt{ZkDecOpen.v} & Examples & 470 & decryption opening ZK\\
-35 & \texttt{ZkMixJoin.v} & Examples & 604 & \texttt{mix\_zk}\\
+35 & \texttt{ZkDecOpen.v} & Examples & 451 & decryption opening ZK\\
+35 & \texttt{ZkMixJoin.v} & Examples & 611 & \texttt{mix\_zk}\\
+36 & \texttt{ExecDecCompose.v} & Examples & 409 & whole decryption verifier composed with Theorem 7.1\\
 36 & \texttt{ExecZkCoins.v} & Examples & 419 & shuffle coin correspondence\\
-36 & \texttt{ExecZkMsgs.v} & Examples & 239 & executable messages = model\\
-36 & \texttt{ZkDecJoin.v} & Examples & 724 & \texttt{dec\_zk}\\
-37 & \texttt{ExecZkMain.v} & Examples & 318 & shuffle prover refines model\\
-38 & \texttt{ExecZkDecL.v} & Examples & 418 & decryption layer refinement\\
+36 & \texttt{ExecZkMsgs.v} & Examples & 242 & executable messages = model\\
+36 & \texttt{ZkDecJoin.v} & Examples & 713 & \texttt{dec\_zk}\\
+37 & \texttt{ExecZkMain.v} & Examples & 335 & shuffle prover refines model\\
+38 & \texttt{ExecZkCompose.v} & Examples & 594 & shuffle ZK, one theorem\\
+38 & \texttt{ExecZkDecL.v} & Examples & 419 & decryption layer refinement\\
 39 & \texttt{ExecZkDecO.v} & Examples & 521 & decryption opening refinement\\
-40 & \texttt{ExecZkDecM.v} & Examples & 332 & decryption prover refines model\\
-41 & \texttt{ExecZkDecC.v} & Examples & 296 & decryption coin correspondence\\
+40 & \texttt{ExecZkDecM.v} & Examples & 338 & decryption prover refines model\\
+41 & \texttt{ExecZkDecC.v} & Examples & 290 & decryption coin correspondence\\
+42 & \texttt{ExecZkDecCompose.v} & Examples & 627 & decryption ZK, one theorem\\
 \end{longtable}}
 
 %% =====================================================================================
@@ -8389,6 +9083,58 @@ $\theta,\theta_1,\theta_2$ & compression challenges of the decryption proof\\
 \bottomrule
 \end{longtable}
 
+\begin{example}[One ballot through the symbols, modulo 17]
+The mini instance: $q=17$, $N=4$, $p=2$, $\tau=2$ (so $\ell=1$, $m=\ell+\log N=3$). The secret key
+is $s=1-X^2$ and $e=X-X^3$, and the public key is $a=(3,1,0,2)$, $b=as+pe=(3,5,14,16)$. Ballot $0$
+is $c_0=\bigl((2,5,12,4),(11,7,13,0)\bigr)$. Follow it through the table in order.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item $w_0=(r,e_1,e_2)=(X,\,-1+X^3,\,1-X^2)$, ternary, so
+  $\coeff(w_0)=(0,1,0,0\,|\,{-1},0,0,1\,|\,1,0,{-1},0)\in\Zq^{12}$.
+\item $\Mpk\coeff(w_0)=\coeff(\EncZ(w_0))=(13,3,1,2\,|\,3,3,3,14)$: for example $ar=aX=(-2,3,1,0)$ and
+  $pe_1=(-2,0,0,2)$ add to $(-4,3,1,2)=(13,3,1,2)$.
+\item $c_0+\EncZ(w_0)=\bigl((15,8,13,6),(14,10,16,14)\bigr)=\ch_1$. So output $1$ is input $0$:
+  $\sigma(1)=0$, and likewise $\sigma(0)=1$.
+\item With $\rho=(3,7,1,10\,|\,5,2,11,4)$: $\zpub_0=\ip{\rho}{\coeff(c_0)}=8+8=16$, and
+  $\rho'=\rho\Mpk=(7,2,1,12\,|\,6,14,2,3\,|\,10,4,5,8)$ gives $\ip{\rho'}{\coeff(w_0)}=2+14+5=21=4$.
+  So $z_0=16+4=20=3$, which is $\zh_1=\ip{\rho}{\coeff(\ch_1)}=4+16=20=3$ computed from the output
+  alone (Fact~\ref{fact:m1-adj}).
+\item With $\alpha=1$, $\beta=7$: $h_0=z_0+\beta\cdot0-\alpha=2$ and
+  $\hh_1=\zh_1+\beta\sigma_1-\alpha=3+0-1=2$, the same value; $u_0=\uh_1=1/2=9$.
+\item In $W_r$, coefficient $y$ of ballot $i$ sits at index $y+Ni$: $W_r=(0,1,0,0,\,{-1},0,0,0)$,
+  ballot $0$ first. These are tables on $m=3$ variables.
+\item In the commitment, a row holds $C$ data symbols and $\nq$ pads. With $C=2$, $\nq=1$: $k=3$,
+  $n=8$, $d=n-k+1=6$, and the radius $e=\lfloor5/\Delta\rfloor$ is $1$ for $\Delta=3$ and $2$ for
+  $\Delta=2$. The rate $k/n=3/8$ lies between the nominal $1/4$ and $1/2$.
+\end{enumerate}
+\end{example}
+
+\noindent The other symbols, at the same sizes. Each value was computed in the section named in the
+last column.
+\begin{longtable}{@{}p{0.2\textwidth}p{0.5\textwidth}p{0.22\textwidth}@{}}
+\toprule
+symbol & mini value & where\\\midrule\endhead
+$q$, $N$, $p$, $\tau$ & $17$, $4$, $2$, $2$ & \ref{sec:bgv}\\
+$\F$ & $\mathrm{GF}(17^2)=\Z_{17}[t]/(t^2-3)$, $|\F|=289$ (the paper: $q^2\approx2^{156.0}$) & \ref{sec:field}, \ref{sec:fm-concrete}\\
+$\sigma$ & $\sigma(0)=1$, $\sigma(1)=0$; as a tag table $s=(1,0)$ & \ref{sec:rerand}\\
+$z$, $\zpub$, $\zh$ & $(3,9)$, $(16,6)$, $(9,3)$ & \ref{sec:protocol}\\
+$h$, $\hh$; $u$, $\uh$ & $(2,15)$, $(15,2)$; $(9,8)$, $(8,9)$ & \ref{sec:protocol}\\
+$\mle T$, $\msk T$ & $T=(3,5,7,10)$: $\mle T(5,11)=10$; with $a_T=7$, $\msk T(5,11)=10+7\cdot7=8$ & \ref{sec:mle}, \ref{sec:fm-sumcheck}\\
+$\eq(t,x)$, $Z(x)$ & $\eq((5,11),(0,0))=(1-5)(1-11)=40=6$; the four values of $\eq((5,11),\cdot)$ sum to $1$; $Z(5,11)=5\cdot(-4)\cdot11\cdot(-10)=7$ & here; \ref{sec:fm-sumcheck}\\
+$\id(r)$ & $\ell=1$: $\id(r)=r_0$, the extension of the table $(0,1)$ & \ref{sec:logder}\\
+$t_c,k_i$; $r$ & $t_c=4$, $k=(2,5,3)$; $r=6$ (bare run, $\rho_A$ unused) & \ref{sec:protocol}\\
+$U,\hat U,s,H$ & $3$, $14$, $12$, $12$ & \ref{sec:protocol}\\
+$r_y$, $\mathit{cl}_B$ & $(9,13)$, $15$ & \ref{sec:protocol}\\
+$t_z,k^C_i$; $r_z$ & $(2,5,12)$, $(1,4,6)$; $(7,10,15)$ & \ref{sec:protocol}\\
+$G_A,G_B,G_C$ & $(0,0,0)$ in the bare run; the masks are switched on in Section~\ref{sec:zk} & \ref{sec:protocol}\\
+$C,k,n,d$; $e$ & $2,3,8,6$; $e=1$ ($\Delta=3$), $e=2$ ($\Delta=2$) & \ref{sec:rs}\\
+$\kappa,\mu,c,\gamma$ & $(3,5)$, $13$, $10$, $(2,7)$ & \ref{sec:opening}\\
+$m_v$, $m_{\mathsf{prox}}$, $\bar u_v$, $p$ & messages $(5,1\,|\,12)$, $(3,8\,|\,1)$; $\bar u=(5,14,2)$, $p=(1,6,0)$ & \ref{sec:opening}\\
+$\epsprox$ & over $\mathrm{GF}(17^2)$ with $n=8$: $(e+2)/|\F|=3/289$ ($\Delta=3$, $e=1$), $n/|\F|=8/289$ ($\Delta=2$) & here, from the formula above\\
+$B$, $\mathit{base}$, $\delta_d$ & $B=64$, $\mathit{base}=4$, $k=3$; $E=-5$ has digits $(3,2,1)$ & \ref{sec:dec}\\
+$\theta_1,\theta_2$ & $(5,11)$, $(3,12)$ & \ref{sec:dec}\\
+\bottomrule
+\end{longtable}
+
 %% =====================================================================================
 \section*{One-page summary}
 %% =====================================================================================
@@ -8409,11 +9155,52 @@ $\theta,\theta_1,\theta_2$ & compression challenges of the decryption proof\\
   batched opening settles the nine claims; size $O(\sqrt{\nq\tau N})$.
 \item Knowledge error $\approx2^{-128}$, statistical HVZK, Fiat--Shamir via round-by-round soundness (classical
   and quantum ROM), no lattice assumption in the proof.
-\item Extracted, verified code at 1024 ballots: 0.29\,s per ballot to prove, 17.6\,s to verify, 3.78\,MB.
+\item Extracted, verified code at 1024 ballots: 0.24\,s per ballot to prove, 9.3\,s to verify, 3.78\,MB.
 \item Machine-checked in Rocq (no axioms): soundness and zero knowledge of both proofs, completeness of both
   provers and their refinement of the zero-knowledge model (Part~\ref{part:formal}).
 \item The decryption proof uses the same tools plus an exact digit-based range proof for the flooding noise.
 \end{enumerate}
 \end{recap}
+
+\begin{example}[The ten points, one number each]
+The numbering follows the summary. Items 1--6 and 10 use the mini instance over $\Z_{17}$ ($N=4$, two
+ballots); items 7--9 are the paper's sizes. Every number is taken from the section in brackets.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{Slot swap} [\ref{sec:attack}, \texttt{SlotAttack.v}]. $f=(1,2,3,4)$, $g=(5,0,7,1)$ and
+  their slot-swapped versions $f'=(16,1,11,8)$, $g'=(7,1,16,14)$ satisfy
+  $(f-\alpha)(g-\alpha)=(f'-\alpha)(g'-\alpha)$ in $\Rq$ for every $\alpha$. Projected with
+  $\rho=(3,7,1,10)$ they become $\{9,15\}$ and $\{10,14\}$: different multisets.
+\item \emph{Linear relation} [\ref{sec:relations}]. $\coeff(\EncZ(w_0))=\Mpk\coeff(w_0)=(13,3,1,2\,|\,3,3,3,14)$
+  for $w_0=(X,-1+X^3,1-X^2)$. The side condition $w^3=w$ has exactly the roots $0,1,16$.
+\item \emph{Projection} [\ref{sec:projection}]. The two inputs project to $\zpub=(16,6)$ and the two
+  outputs to $\zh=(9,3)$, one field element per ciphertext. Two fixed distinct ciphertexts have a
+  non-zero difference $\delta$, and $\ip\rho\delta=0$ is one non-trivial linear equation in $\rho$:
+  it holds for a fraction $1/|\F|$ of the $\rho$.
+\item \emph{Logarithmic derivative} [\ref{sec:protocol}, \ref{sec:m1}, \ref{sec:fm-base}].
+  $\sum_i1/h_i=9+8=17=0$ and $\sum_j1/\hh_j=8+9=0$. The values of $u$ are $\uh$ in another order,
+  and the order is not sent. A wrong tag table passes for $720$ of the $17^3$ challenges
+  $(\alpha,c_1,c_2)$ of the enumeration in Part~\ref{part:formal}, under the bound $3\cdot17^2=867$.
+\item \emph{Three sumchecks} [\ref{sec:protocol}]. In the bare run they end at $r=6$, $r_y=(9,13)$
+  and $r_z=(7,10,15)$, with claims $U=3$, $\hat U=14$, $s=12$, $H=12$, $\mathit{cl}_B=15$ and
+  $\tilde w(r_z)=(4,14,13)$: values of committed tables at single points, left to the opening.
+\item \emph{Commitment and opening} [\ref{sec:opening}]. Two claims on two rows of length $3$, batched
+  with $\kappa=(3,5)$, are settled by $\mu=13$, one slot vector $\bar u=(5,14,2)$, one proximity vector
+  $p=(1,6,0)$ and one opened column $(1,5,16,12)$. The value check reads $1=13+10\cdot9$, which is
+  $103=1$ modulo $17$.
+\item \emph{Knowledge error} [\ref{sec:sound}]. At the benchmark parameters the bound is
+  $2^{-128.012}$ for $\Delta=3$ and $2^{-128.51}$ for $\Delta=2$. The query term dominates. For
+  $\Delta=3$ the other two terms are $2^{-142.97}$ (the sumcheck layer) and $2^{-139.0}$ (proximity),
+  so the total is $2^{-128.013}(1+2^{-11.0}+2^{-15.0})$.
+\item \emph{Measured} [\ref{sec:eval}]. $301.8$\,s for $1024$ ballots is $301.8/1024=0.295$\,s per
+  ballot, printed as $0.29$. The proof has $3780856$ bytes, which is $3.78$\,MB with MB $=10^6$
+  bytes, and the size model predicts it to the byte. At $16$ ballots it is $900504$ bytes, $0.90$\,MB.
+\item \emph{Machine-checked} [\ref{sec:fm-together}]. \texttt{audit/Audit.v} runs
+  \texttt{Print Assumptions} on $348$ theorems, and each prints ``Closed under the global context'';
+  for \texttt{mix\_theorem\_5\_2\_Fq2} the proximity lemma is a hypothesis of the statement, not an axiom.
+\item \emph{Range by digits} [\ref{sec:dec}]. Base $4$ with three digits, $B=64$: the noise
+  $E=-5$ is $27-32$ with $27=3+2\cdot4+1\cdot16$, digits $(3,2,1)$. An out-of-range digit $4$ gives
+  $4\cdot3\cdot2\cdot1=24\ne0$ in the range polynomial.
+\end{enumerate}
+\end{example}
 
 \end{document}

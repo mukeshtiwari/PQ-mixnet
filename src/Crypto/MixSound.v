@@ -44,26 +44,26 @@ Section MixSound.
     {Fdec : forall x y : F, {x = y} + {x <> y}}
     {Hf : @field F (@eq F) zero one opp add sub mul inv div}.
 
-  Local Notation nF := (@nF F zero one add).
-  Local Notation cube := (@cube F zero one).
-  Local Notation pt := (@pt F zero one).
-  Local Notation mstar := (@mstar F zero one add mul sub).
-  Local Notation tern := (@tern F zero one opp).
-  Local Notation proj := (@proj F zero add mul).
-  Local Notation rho_r := (@rho_r F add mul opp).
-  Local Notation rho_e1 := (@rho_e1 F mul).
-  Local Notation rho_e2 := (@rho_e2 F mul).
-  Local Notation point := (@point F).
-  Local Notation htab := (@htab F zero one add mul sub).
-  Local Notation is_shuffle := (@is_shuffle F zero one add).
-  Local Notation rrW := (@rrW F zero one add mul opp).
-  Local Notation sgf := (@sgf F zero one).
-  Local Notation AccA := (@AccA F zero one add mul sub Fdec).
-  Local Notation Good := (@Good F zero one add mul sub).
-  Local Notation AccB := (@AccB F zero one add mul sub inv Fdec).
-  Local Notation hstarB := (@hstarB F zero one add mul sub).
-  Local Notation AccC := (@AccC F zero one add mul sub Fdec).
-  Local Notation ctx := (@ctx F).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation pt := (@pt F zero one).
+  Local Abbreviation mstar := (@mstar F zero one add mul sub).
+  Local Abbreviation tern := (@tern F zero one opp).
+  Local Abbreviation proj := (@proj F zero add mul).
+  Local Abbreviation rho_r := (@rho_r F add mul opp).
+  Local Abbreviation rho_e1 := (@rho_e1 F mul).
+  Local Abbreviation rho_e2 := (@rho_e2 F mul).
+  Local Abbreviation point := (@point F).
+  Local Abbreviation htab := (@htab F zero one add mul sub).
+  Local Abbreviation is_shuffle := (@is_shuffle F zero one add).
+  Local Abbreviation rrW := (@rrW F zero one add mul opp).
+  Local Abbreviation sgf := (@sgf F zero one).
+  Local Abbreviation AccA := (@AccA F zero one add mul sub Fdec).
+  Local Abbreviation Good := (@Good F zero one add mul sub).
+  Local Abbreviation AccB := (@AccB F zero one add mul sub inv Fdec).
+  Local Abbreviation hstarB := (@hstarB F zero one add mul sub).
+  Local Abbreviation AccC := (@AccC F zero one add mul sub Fdec).
+  Local Abbreviation ctx := (@ctx F).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.
@@ -72,9 +72,9 @@ Section MixSound.
   Variables (a b : list F) (pp : F).
   Variables n1 ell : nat.
   Hypothesis Hell : (1 <= ell)%nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
 
   Hypothesis Hchar : forall k, (0 < k <= tau)%nat -> nF k <> zero.
   Hypothesis HN : nF N <> zero.
@@ -82,18 +82,18 @@ Section MixSound.
   (* statement and first message *)
   Variables cin cout : nat -> ctx.
   Variables W1 W2 W3 sg : list F -> F.
-  Local Notation rr := (rrW a b pp n1 ell cin W1 W2 W3).
+  Local Abbreviation rr := (rrW a b pp n1 ell cin W1 W2 W3).
 
   Hypothesis Hrr : forall i, (i < tau)%nat -> length (fst (rr i)) = N /\ length (snd (rr i)) = N.
   Hypothesis Hco : forall j, (j < tau)%nat -> length (fst (cout j)) = N /\ length (snd (cout j)) = N.
 
   (* challenge spaces *)
-  Local Notation C1 := (@C1 F lf N).
-  Local Notation C2 := (@C2 F lf ell).
-  Local Notation RA := (@RA F lf ell).
-  Local Notation RY := (all_lists lf n1).
-  Local Notation C4 := (@C4 F lf m).
-  Local Notation RZ := (@RZ F lf m).
+  Local Abbreviation C1 := (@C1 F lf N).
+  Local Abbreviation C2 := (@C2 F lf ell).
+  Local Abbreviation RA := (@RA F lf ell).
+  Local Abbreviation RY := (all_lists lf n1).
+  Local Abbreviation C4 := (@C4 F lf m).
+  Local Abbreviation RZ := (@RZ F lf m).
 
   Definition P3 : Type := (list F * ((list F * list F) * list F))%type.
   Definition P5 : Type := (P3 * (F * list F))%type.
@@ -351,15 +351,15 @@ Section MixSound.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation kk := (@kk F zero).
-  Local Notation sc_run := (@sc_run F zero one add mul Fdec).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation cube3 := (@cube3 F mul sub).
-  Local Notation idr := (@idr F zero one add mul).
-  Local Notation Zp := (@Zp F one mul sub).
-  Local Notation gB := (@gB F zero one add mul sub).
+  Local Abbreviation kk := (@kk F zero).
+  Local Abbreviation sc_run := (@sc_run F zero one add mul Fdec).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation cube3 := (@cube3 F mul sub).
+  Local Abbreviation idr := (@idr F zero one add mul).
+  Local Abbreviation Zp := (@Zp F one mul sub).
+  Local Abbreviation gB := (@gB F zero one add mul sub).
 
   (* a full tuple of sumcheck-layer challenges, and its components *)
   Definition Wm : Type := (P5 * ((list F * list F) * list F))%type.

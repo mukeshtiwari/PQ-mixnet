@@ -32,12 +32,12 @@ Section Bgv.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation nmul := (@nmul F zero add mul opp).
-  Local Notation nadj := (@nadj F add mul opp).
-  Local Notation mul_nonzero := (@mul_nonzero F zero one add mul sub div opp inv Hf).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation nmul := (@nmul F zero add mul opp).
+  Local Abbreviation nadj := (@nadj F add mul opp).
+  Local Abbreviation mul_nonzero := (@mul_nonzero F zero one add mul sub div opp inv Hf).
 
   (* public key (a, b) and plaintext modulus p *)
   Variables (a b : list F) (p : F).

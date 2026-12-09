@@ -43,14 +43,14 @@ Section Sumcheck.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation pz := (@pzero F zero).
-  Local Notation cube := (@cube F zero one).
-  Local Notation feqb := (@feqb F Fdec).
-  Local Notation feqb_true := (@feqb_true F Fdec).
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation pz := (@pzero F zero).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation feqb := (@feqb F Fdec).
+  Local Abbreviation feqb_true := (@feqb_true F Fdec).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
 
   Variable g : list F -> F.
 

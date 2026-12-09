@@ -33,10 +33,10 @@ Import ListNotations.
 
 Add Field fieldF2zdm : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation nF := (@nF Fq2 fzero fone fadd).
-Local Notation evalF := (@PolyRoots.eval Fq2 fzero fadd fmul).
-Local Notation encM := ExecZkMain.encM.
+Local Abbreviation F := Fq2.
+Local Abbreviation nF := (@nF Fq2 fzero fone fadd).
+Local Abbreviation evalF := (@PolyRoots.eval Fq2 fzero fadd fmul).
+Local Abbreviation encM := ExecZkMain.encM.
 
 Lemma dGX_eq : forall n1 ell base, dGX n1 ell base = map (degZ (n1 + ell) base) (seq 0 (n1 + ell)).
 Proof. intros n1 ell base. unfold dGX, degZ. apply map_ext. intro i. destruct (Nat.eqb (S i) (n1 + ell)); lia. Qed.
@@ -100,15 +100,21 @@ Section Main.
   Variables (a b : list Z) (us ts : list (list Z)).
   Variables (s e : list Z) (E : list (list Z)).
   Variable k0 : dcoins.
+  (* the challenger: any one with the shape facts of get_F and get_I (get_F_shape, ExecZkMain.get_I_range) *)
+  Variable gF : chal -> bytes -> nat -> option (list xf * chal).
+  Variable gI : chal -> bytes -> nat -> Z -> option (list Z * chal).
+  Hypothesis HgF : forall ch nm n r ch', gF ch nm n = Some (r, ch') -> List.length r = n /\ Forall reduced r.
+  Hypothesis HgI : forall ch nm nq d r ch', gI ch nm nq (Z.of_nat (2 ^ d)) = Some (r, ch') ->
+    Forall (fun j => (j < 2 ^ d)%nat) (map Z.to_nat r).
   Variables (avs : list F) (aG aT : F) (csG csT : list (list F)).
   Variables (pB pS : list (list Zq)) (mB : list (list F)) (qB : list F) (mS : list (list F)) (qS : list F).
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation rw := (rwX n1 ell lo1).
-  Local Notation SO := (SOX n1 ell lo1 kd).
-  Local Notation dG := (dGX n1 ell base).
-  Local Notation dT := (dTX n1).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation rw := (rwX n1 ell lo1).
+  Local Abbreviation SO := (SOX n1 ell lo1 kd).
+  Local Abbreviation dG := (dGX n1 ell base).
+  Local Abbreviation dT := (dTX n1).
 
   Hypothesis Hp : dpok n1 ell lo1 lo2 kd base kB nB nqB kS nS nqS.
   Hypothesis Hk0 : dcok n1 ell lo1 lo2 kd base nB nqB nS nqS k0.
@@ -124,10 +130,10 @@ Section Main.
   Hypothesis HcT : @shaped F dT csT.
   Hypothesis Hsh : shapedD n1 ell lo1 kd kB nqB kS nqS pB pS mB qB mS qS.
 
-  Local Notation xL := (avs, ((aG, csG), (aT, csT))).
-  Local Notation km := (kmOf xL).
-  Local Notation kc := (dkz lo1 lo2 k0 km pB pS mB qB mS qS).
-  Local Notation restL := ((aG :: List.concat csG) ++ (aT :: List.concat csT)).
+  Local Abbreviation xL := (avs, ((aG, csG), (aT, csT))).
+  Local Abbreviation km := (kmOf xL).
+  Local Abbreviation kc := (dkz lo1 lo2 k0 km pB pS mB qB mS qS).
+  Local Abbreviation restL := ((aG :: List.concat csG) ++ (aT :: List.concat csT)).
 
   Lemma km_lenD : List.length km = n_maskD n1 ell kd base.
   Proof using Havs HcG HcT.
@@ -161,7 +167,7 @@ Section Main.
     rewrite <-(app_nil_r (aT :: List.concat csT)). apply mask_ofD_flat. exact HcT.
   Qed.
 
-  Local Notation dptransx := (dptrans n1 ell lo1 lo2 kd base nB nqB nS nqS omB omS tag pplain off a b us ts s e E kc).
+  Local Abbreviation dptransx := (dptransG n1 ell lo1 lo2 kd base nB nqB nS nqS omB omS pplain off a us s e E kc gF gI).
 
   (* the lengths of the challenges of a run *)
   Lemma T_shapeD : forall P T, dptransx P T ->
@@ -174,11 +180,11 @@ Section Main.
     /\ (forall j, In j (map Z.to_nat (dt_JS T)) -> (j < nS)%nat).
   Proof.
     intros P T hT.
-    destruct hT as (_ & hdr & _ & _ & (c0G & c1G & eG) & (c0T & c1T & eT) & _).
-    unfold ddrawn in hdr. cbv zeta in hdr.
+    destruct hT as (_ & hdr & _ & _ & (c0G & c1G & eG) & (c0T & c1T & eT)).
+    unfold ddrawnG in hdr. cbv zeta in hdr.
     destruct hdr as (dth & dth1 & dth2 & dtz & dkG & drG & dtt & dkT & drT & dkp & _ & dgB & dgS & dJB & dJS).
-    assert (gl : forall nm n x, (exists c c', get_F c (sb nm) n = Some (x, c')) -> List.length x = n)
-      by (intros nm n x (c & c' & h); exact (proj1 (get_F_shape _ _ _ _ _ h))).
+    assert (gl : forall nm n x, (exists c c', gF c (sb nm) n = Some (x, c')) -> List.length x = n)
+      by (intros nm n x (c & c' & h); exact (proj1 (HgF _ _ _ _ _ h))).
     pose proof Hp as (_ & _ & hnB & _ & hnS & _).
     split; [exact (gl _ _ _ dth) |]. split; [exact (gl _ _ _ dth1) |]. split; [exact (gl _ _ _ dth2) |].
     split; [exact (gl _ _ _ dtz) |]. split; [exact (gl _ _ _ dkG) |]. split; [exact (gl _ _ _ drG) |].
@@ -187,14 +193,14 @@ Section Main.
     split; [rewrite (ExecZkSC.sc_loop_ptlen _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ eT); cbn; apply dTX_len |].
     split; [exact (gl _ _ _ dkp) |]. split; [exact (gl _ _ _ dgB) |]. split; [exact (gl _ _ _ dgS) |].
     split; apply Forall_forall.
-    - exact (drawn_indices _ _ _ _ _ hnB dJB).
-    - exact (drawn_indices _ _ _ _ _ hnS dJS).
+    - destruct dJB as (c & c' & h). rewrite hnB in h |- *. exact (HgI _ _ _ _ _ _ h).
+    - destruct dJS as (c & c' & h). rewrite hnS in h |- *. exact (HgI _ _ _ _ _ _ h).
   Qed.
 
-  Local Notation dtsWx := (dtsW n1 ell lo1 lo2 kd base off s e E).
-  Local Notation stabWx := (stabW n1 ell lo1 lo2 kd base off s e E).
-  Local Notation etabWx := (etabW n1 ell lo1 lo2 kd base off s e E).
-  Local Notation VL := (fun T => @honDL Fq2 fzero fone fadd fmul fsub fopp finv n1 ell base dtsWx stabWx etabWx
+  Local Abbreviation dtsWx := (dtsW n1 ell lo1 lo2 kd base off s e E).
+  Local Abbreviation stabWx := (stabW n1 ell lo1 lo2 kd base off s e E).
+  Local Abbreviation etabWx := (etabW n1 ell lo1 lo2 kd base off s e E).
+  Local Abbreviation VL := (fun T => @honDL Fq2 fzero fone fadd fmul fsub fopp finv n1 ell base dtsWx stabWx etabWx
                                    (map to_F (dt_tz T)) (map to_F (dt_kG T)) (map to_F (dt_rz T))
                                    (map to_F (dt_tt T)) (map to_F (dt_kT T)) (map to_F (dt_rt T))
                                    (to_F (nth 0 (dt_rhoG T) xzero)) (to_F (nth 0 (dt_rhoT T) xzero)) xL).
@@ -211,14 +217,14 @@ Section Main.
   Proof.
     intros P T hT.
     destruct (T_shapeD P T hT) as (hth & hth1 & hth2 & htz & hkG & hrG & htt & hkT & hrT & hrz & hrt & _).
-    pose proof hT as (eP & _ & _ & _ & (c0G & c1G & eG) & (c0T & c1T & eT) & _).
+    pose proof hT as (eP & _ & _ & _ & (c0G & c1G & eG) & (c0T & c1T & eT)).
     pose proof Hkc as hkc.
-    pose proof (evals_runD n1 ell lo1 lo2 kd base kB nB nqB kS nS nqS off s e E kc Hp hkc Hw Hn1 HbaseQ Hdmax
+    pose proof (evals_runD n1 ell lo1 lo2 kd base kB nB nqB kS nS nqS off s e E kc gF Hp hkc Hw Hn1 HbaseQ Hdmax
                   _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ Hts Hte htz hkG hrG htt hkT hrT eG eT) as hev.
     pose proof (G_runD n1 ell kd base kc Hn1 HbaseQ) as hG.
-    pose proof (fun i => msgsG_run n1 ell lo1 lo2 kd base nB nqB nS nqS off s e E kc hkc Hw Hn1 HbaseQ
+    pose proof (fun i => msgsG_run n1 ell lo1 lo2 kd base nB nqB nS nqS off s e E kc gF hkc Hw Hn1 HbaseQ
                            _ _ _ _ _ _ _ _ htz hkG eG i) as hmG.
-    pose proof (fun i => msgsT_run n1 ell lo1 lo2 kd base nB nqB nS nqS off s e E kc hkc Hw Hn1 HbaseQ
+    pose proof (fun i => msgsT_run n1 ell lo1 lo2 kd base nB nqB nS nqS off s e E kc gF hkc Hw Hn1 HbaseQ
                            _ _ _ _ _ _ _ _ htt hkT eT i) as hmT.
     pose proof (ExecZkSC.sc_loop_prefix _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ eG) as [_ lG].
     pose proof (ExecZkSC.sc_loop_prefix _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ eT) as [_ lT].
@@ -241,17 +247,17 @@ Section Main.
         apply map_ext. intro c. f_equal. unfold hmsg. rewrite pfT_app by (rewrite dtsW_len, Havs; lia). reflexivity.
   Qed.
 
-  Local Notation yO := (pB, pS, ((mB, qB), (mS, qS))).
-  Local Notation hon2Dx := (fun T => hon2D n1 ell lo1 lo2 kd base (zq_of omB) (zq_of omS) (dBr lo1 kd base off E)
+  Local Abbreviation yO := (pB, pS, ((mB, qB), (mS, qS))).
+  Local Abbreviation hon2Dx := (fun T => hon2D n1 ell lo1 lo2 kd base (zq_of omB) (zq_of omS) (dBr lo1 kd base off E)
                                        (sRowZ lo2 s) (eRowZ lo2 e) (map to_F (aDX a)) (to_F (bx pplain))
                                        (fun i => map to_F (nth i (usX us) []))
                                        (map to_F (dt_th T)) (map to_F (dt_th1 T)) (map to_F (dt_th2 T))
                                        (map to_F (dt_rz T)) (map to_F (dt_rt T)) (map to_F (dt_kp T))
                                        (to_F (nth 0 (dt_cl T) xzero)) (map to_F (dt_gB T)) (map to_F (dt_gS T))
                                        (dt_JB T) (dt_JS T) xL).
-  Local Notation XeP := (fun P T i j => to_F (dXe (dfmk n1 ell lo1 kd P T) i j)).
-  Local Notation JBn := (fun T => map Z.to_nat (dt_JB T)).
-  Local Notation JSn := (fun T => map Z.to_nat (dt_JS T)).
+  Local Abbreviation XeP := (fun P T i j => to_F (dXe (dfmk n1 ell lo1 kd P T) i j)).
+  Local Abbreviation JBn := (fun T => map Z.to_nat (dt_JB T)).
+  Local Abbreviation JSn := (fun T => map Z.to_nat (dt_JS T)).
 
   (* the opening: mu, slot vectors, proximity vectors, opened columns *)
   Theorem open_refinesD : forall P T, dptransx P T ->

@@ -38,11 +38,11 @@ Section MixMultiset.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation nF := (@nF F zero one add).
-  Local Notation proj := (@proj F zero add mul).
-  Local Notation ctx := (@ctx F).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation proj := (@proj F zero add mul).
+  Local Abbreviation ctx := (@ctx F).
 
   Definition form (c : ctx) (tag : F) : list F := opp one :: (fst c ++ snd c ++ [tag]).
 

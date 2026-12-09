@@ -27,15 +27,26 @@
 
    the bound of Theorem 5.2.
 
-   Still outside: the parser, the Fiat-Shamir transcript and the Merkle
-   paths (xmix_front), which produce the record; and the binding of the
-   Merkle commitment, which is what makes the opened entries those of one
-   committed matrix (the hypothesis on fXe in agrees). *)
+   Theorem xmix_compose_merkle: the same bound for the challenge tuples at
+   which the whole extracted verifier accepts (parser on a byte string,
+   transcript replay with any challenger gF, gI, Merkle checks, back end),
+   the messages agree with the prover (agrees_msgs), the three roots are
+   the Merkle roots of committed salted columns whose entries define
+   Xfix and Xlate, and no pair of SHA-256 inputs computed from the run
+   (runpairs) is a collision. The hypothesis on fXe (agrees_cols) is then
+   proven (cols_from_merkle, with ExecBind.v).
+
+   Proximity (HproxB, HproxS): proven in regime Delta = 3 (pn = e + 2,
+   3 e < n - k + 1), assumed in regime Delta = 2.
+
+   Still outside: Fiat-Shamir (the challenger is arbitrary, so the
+   challenges are not tied to the hash of the transcript), and the
+   probability that a run hits a SHA-256 collision. *)
 
 From Stdlib Require Import Utf8 ZArith List Lia Bool PeanoNat Arith.
 From Algebra Require Import Hierarchy Group Monoid Field Integral_domain Ring.
 From Crypto Require Import Counting Card LogDer Mle Negacyclic Bgv Proximity ReedSolomon Opening MatQueries OpenSound SlotKinds OpenClaims Sumcheck SumcheckSound CubeIndex MixMultiset MixSummands MixSound RowLayout MixLayout MixFinal MixAgree.
-From Examples Require Import ConcreteField ExecField ExecSumcheck ExecHash ExecClaims ExecOpen ExecPublic ExecDerive ExecVerify.
+From Examples Require Import ConcreteField ExecField ExecSumcheck ExecHash ExecClaims ExecOpen ExecPublic ExecDerive ExecVerify ExecBind.
 Import ListNotations.
 Local Open Scope list_scope.
 
@@ -47,12 +58,12 @@ Section Compose.
   Variable pplain : Z.
   Variables (a b : list Z) (cin cout : list (list Z * list Z)).
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation SO := (SOE n1 ell lo1).
-  Local Notation rw := (MixLayout.rw n1 ell lo1).
-  Local Notation rs := (MixLayout.rs ell lo2).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation SO := (SOE n1 ell lo1).
+  Local Abbreviation rw := (MixLayout.rw n1 ell lo1).
+  Local Abbreviation rs := (MixLayout.rs ell lo2).
 
   (* the statement and the verifier's tables at GF(q^2) *)
   Definition aF : list Fq2 := map to_F (aX a).
@@ -60,13 +71,13 @@ Section Compose.
   Definition ppF : Fq2 := to_F (bx pplain).
   Definition cinM : nat -> @ctx Fq2 := cinF (cinX cin).
   Definition coutM : nat -> @ctx Fq2 := coutF (cinX cout).
-  Local Notation zpT := (@ExecPublic.zpT n1 ell cinM).
-  Local Notation zhT := (@ExecPublic.zhT n1 ell coutM).
-  Local Notation alT := ExecPublic.alT.
-  Local Notation beT := (@ExecPublic.beT n1).
-  Local Notation rp1T := (ExecPublic.rp1T aF bF n1).
-  Local Notation rp2T := (ExecPublic.rp2T ppF n1).
-  Local Notation rp3T := (ExecPublic.rp3T ppF n1).
+  Local Abbreviation zpT := (@ExecPublic.zpT n1 ell cinM).
+  Local Abbreviation zhT := (@ExecPublic.zhT n1 ell coutM).
+  Local Abbreviation alT := ExecPublic.alT.
+  Local Abbreviation beT := (@ExecPublic.beT n1).
+  Local Abbreviation rp1T := (ExecPublic.rp1T aF bF n1).
+  Local Abbreviation rp2T := (ExecPublic.rp2T ppF n1).
+  Local Abbreviation rp3T := (ExecPublic.rp3T ppF n1).
 
   (* the prover of the model *)
   Variable Xfix : nat -> nat -> Fq2.
@@ -81,7 +92,7 @@ Section Compose.
   Variable ubO : @Wm Fq2 -> list Fq2 -> @cgT Fq2 -> nat -> list Fq2.
   Variables pvBO pvSO : @Wm Fq2 -> list Fq2 -> @cgT Fq2 -> list Fq2.
 
-  Local Notation Xc := (@Xc Fq2 ell lo2 SO Xfix Xlate).
+  Local Abbreviation Xc := (@Xc Fq2 ell lo2 SO Xfix Xlate).
 
   (* the challenge tuple of a record *)
   Definition wOf (f : front) : @Wm Fq2 :=
@@ -96,8 +107,8 @@ Section Compose.
     stratB2 (cinX cin) (fru f) (frv f) (fal f) (fbe f) (frA f) (frhoB f) (fry f) (fGB f) (fHd f) (fmB f).
   Definition recC (f : front) := stratC2 (fkC f) (frz f) (fGC f) (fmC f).
 
-  (* the record is the transcript of the prover at its challenge tuple *)
-  Definition agrees (f : front) : Prop :=
+  (* the record is the transcript of the prover at its challenge tuple: the messages ... *)
+  Definition agrees_msgs (f : front) : Prop :=
     let w := wOf f in
     (GA (w1 w) = to_F (fGA f) /\ GB (w1 w) = to_F (fGB f) /\ GC (w1 w) = to_F (fGC f)) /\
     (forall k, (k < length (wA w))%nat ->
@@ -112,18 +123,24 @@ Section Compose.
      wz3 (fst w) (w4 w) (wZ w) = to_F (fw3 f)) /\
     (muO w (kpOf f) = to_F (fmu f) /\
      pvBO w (kpOf f) (cgOf f) = map to_F (fpvB f) /\ pvSO w (kpOf f) (cgOf f) = map to_F (fpvS f) /\
-     forall v, In v [1; 2; 3; 4]%nat -> ubO w (kpOf f) (cgOf f) v = map to_F (fub f v)) /\
+     forall v, In v [1; 2; 3; 4]%nat -> ubO w (kpOf f) (cgOf f) v = map to_F (fub f v)).
+
+  (* ... and the opened entries are the committed words on the queried columns *)
+  Definition agrees_cols (f : front) : Prop :=
+    let w := wOf f in
     (forall i j, (i < SO)%nat -> In j (fJB f) -> Xc (w1 w) i j = to_F (fXe f i j)) /\
     (forall i j, (SO <= i)%nat -> In j (fJS f) -> Xc (w1 w) i j = to_F (fXe f i j)).
 
-  Local Notation back := (xmix_back n1 ell lo1 lo2 kB nB kS nS omB omS pplain a b cin cout).
+  Definition agrees (f : front) : Prop := agrees_msgs f /\ agrees_cols f.
 
-  Local Notation AccOwM :=
+  Local Abbreviation back := (xmix_back n1 ell lo1 lo2 kB nB kS nS omB omS pplain a b cin cout).
+
+  Local Abbreviation AccOwM :=
     (@AccOw Fq2 fzero fone fadd fmul fsub finv Fq2_dec n1 ell ftg lo1 lo2 SO (to_F (bx omB)) (to_F (bx omS)) kB kS
             Xfix Xlate rp1T rp2T rp3T zpT zhT alT beT GA GB GC stratA eU eUh eS eH stratB stratC wz1 wz2 wz3
             muO ubO pvBO pvSO).
 
-  Local Notation RealAccM :=
+  Local Abbreviation RealAccM :=
     (@RealAcc Fq2 fzero fone fadd fmul fsub Fq2_dec ell zpT alT beT GA GB GC stratA eH stratB stratC
               (@OT Fq2) AccOwM).
 
@@ -143,8 +160,8 @@ Section Compose.
     unfold lengths_ok in hl. repeat rewrite andb_true_iff in hl.
     destruct hl as (((((((hr & hy) & hz) & hu) & hv) & ha0) & ha) & hb).
     apply Nat.eqb_eq in hr, hy, hz, hu, hv, ha, hb.
-    destruct hag as ((gA & gB & gC) & sA & sB & sC & (aU & aUh & aS & aH) & (z1 & z2 & z3)
-                     & (amu & apB & apS & aub) & aXB & aXS).
+    destruct hag as (((gA & gB & gC) & sA & sB & sC & (aU & aUh & aS & aH) & (z1 & z2 & z3)
+                      & (amu & apB & apS & aub)) & aXB & aXS).
     cbv zeta in gA, gB, gC, sA, sB, sC, aU, aUh, aS, aH, z1, z2, z3, amu, apB, apS, aub, aXB, aXS.
     assert (lA : length (wA (wOf f)) = ell) by (cbn; rewrite length_map; exact hr).
     assert (lY : length (wY (wOf f)) = n1) by (cbn; rewrite length_map; exact hy).
@@ -240,8 +257,8 @@ Section Compose.
   Hypothesis Hcout : length cout = tau /\ forall c, In c cout -> length (fst c) = N /\ length (snd c) = N.
 
   (* the two row codes *)
-  Local Notation omBF := (to_F (bx omB)).
-  Local Notation omSF := (to_F (bx omS)).
+  Local Abbreviation omBF := (to_F (bx omB)).
+  Local Abbreviation omSF := (to_F (bx omS)).
   Hypothesis HkB : (kB <= nB)%nat.
   Hypothesis HkS : (kS <= nS)%nat.
   Hypothesis HnodesB : forall i j, (i < nB)%nat -> (j < nB)%nat ->
@@ -250,21 +267,27 @@ Section Compose.
     @pw Fq2 fone fmul omSF i = @pw Fq2 fone fmul omSF j -> i = j.
   Hypothesis HeB : (2 * eb < nB - kB + 1)%nat.
   Hypothesis HeS : (2 * es < nS - kS + 1)%nat.
-  Local Notation codeB := (@rs_code Fq2 fzero fone fadd fmul omBF nB kB).
-  Local Notation codeS := (@rs_code Fq2 fzero fone fadd fmul omSF nS kS).
-  Local Notation piF := (@pi Fq2 fzero fadd fmul).
-  Hypothesis ProxB : forall (mw : nat -> Fq2) (rows : list (nat -> Fq2)) (cl : list Fq2 -> bool),
-    (forall g, cl g = true -> close nB eb codeB (piF mw rows g)) ->
-    (pnb * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
-    exists (E : list nat) (cm : nat -> Fq2) (cs : list (nat -> Fq2)),
-      (length E <= eb)%nat /\ codeB cm /\ agree_out nB E mw cm /\
-      Forall2 (fun r c => codeB c /\ agree_out nB E r c) rows cs.
-  Hypothesis ProxS : forall (mw : nat -> Fq2) (rows : list (nat -> Fq2)) (cl : list Fq2 -> bool),
-    (forall g, cl g = true -> close nS es codeS (piF mw rows g)) ->
-    (pns * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
-    exists (E : list nat) (cm : nat -> Fq2) (cs : list (nat -> Fq2)),
-      (length E <= es)%nat /\ codeS cm /\ agree_out nS E mw cm /\
-      Forall2 (fun r c => codeS c /\ agree_out nS E r c) rows cs.
+  Local Abbreviation codeB := (@rs_code Fq2 fzero fone fadd fmul omBF nB kB).
+  Local Abbreviation codeS := (@rs_code Fq2 fzero fone fadd fmul omSF nS kS).
+  Local Abbreviation piF := (@pi Fq2 fzero fadd fmul).
+  (* Lemma 4.2 for the big matrix. In regime Delta = 3 (pnb = eb + 2 and 3 eb < nB - kB + 1) it is
+     proven (rs_prox_affine); otherwise (Delta = 2) it is the cited proximity gap, assumed. *)
+  Hypothesis HproxB : (pnb = (eb + 2)%nat /\ (3 * eb < nB - kB + 1)%nat /\ (eb + 1 < length lf)%nat) \/
+    (forall (mw : nat -> Fq2) (rows : list (nat -> Fq2)) (cl : list Fq2 -> bool),
+      (forall g, cl g = true -> close nB eb codeB (piF mw rows g)) ->
+      (pnb * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
+      exists (E : list nat) (cm : nat -> Fq2) (cs : list (nat -> Fq2)),
+        (length E <= eb)%nat /\ codeB cm /\ agree_out nB E mw cm /\
+        Forall2 (fun r c => codeB c /\ agree_out nB E r c) rows cs).
+  (* Lemma 4.2 for the small matrix. In regime Delta = 3 (pns = es + 2 and 3 es < nS - kS + 1) it is
+     proven (rs_prox_affine); otherwise (Delta = 2) it is the cited proximity gap, assumed. *)
+  Hypothesis HproxS : (pns = (es + 2)%nat /\ (3 * es < nS - kS + 1)%nat /\ (es + 1 < length lf)%nat) \/
+    (forall (mw : nat -> Fq2) (rows : list (nat -> Fq2)) (cl : list Fq2 -> bool),
+      (forall g, cl g = true -> close nS es codeS (piF mw rows g)) ->
+      (pns * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
+      exists (E : list nat) (cm : nat -> Fq2) (cs : list (nat -> Fq2)),
+        (length E <= es)%nat /\ codeS cm /\ agree_out nS E mw cm /\
+        Forall2 (fun r c => codeS c /\ agree_out nS E r c) rows cs).
 
   (* the degree bounds on the prover's round polynomials *)
   Hypothesis HmsgA : forall c1 c2 pre, (length (stratA c1 c2 pre) <= S (@degA ell (length pre)))%nat.
@@ -272,10 +295,10 @@ Section Compose.
   Hypothesis HmsgC : forall p c4 pre, (length (stratC p c4 pre) <= S (@degC m (length pre)))%nat.
 
   (* the tables extracted from the words committed in the first round *)
-  Local Notation W1x := (@MixFinal.W1 Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell lo1 lo2 SO omBF omSF nB kB eb nS kS es Xfix Xlate).
-  Local Notation W2x := (@MixFinal.W2 Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell lo1 lo2 SO omBF omSF nB kB eb nS kS es Xfix Xlate).
-  Local Notation W3x := (@MixFinal.W3 Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell lo1 lo2 SO omBF omSF nB kB eb nS kS es Xfix Xlate).
-  Local Notation sgx := (@MixFinal.sg Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell lo1 lo2 SO omBF omSF nB kB eb nS kS es Xfix Xlate).
+  Local Abbreviation W1x := (@MixFinal.W1 Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell lo1 lo2 SO omBF omSF nB kB eb nS kS es Xfix Xlate).
+  Local Abbreviation W2x := (@MixFinal.W2 Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell lo1 lo2 SO omBF omSF nB kB eb nS kS es Xfix Xlate).
+  Local Abbreviation W3x := (@MixFinal.W3 Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell lo1 lo2 SO omBF omSF nB kB eb nS kS es Xfix Xlate).
+  Local Abbreviation sgx := (@MixFinal.sg Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell lo1 lo2 SO omBF omSF nB kB eb nS kS es Xfix Xlate).
 
   Definition extracted_witness : Prop :=
     @is_witness Fq2 fzero fone fadd fmul fopp aF bF ppF n1 ell cinM coutM W1x W2x W3x sgx.
@@ -309,10 +332,129 @@ Section Compose.
     refine (card_le_mono _ _ _ _ _ _ (le_n _)
               (@mix_theorem_5_2 Fq2 fzero fone fadd fmul fsub fdiv fopp finv Fq2_dec Fq2_field lf Hnd Hall aF bF ppF n1 ell
                  Hell Hchar HN cinM coutM (ctx_len cin Hcin) (ctx_len cout Hcout) ftg lo1 lo2 SO HSO omBF omSF
-                 nB kB eb nqB pnb nS kS es nqS pns HkB HkS HnodesB HnodesS HeB HeS ProxB ProxS Xfix Xlate
+                 nB kB eb nqB pnb nS kS es nqS pns HkB HkS HnodesB HnodesS HeB HeS HproxB HproxS Xfix Xlate
                  rp1T rp2T rp3T zpT zhT alT beT (Hver_tables aF bF ppF n1 ell cinM coutM lf)
                  GA GB GC stratA eU eUh eS eH stratB stratC wz1 wz2 wz3 HmsgA HmsgB HmsgC muO ubO pvBO pvSO hnw)).
     intros x _ (f & -> & hag & hb). exact (xmix_back_RealAcc f hag hb).
+  Qed.
+
+  (* ------------------------------------------------------------------ *)
+  (* the opened entries from the Merkle paths (ExecBind.v) *)
+
+  (* the front end: the challenger's two drawing operations (any) and the transcript tag *)
+  Variable tag : list Z.
+  Variables (gF : chal -> list Z -> nat -> option (list xf * chal))
+            (gI : chal -> list Z -> nat -> Z -> option (list Z * chal)).
+
+  (* the committed trees: the big matrix (round 1), the fixed rows of the small matrix (round 1)
+     and its late rows (round 2, a function of the first-round challenges c1). Column j of a tree
+     is the list of its entries, as integers mod q, with a salt. *)
+  Variables dB dS : nat.
+  Hypothesis HdB : nB = (2 ^ dB)%nat /\ (dB <= 64)%nat.
+  Hypothesis HdS : nS = (2 ^ dS)%nat /\ (dS <= 64)%nat.
+  Variables (sB s1 : nat -> list Z) (cB c1 : nat -> list Z).
+  Variables (s2 : list Fq2 -> nat -> list Z) (c2 : list Fq2 -> nat -> list Z).
+  Hypothesis HtB : tree_ok nB SO sB cB.
+  Hypothesis Ht1 : tree_ok nS (rs + 6) s1 c1.
+  Hypothesis Ht2 : forall c, tree_ok nS (4 * rs + 1) (s2 c) (c2 c).
+  (* the committed words of the model are the entries of these columns *)
+  Hypothesis HXB : forall i j, (i < SO)%nat -> (j < nB)%nat -> Xfix i j = to_F (bx (nth i (cB j) 0%Z)).
+  Hypothesis HX1 : forall i j, (SO <= i < SO + rs + 6)%nat -> (j < nS)%nat ->
+    Xfix i j = to_F (bx (nth (i - SO) (c1 j) 0%Z)).
+  Hypothesis HX2 : forall c i j, (SO + rs + 6 <= i)%nat -> (j < nS)%nat ->
+    Xlate c i j = to_F (bx (nth (i - (SO + rs + 6)) (c2 c j) 0%Z)).
+
+
+
+
+
+  (* the record is accepted by the whole extracted verifier (parser, transcript with any
+     challenger, Merkle paths, back end), its messages are those of the prover, the roots are
+     those of the committed trees, and the path checks exhibit no collision of SHA-256 *)
+  Definition xacceptsM (x : @Wm Fq2 * @OT Fq2) : Prop :=
+    exists prf P f,
+      bytes_ok prf /\ xmix_parse n1 ell lo1 lo2 kB nB nqB kS nS nqS prf = Some P /\
+      xmix_trG n1 ell lo1 lo2 nB nqB nS nqS tag a b cin cout gF gI P = Some f /\
+      x = (wOf f, oOf f) /\ agrees_msgs f /\ back f = true /\
+      qrB P = troot dB sB cB /\ qr1 P = troot dS s1 c1 /\
+      qr2 P = troot dS (s2 (w1 (wOf f))) (c2 (w1 (wOf f))) /\
+      nocoll (runpairs dB [sB] [cB] (fJB f) (qcB P)) /\
+      nocoll (runpairs dS [s1; s2 (w1 (wOf f))] [c1; c2 (w1 (wOf f))] (fJS f) (qcS P)).
+
+
+
+  Theorem cols_from_merkle : forall prf P f,
+    bytes_ok prf -> xmix_parse n1 ell lo1 lo2 kB nB nqB kS nS nqS prf = Some P ->
+    xmix_trG n1 ell lo1 lo2 nB nqB nS nqS tag a b cin cout gF gI P = Some f ->
+    (List.length (fJB f) = nqB /\ forall j, In j (fJB f) -> (j < nB)%nat) ->
+    (List.length (fJS f) = nqS /\ forall j, In j (fJS f) -> (j < nS)%nat) ->
+    qrB P = troot dB sB cB -> qr1 P = troot dS s1 c1 ->
+    qr2 P = troot dS (s2 (w1 (wOf f))) (c2 (w1 (wOf f))) ->
+    nocoll (runpairs dB [sB] [cB] (fJB f) (qcB P)) ->
+    nocoll (runpairs dS [s1; s2 (w1 (wOf f))] [c1; c2 (w1 (wOf f))] (fJS f) (qcS P)) ->
+    agrees_cols f.
+  Proof.
+    intros prf P f hb hp ht [hJB hJB'] [hJS hJS'] hrB hr1 hr2 hnB hnS.
+    destruct (xmix_parse_shape n1 ell lo1 lo2 kB nB nqB kS nS nqS prf P hb hp) as (hlB & hfB & hlS & hfS).
+    destruct (xmix_trG_some n1 ell lo1 lo2 nB nqB nS nqS tag a b cin cout gF gI P f ht) as (m1 & m2 & hX).
+    destruct HdB as [enB hdB]. destruct HdS as [enS hdS].
+    rewrite enB, (log2n_pow dB 64 hdB) in hfB. rewrite enS, (log2n_pow dS 64 hdS) in hfS.
+    set (c := w1 (wOf f)) in *.
+    split.
+    + intros i j hi hj. rewrite hX. replace (Nat.ltb i SO) with true by (symmetry; apply Nat.ltb_lt; exact hi).
+      destruct (idx_of_spec (fJB f) j 0 hj) as (k & hk1 & hk2 & hk3). rewrite hk1. cbn [Nat.add].
+      rewrite (nth_map_lt entries (qcB P) [] []) by lia.
+      assert (he : map (fun it => fst (fst it)) (nth k (qcB P) [])
+                   = map (fun b0 => nth b0 [cB] dcol0 (nth k (fJB f) 0%nat)) (seq 0 1)).
+      { apply (merkle_ok_bind dB [sB] [cB] [SO] [qrB P] (fJB f) (qcB P) k); try reflexivity; try lia.
+        * intros b0 hb0. cbn in hb0. replace b0 with 0%nat by lia. cbn [nth]. rewrite <-enB. exact HtB.
+        * cbn. rewrite hrB. reflexivity.
+        * exact m1.
+        * exact hnB.
+        * rewrite <-enB. apply hJB'. apply nth_In. exact hk2.
+        * rewrite Forall_forall in hfB. apply hfB, nth_In. lia. }
+      rewrite (entries_eq _ _ he). rewrite hk3. cbn [seq map nth concat]. rewrite app_nil_r.
+      unfold MixFinal.Xc, MixFinal.lateb. rewrite (proj2 (Nat.leb_gt _ _)) by lia.
+      apply HXB; [exact hi | apply hJB'; exact hj].
+    + intros i j hi hj. rewrite hX. replace (Nat.ltb i SO) with false by (symmetry; apply Nat.ltb_ge; exact hi).
+      destruct (idx_of_spec (fJS f) j 0 hj) as (k & hk1 & hk2 & hk3). rewrite hk1. cbn [Nat.add].
+      rewrite (nth_map_lt entries (qcS P) [] []) by lia.
+      assert (hjS : (j < nS)%nat) by (apply hJS'; exact hj).
+      assert (he : map (fun it => fst (fst it)) (nth k (qcS P) [])
+                   = map (fun b0 => nth b0 [c1; c2 c] dcol0 (nth k (fJS f) 0%nat)) (seq 0 2)).
+      { apply (merkle_ok_bind dS [s1; s2 c] [c1; c2 c] [(rs + 6)%nat; (4 * rs + 1)%nat] [qr1 P; qr2 P]
+                 (fJS f) (qcS P) k); try reflexivity; try lia.
+        * intros b0 hb0. cbn in hb0. rewrite <-enS.
+          destruct b0 as [| [| b0]]; [exact Ht1 | exact (Ht2 c) | lia].
+        * cbn. rewrite hr1, hr2. reflexivity.
+        * exact m2.
+        * exact hnS.
+        * rewrite Forall_forall in hfS. apply hfS, nth_In. lia. }
+      rewrite (entries_eq _ _ he). rewrite hk3. cbn [seq map nth concat]. rewrite app_nil_r.
+      destruct (Ht1 j hjS) as (_ & hl1 & _).
+      unfold MixFinal.Xc, MixFinal.lateb.
+      destruct (Nat.leb (SO + rs + 6) i) eqn:hl.
+      * apply Nat.leb_le in hl. rewrite app_nth2 by lia. rewrite hl1.
+        replace (i - SO - (rs + 6))%nat with (i - (SO + rs + 6))%nat by lia.
+        apply HX2; [exact hl | exact hjS].
+      * apply Nat.leb_gt in hl. rewrite app_nth1 by lia.
+        apply HX1; [lia | exact hjS].
+  Qed.
+
+  Theorem xmix_compose_merkle : ~ extracted_witness ->
+    card_le (list_prod (@Om Fq2 lf n1 ell) (@Oo Fq2 lf n1 ell lo1 lo2 SO nB nqB nS nqS)) xacceptsM
+            (@mix_bound Fq2 lf n1 ell * length (@Oo Fq2 lf n1 ell lo1 lo2 SO nB nqB nS nqS)
+             + @Bo Fq2 fzero lf n1 ell lo1 lo2 SO nB eb nqB pnb nS es nqS pns * length (@Om Fq2 lf n1 ell)).
+  Proof.
+    intro hnw.
+    refine (card_le_mono _ _ _ _ _ _ (le_n _) (xmix_compose hnw)).
+    intros x hx (prf & P & f & hb & hp & ht & -> & hmsg & hback & hrB & hr1 & hr2 & hnB & hnS).
+    exists f. split; [reflexivity |]. split; [| exact hback]. split; [exact hmsg |].
+    apply in_prod_iff in hx. destruct hx as [_ hx]. unfold oOf, MixFinal.Oo in hx.
+    apply in_prod_iff in hx. destruct hx as [_ hx]. apply in_prod_iff in hx. destruct hx as [_ hx].
+    unfold OpenSound.OJ in hx. apply in_prod_iff in hx. destruct hx as [hqB hqS].
+    unfold OpenSound.QB in hqB. unfold OpenSound.QS in hqS.
+    exact (cols_from_merkle prf P f hb hp ht (qspace_mem _ _ _ hqB) (qspace_mem _ _ _ hqS) hrB hr1 hr2 hnB hnS).
   Qed.
 
 End Compose.

@@ -18,10 +18,10 @@ Import ListNotations.
 
 Add Field fieldF2nadj : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation pwF := (@Negacyclic.pw Fq2 fone fmul).
-Local Notation pevalF := (@PolyRoots.eval Fq2 fzero fadd fmul).
-Local Notation nadjF := (@Negacyclic.nadj Fq2 fadd fmul fopp).
-Local Notation nFF := (@LogDer.nF Fq2 fzero fone fadd).
+Local Abbreviation pwF := (@Negacyclic.pw Fq2 fone fmul).
+Local Abbreviation pevalF := (@PolyRoots.eval Fq2 fzero fadd fmul).
+Local Abbreviation nadjF := (@Negacyclic.nadj Fq2 fadd fmul fopp).
+Local Abbreviation nFF := (@LogDer.nF Fq2 fzero fone fadd).
 
 (* ---------------------------------------------------------------------- *)
 (* the direct definition *)

@@ -24,10 +24,10 @@ Add Field fieldF2o : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fad
 
 Add Field fieldZqo : (@field_theory_for_stdlib_tactic Zq eq qzero qone qopp qadd qmul qsub qinv qdiv Zq_field).
 
-Local Notation F := Fq2.
-Local Notation padd := (@LogDer.padd Fq2 fadd).
-Local Notation pscale := (@LogDer.pscale Fq2 fmul).
-Local Notation msumF := (@msum Fq2 fadd fmul).
+Local Abbreviation F := Fq2.
+Local Abbreviation padd := (@LogDer.padd Fq2 fadd).
+Local Abbreviation pscale := (@LogDer.pscale Fq2 fmul).
+Local Abbreviation msumF := (@msum Fq2 fadd fmul).
 
 Lemma padd_nil : forall p, padd p [] = p.
 Proof. intros [| x p]; reflexivity. Qed.
@@ -111,17 +111,17 @@ Section Open.
   Variable k : coins.
   Variable T : ptrace.
 
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwE n1 ell lo1).
-  Local Notation rs := (rsE ell lo2).
-  Local Notation SO := (SOE n1 ell lo1).
-  Local Notation wshape := (witness_shape n1 ell cout sig wr we1 we2).
-  Local Notation pok := (params_ok n1 ell lo1 lo2 kB nB nqB kS nS nqS).
-  Local Notation cok := (fun kk => coins_ok n1 ell lo1 lo2 nB nqB nS nqS kk).
-  Local Notation PFx := (fun kk => PF ell lo1 lo2 nB nS omB omS pplain a b cin cout sig wr we1 we2 kk T).
-  Local Notation kzx := (kz ell lo1 lo2 k).
-  Local Notation shZ := (shapedZ n1 ell lo1 lo2 kB nqB kS nqS).
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwE n1 ell lo1).
+  Local Abbreviation rs := (rsE ell lo2).
+  Local Abbreviation SO := (SOE n1 ell lo1).
+  Local Abbreviation wshape := (witness_shape n1 ell cout sig wr we1 we2).
+  Local Abbreviation pok := (params_ok n1 ell lo1 lo2 kB nB nqB kS nS nqS).
+  Local Abbreviation cok := (fun kk => coins_ok n1 ell lo1 lo2 nB nqB nS nqS kk).
+  Local Abbreviation PFx := (fun kk => PF ell lo1 lo2 nB nS omB omS pplain a b cin cout sig wr we1 we2 kk T).
+  Local Abbreviation kzx := (kz ell lo1 lo2 k).
+  Local Abbreviation shZ := (shapedZ n1 ell lo1 lo2 kB nqB kS nqS).
 
   Hypothesis Hp : pok.
   Hypothesis Hw : wshape.
@@ -216,9 +216,9 @@ Section Open.
     destruct j as [| [| [| [| [| [| j]]]]]]; try lia; cbn [nth]; rewrite length_map; lia.
   Qed.
 
-  Local Notation bBk := (fun kk => btB lo1 nB omB wr we1 we2 kk).
-  Local Notation b1k := (fun kk => btS1 lo2 nS omS sig kk).
-  Local Notation b2k := (fun kk => b2x ell lo2 nS omS pplain a b cin cout sig wr we1 we2 kk T).
+  Local Abbreviation bBk := (fun kk => btB lo1 nB omB wr we1 we2 kk).
+  Local Abbreviation b1k := (fun kk => btS1 lo2 nS omS sig kk).
+  Local Abbreviation b2k := (fun kk => b2x ell lo2 nS omS pplain a b cin cout sig wr we1 we2 kk T).
 
   (* the mask part of slot vector v is the model's mask m_v *)
   Lemma msP_mask : forall pB pS mB qB mS qS, shZ pB pS mB qB mS qS -> forall v, (1 <= v <= 4)%nat ->
@@ -250,9 +250,9 @@ Section Open.
       rewrite padd_nil. apply re_im_list.
   Qed.
 
-  Local Notation tfunBx := (tfunB n1 ell lo1 lo2 pplain a b sig wr we1 we2 k T).
-  Local Notation tfunSx := (tfunS n1 ell lo1 lo2 pplain a b cin cout sig wr we1 we2 k T).
-  Local Notation vecPk := (fun kk => vecP n1 ell lo1 lo2 pplain a b sig kk (bBk kk) (b1k kk) (b2k kk) T).
+  Local Abbreviation tfunBx := (tfunB n1 ell lo1 lo2 pplain a b sig wr we1 we2 k T).
+  Local Abbreviation tfunSx := (tfunS n1 ell lo1 lo2 pplain a b cin cout sig wr we1 we2 k T).
+  Local Abbreviation vecPk := (fun kk => vecP n1 ell lo1 lo2 pplain a b sig kk (bBk kk) (b1k kk) (b2k kk) T).
 
   (* the four slot vectors are those of the model's honest opening *)
   Theorem vecs_run : forall pB pS mB qB mS qS, shZ pB pS mB qB mS qS ->
@@ -279,9 +279,9 @@ Section Open.
     unfold tfunB, tfunS. reflexivity.
   Qed.
 
-  Local Notation muPk := (fun kk => muP n1 ell lo1 lo2 pplain a b sig kk (bBk kk) (b1k kk) (b2k kk) T).
-  Local Notation LsBx := (LsB n1 ell lo1 lo2 pplain a b sig k T).
-  Local Notation LsSx := (LsS n1 ell lo1 lo2 pplain a b sig k T).
+  Local Abbreviation muPk := (fun kk => muP n1 ell lo1 lo2 pplain a b sig kk (bBk kk) (b1k kk) (b2k kk) T).
+  Local Abbreviation LsBx := (LsB n1 ell lo1 lo2 pplain a b sig k T).
+  Local Abbreviation LsSx := (LsS n1 ell lo1 lo2 pplain a b sig k T).
 
   (* mu is the model's first component of honO3 *)
   Theorem mu_run : forall pB pS mB qB mS qS, shZ pB pS mB qB mS qS ->
@@ -300,9 +300,9 @@ Section Open.
     cbn [zipw LogDer.fsum nth app Nat.sub]. ring.
   Qed.
 
-  Local Notation pvBPk := (fun kk => pvBP n1 ell lo1 (bBk kk) (b1k kk) (b2k kk) T).
-  Local Notation tpBx := (tpB n1 ell lo1 wr we1 we2 T).
-  Local Notation GBx := (GB n1 ell lo1 T).
+  Local Abbreviation pvBPk := (fun kk => pvBP n1 ell lo1 (bBk kk) (b1k kk) (b2k kk) T).
+  Local Abbreviation tpBx := (tpB n1 ell lo1 wr we1 we2 T).
+  Local Abbreviation GBx := (GB n1 ell lo1 T).
 
   Hypothesis HgB : List.length (tgB T) = (3 * rw + 6)%nat.
 
@@ -336,10 +336,10 @@ Section Open.
       unfold GB, Gm, gBi. rewrite Nat.add_0_r, !padd_assoc. reflexivity.
   Qed.
 
-  Local Notation pvSPk := (fun kk => pvSP n1 ell lo1 lo2 (bBk kk) (b1k kk) (b2k kk) T).
-  Local Notation tpSx := (tpS n1 ell lo1 lo2 pplain a b cin cout sig wr we1 we2 k T).
-  Local Notation GSx := (GS ell lo2 T).
-  Local Notation sxx := (sx n1 ell lo1 lo2).
+  Local Abbreviation pvSPk := (fun kk => pvSP n1 ell lo1 lo2 (bBk kk) (b1k kk) (b2k kk) T).
+  Local Abbreviation tpSx := (tpS n1 ell lo1 lo2 pplain a b cin cout sig wr we1 we2 k T).
+  Local Abbreviation GSx := (GS ell lo2 T).
+  Local Abbreviation sxx := (sx n1 ell lo1 lo2).
 
   Hypothesis HgS : List.length (tgS T) = (rs + 6 + (4 * rs + 1))%nat.
 
@@ -410,16 +410,16 @@ Section Open.
   (* ------------------------------------------------------------------ *)
   (* the opened columns *)
 
-  Local Notation omBK := (zq_of omB).
-  Local Notation omSK := (zq_of omS).
-  Local Notation JBn := (map Z.to_nat (tJB T)).
-  Local Notation JSn := (map Z.to_nat (tJS T)).
-  Local Notation encB := (@encJ Fq2 fzero fone fadd fmul (emb omBK) JBn).
-  Local Notation encS := (@encJ Fq2 fzero fone fadd fmul (emb omSK) JSn).
-  Local Notation openedK := (@opened Zq qzero qone qadd qmul).
-  Local Notation partsk := (fun kk => parts_of n1 ell lo1 lo2 pplain a b sig kk (bBk kk) (b1k kk) (b2k kk) T).
-  Local Notation XeP := (fun kk i j => to_F (fXe (fT n1 ell lo1 lo2 (partsk kk) T) i j)).
-  Local Notation datasBx := (datasB n1 ell lo1 wr we1 we2).
+  Local Abbreviation omBK := (zq_of omB).
+  Local Abbreviation omSK := (zq_of omS).
+  Local Abbreviation JBn := (map Z.to_nat (tJB T)).
+  Local Abbreviation JSn := (map Z.to_nat (tJS T)).
+  Local Abbreviation encB := (@encJ Fq2 fzero fone fadd fmul (emb omBK) JBn).
+  Local Abbreviation encS := (@encJ Fq2 fzero fone fadd fmul (emb omSK) JSn).
+  Local Abbreviation openedK := (@opened Zq qzero qone qadd qmul).
+  Local Abbreviation partsk := (fun kk => parts_of n1 ell lo1 lo2 pplain a b sig kk (bBk kk) (b1k kk) (b2k kk) T).
+  Local Abbreviation XeP := (fun kk i j => to_F (fXe (fT n1 ell lo1 lo2 (partsk kk) T) i j)).
+  Local Abbreviation datasBx := (datasB n1 ell lo1 wr we1 we2).
 
   Hypothesis HJBlt : forall j, In j JBn -> (j < nB)%nat.
   Hypothesis HJSlt : forall j, In j JSn -> (j < nS)%nat.
@@ -472,7 +472,7 @@ Section Open.
       first [apply peval_re | apply peval_im].
   Qed.
 
-  Local Notation datasSx := (datasS ell lo2 pplain a b cin cout sig wr we1 we2 k T).
+  Local Abbreviation datasSx := (datasS ell lo2 pplain a b cin cout sig wr we1 we2 k T).
 
   (* a data row of the small matrix (row sx j0), at the opened columns *)
   Theorem colsS_data : forall pB pS mB qB mS qS, shZ pB pS mB qB mS qS -> forall j0, (j0 < rs + (4 * rs + 1))%nat ->

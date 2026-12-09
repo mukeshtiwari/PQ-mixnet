@@ -22,9 +22,9 @@ Import ListNotations.
 
 Add Field fieldF2n : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation peval := (@eval Fq2 fzero fadd fmul).
-Local Notation pw2 := (@pw Fq2 fone fmul).
-Local Notation PF := (fun l : list Z => map to_F (map bx l)).
+Local Abbreviation peval := (@eval Fq2 fzero fadd fmul).
+Local Abbreviation pw2 := (@pw Fq2 fone fmul).
+Local Abbreviation PF := (fun l : list Z => map to_F (map bx l)).
 
 (* ---------------------------------------------------------------------- *)
 (* integers mod q as base-field elements *)

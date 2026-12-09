@@ -24,10 +24,12 @@
    for the sumcheck layer (mix_bound_fraction, mix_K_value), plus the five
    opening terms of open_bound.
 
-   Assumed: a proximity lemma for each of the two row codes (ProxB,
-   ProxS); for Delta = 3 it is rs_prox_affine, which rests on the line
-   lemma. Everything else is a hypothesis on the shape of the instance or
-   of the messages, which the verifier enforces. *)
+   Proximity: HproxB, HproxS. For each row code, either the parameters are
+   those of regime Delta = 3 (pn = e + 2, 3 e < n - k + 1), and the
+   proximity lemma ProxB, ProxS is proven (rs_prox_affine, which proves the
+   line lemma), or the proximity lemma is assumed (regime Delta = 2, the
+   proximity gap of BCIKS20). Everything else is a hypothesis on the shape
+   of the instance or of the messages, which the verifier enforces. *)
 
 From Stdlib Require Import Utf8 List Lia Bool setoid_ring.Field Permutation PeanoNat Arith.
 From Algebra Require Import Hierarchy Group Monoid Field Integral_domain Ring.
@@ -44,14 +46,14 @@ Section MixFinal.
 
   Add Field field : (@field_theory_for_stdlib_tactic F eq zero one opp add mul sub inv div Hf).
 
-  Local Notation nF := (@nF F zero one add).
-  Local Notation pw := (@pw F one mul).
-  Local Notation pi := (@pi F zero add mul).
-  Local Notation cube := (@cube F zero one).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation mstar := (@mstar F zero one add mul sub).
-  Local Notation pt := (@pt F zero one).
-  Local Notation ctx := (@ctx F).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation pw := (@pw F one mul).
+  Local Abbreviation pi := (@pi F zero add mul).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation mstar := (@mstar F zero one add mul sub).
+  Local Abbreviation pt := (@pt F zero one).
+  Local Abbreviation ctx := (@ctx F).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.
@@ -61,9 +63,9 @@ Section MixFinal.
   Variables (a b : list F) (pp : F).
   Variables n1 ell : nat.
   Hypothesis Hell : (1 <= ell)%nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
   Hypothesis Hchar : forall k, (0 < k <= tau)%nat -> nF k <> zero.
   Hypothesis HN : nF N <> zero.
   Variables cin cout : nat -> ctx.
@@ -73,8 +75,8 @@ Section MixFinal.
   (* the layout *)
   Variable tg : F.
   Variables lo1 lo2 SO : nat.
-  Local Notation rwv := (MixLayout.rw n1 ell lo1).
-  Local Notation rsv := (MixLayout.rs ell lo2).
+  Local Abbreviation rwv := (MixLayout.rw n1 ell lo1).
+  Local Abbreviation rsv := (MixLayout.rs ell lo2).
   Hypothesis HSO : (3 * rwv + 6 <= SO)%nat.
 
   Definition invN : F := inv (nF N).
@@ -92,20 +94,52 @@ Section MixFinal.
   Hypothesis HnodesS : forall i j, (i < ns)%nat -> (j < ns)%nat -> pw omS i = pw omS j -> i = j.
   Hypothesis HeB : (2 * eb < nb - kb + 1)%nat.
   Hypothesis HeS : (2 * es < ns - ks + 1)%nat.
-  Local Notation codeB := (@rs_code F zero one add mul omB nb kb).
-  Local Notation codeS := (@rs_code F zero one add mul omS ns ks).
-  Hypothesis ProxB : forall (mw : nat -> F) (rows : list (nat -> F)) (cl : list F -> bool),
+  Local Abbreviation codeB := (@rs_code F zero one add mul omB nb kb).
+  Local Abbreviation codeS := (@rs_code F zero one add mul omS ns ks).
+  (* Lemma 4.2 for the big matrix. In regime Delta = 3 (pnb = eb + 2 and 3 eb < nb - kb + 1) it is
+     proven (rs_prox_affine); otherwise (Delta = 2) it is the cited proximity gap, assumed. *)
+  Hypothesis HproxB : (pnb = (eb + 2)%nat /\ (3 * eb < nb - kb + 1)%nat /\ (eb + 1 < length lf)%nat) \/
+    (forall (mw : nat -> F) (rows : list (nat -> F)) (cl : list F -> bool),
+      (forall g, cl g = true -> close nb eb codeB (pi mw rows g)) ->
+      (pnb * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
+      exists (E : list nat) (cm : nat -> F) (cs : list (nat -> F)),
+        (length E <= eb)%nat /\ codeB cm /\ agree_out nb E mw cm /\
+        Forall2 (fun r c => codeB c /\ agree_out nb E r c) rows cs).
+  (* Lemma 4.2 for the small matrix. In regime Delta = 3 (pns = es + 2 and 3 es < ns - ks + 1) it is
+     proven (rs_prox_affine); otherwise (Delta = 2) it is the cited proximity gap, assumed. *)
+  Hypothesis HproxS : (pns = (es + 2)%nat /\ (3 * es < ns - ks + 1)%nat /\ (es + 1 < length lf)%nat) \/
+    (forall (mw : nat -> F) (rows : list (nat -> F)) (cl : list F -> bool),
+      (forall g, cl g = true -> close ns es codeS (pi mw rows g)) ->
+      (pns * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
+      exists (E : list nat) (cm : nat -> F) (cs : list (nat -> F)),
+        (length E <= es)%nat /\ codeS cm /\ agree_out ns E mw cm /\
+        Forall2 (fun r c => codeS c /\ agree_out ns E r c) rows cs).
+
+  Lemma ProxB : forall (mw : nat -> F) (rows : list (nat -> F)) (cl : list F -> bool),
     (forall g, cl g = true -> close nb eb codeB (pi mw rows g)) ->
     (pnb * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
     exists (E : list nat) (cm : nat -> F) (cs : list (nat -> F)),
       (length E <= eb)%nat /\ codeB cm /\ agree_out nb E mw cm /\
       Forall2 (fun r c => codeB c /\ agree_out nb E r c) rows cs.
-  Hypothesis ProxS : forall (mw : nat -> F) (rows : list (nat -> F)) (cl : list F -> bool),
+  Proof.
+    destruct HproxB as [(hp & h3 & hq) | h]; [| exact h].
+    intros mw rows cl hcl hmany. rewrite hp in hmany.
+    exact (@rs_prox_affine F zero one add mul sub div opp inv Fdec Hf omB nb kb HkB HnodesB lf Hnd Hall eb h3 hq
+             mw rows cl hcl hmany).
+  Qed.
+
+  Lemma ProxS : forall (mw : nat -> F) (rows : list (nat -> F)) (cl : list F -> bool),
     (forall g, cl g = true -> close ns es codeS (pi mw rows g)) ->
     (pns * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
     exists (E : list nat) (cm : nat -> F) (cs : list (nat -> F)),
       (length E <= es)%nat /\ codeS cm /\ agree_out ns E mw cm /\
       Forall2 (fun r c => codeS c /\ agree_out ns E r c) rows cs.
+  Proof.
+    destruct HproxS as [(hp & h3 & hq) | h]; [| exact h].
+    intros mw rows cl hcl hmany. rewrite hp in hmany.
+    exact (@rs_prox_affine F zero one add mul sub div opp inv Fdec Hf omS ns ks HkS HnodesS lf Hnd Hall es h3 hq
+             mw rows cl hcl hmany).
+  Qed.
 
   (* ------------------------------------------------------------------ *)
   (* committed words and decoded rows *)
@@ -181,49 +215,34 @@ Section MixFinal.
   Definition a0CF (c1 : list F) : F := @a0CT F zero add mul (Pd c1) tg ell lo2 SO dA dB.
   Definition csCF (c1 : list F) : list (list F) := @csCT F zero add mul (Pd c1) tg ell lo2 SO dA dB dC.
 
-  Lemma nth_map_seq : forall (f : nat -> nat) (n i : nat), (i < n)%nat -> nth i (map f (seq 0 n)) 0%nat = f i.
-  Proof.
-    intros f n i hi.
-    rewrite (nth_indep _ 0%nat (f 0%nat)) by (rewrite length_map, length_seq; exact hi).
-    rewrite (map_nth f (seq 0 n) 0%nat i), seq_nth by exact hi. reflexivity.
-  Qed.
 
-  Lemma mask_shape : forall (Pm : list F) (off : nat) (degs : list nat),
-    length (@maskCs F zero add mul tg Pm off degs) = length degs /\
-    forall i, (i < length degs)%nat ->
-      length (nth i (@maskCs F zero add mul tg Pm off degs) []) = nth i degs 0%nat.
-  Proof.
-    intros Pm off degs. unfold RowLayout.maskCs. split.
-    + apply (@chunks_length F).
-    + apply (@shaped_nth F). apply (@chunks_shaped F). rewrite length_map, length_seq. lia.
-  Qed.
 
   Lemma dA_len : length dA = ell. Proof. unfold dA. rewrite length_map, length_seq. reflexivity. Qed.
   Lemma dB_len : length dB = n1. Proof. unfold dB. rewrite length_map, length_seq. reflexivity. Qed.
   Lemma dC_len : length dC = m. Proof. unfold dC. rewrite length_map, length_seq. reflexivity. Qed.
 
   Lemma HcsA_F : forall c1, length (csAF c1) = ell.
-  Proof. intro c1. unfold csAF, MixLayout.csAT. rewrite (proj1 (mask_shape _ _ _)). apply dA_len. Qed.
+  Proof. intro c1. unfold csAF, MixLayout.csAT. rewrite (proj1 (maskCs_shape _ _ _ _)). apply dA_len. Qed.
   Lemma HdegA_F : forall c1 i, (i < ell)%nat -> (length (nth i (csAF c1) []) <= degA ell i)%nat.
   Proof.
     intros c1 i hi. unfold csAF, MixLayout.csAT.
-    rewrite (proj2 (mask_shape _ _ _)) by (rewrite dA_len; exact hi).
+    rewrite (proj2 (maskCs_shape _ _ _ _)) by (rewrite dA_len; exact hi).
     unfold dA. rewrite nth_map_seq by exact hi. lia.
   Qed.
   Lemma HcsB_F : forall c1, length (csBF c1) = n1.
-  Proof. intro c1. unfold csBF, MixLayout.csBT. rewrite (proj1 (mask_shape _ _ _)). apply dB_len. Qed.
+  Proof. intro c1. unfold csBF, MixLayout.csBT. rewrite (proj1 (maskCs_shape _ _ _ _)). apply dB_len. Qed.
   Lemma HdegB_F : forall c1 i, (i < n1)%nat -> (length (nth i (csBF c1) []) <= 2)%nat.
   Proof.
     intros c1 i hi. unfold csBF, MixLayout.csBT.
-    rewrite (proj2 (mask_shape _ _ _)) by (rewrite dB_len; exact hi).
+    rewrite (proj2 (maskCs_shape _ _ _ _)) by (rewrite dB_len; exact hi).
     unfold dB. rewrite nth_map_seq by exact hi. unfold degB. lia.
   Qed.
   Lemma HcsC_F : forall c1, length (csCF c1) = m.
-  Proof. intro c1. unfold csCF, MixLayout.csCT. rewrite (proj1 (mask_shape _ _ _)). apply dC_len. Qed.
+  Proof. intro c1. unfold csCF, MixLayout.csCT. rewrite (proj1 (maskCs_shape _ _ _ _)). apply dC_len. Qed.
   Lemma HdegC_F : forall c1 i, (i < m)%nat -> (length (nth i (csCF c1) []) <= degC m i)%nat.
   Proof.
     intros c1 i hi. unfold csCF, MixLayout.csCT.
-    rewrite (proj2 (mask_shape _ _ _)) by (rewrite dC_len; exact hi).
+    rewrite (proj2 (maskCs_shape _ _ _ _)) by (rewrite dC_len; exact hi).
     unfold dC. rewrite nth_map_seq by exact hi. lia.
   Qed.
 
@@ -233,12 +252,12 @@ Section MixFinal.
   Variables rp1T rp2T rp3T zpT zhT : list F -> list F -> F.
   Variables alT beT : list F -> F.
 
-  Local Notation Wm := (@Wm F).
-  Local Notation w1 := (@w1 F).
-  Local Notation wA := (@wA F).
-  Local Notation wB := (@wB F).
-  Local Notation wY := (@wY F).
-  Local Notation wZ := (@wZ F).
+  Local Abbreviation Wm := (@Wm F).
+  Local Abbreviation w1 := (@w1 F).
+  Local Abbreviation wA := (@wA F).
+  Local Abbreviation wB := (@wB F).
+  Local Abbreviation wY := (@wY F).
+  Local Abbreviation wZ := (@wZ F).
 
   Definition clsW (w : Wm) : list (list (@gterm F)) :=
     @claims9 F zero one add mul sub tg invN n1 ell lo1 lo2 SO dA dB dC (wA w) (wY w) (wZ w) (wB w)

@@ -40,7 +40,7 @@ Proof.
             :: Pock_certif 11 2 ((2, 1) :: nil)%positive 1
             :: Pock_certif 7 3 ((2, 1) :: nil)%positive 1
             :: Pock_certif 5 2 ((2, 2) :: nil)%positive 1
-            :: Proof_certif 2 prime_2 :: nil)).
+            :: Proof_certif 2 (proj1 (prime_alt 2) Z.prime_2) :: nil)).
   vm_cast_no_check (eq_refl true).
 Qed.
 
@@ -195,7 +195,7 @@ Proof.
   intros [vx hx]. cbn. rewrite <-hx. apply Z.mod_pos_bound. exact Q_pos.
 Qed.
 
-Local Notation nF2 := (@nF Fq2 fzero fone fadd).
+Local Abbreviation nF2 := (@nF Fq2 fzero fone fadd).
 
 Lemma nF2_value : forall k : nat,
   @Zpfield.v Q (fst (nF2 k)) = (Z.of_nat k mod Q)%Z /\ snd (nF2 k) = qzero.

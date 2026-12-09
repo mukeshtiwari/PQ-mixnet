@@ -39,16 +39,16 @@ Section DecLayer.
 
   Local Infix "+" := add.
   Local Infix "*" := mul.
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation cube := (@cube F zero one).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation tsum := (@tsum F zero one add).
-  Local Notation rnd := (@rnd F zero one add).
-  Local Notation nF := (@nF F zero one add).
-  Local Notation lagr := (@lagr F zero one add mul sub opp inv).
-  Local Notation gZ := (@gZ F zero one add mul sub).
-  Local Notation okparams := (@okparams F zero).
-  Local Notation params := (@params F one add mul).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation tsum := (@tsum F zero one add).
+  Local Abbreviation rnd := (@rnd F zero one add).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation lagr := (@lagr F zero one add mul sub opp inv).
+  Local Abbreviation gZ := (@gZ F zero one add mul sub).
+  Local Abbreviation okparams := (@okparams F zero).
+  Local Abbreviation params := (@params F one add mul).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.
@@ -56,18 +56,18 @@ Section DecLayer.
 
   Variables n1 ell base : nat.
   Hypothesis Hn1 : (1 <= n1)%nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
 
   (* interpolation nodes 0 .. Nmax are distinct *)
-  Local Notation Nmax := (Nat.max (2 * base + 2) 8).
+  Local Abbreviation Nmax := (Nat.max (2 * base + 2) 8).
   Hypothesis Hchar : forall k, (0 < k <= Nmax)%nat -> nF k <> zero.
 
   (* the witness tables *)
   Variable dts : list (list F -> F).
   Variables stab etab : list F -> F.
-  Local Notation kd := (length dts).
-  Local Notation phiR := (@rangep F zero one add mul opp base).
-  Local Notation phi3 := (@phi3 F zero one opp).
+  Local Abbreviation kd := (length dts).
+  Local Abbreviation phiR := (@rangep F zero one add mul opp base).
+  Local Abbreviation phi3 := (@phi3 F zero one opp).
   Hypothesis Hdig : forall T, In T dts -> forall b, In b (cube m) -> peval phiR (T b) = zero.
   Hypothesis Htern : forall b, In b (cube n1) -> peval phi3 (stab b) = zero /\ peval phi3 (etab b) = zero.
 
@@ -220,13 +220,13 @@ Section DecLayer.
     apply gen. lia.
   Qed.
 
-  Local Notation dsG := (map (degZ m base) (seq 0 m)).
-  Local Notation dsT := (map (degZ n1 3) (seq 0 n1)).
+  Local Abbreviation dsG := (map (degZ m base) (seq 0 m)).
+  Local Abbreviation dsT := (map (degZ n1 3) (seq 0 n1)).
 
   Definition honDL := @honL2 F zero one add mul sub specsD m n1 pfG pfT rhoG rhoT rz rt.
   Definition simDL := @simL2 F zero one add mul sub inv rhoG rhoT rz rt cGD cTD.
   Definition VwDL := @Vw2 F zero one add mul sub specsD m n1 pfG pfT rhoG rhoT rz rt.
-  Local Notation RLD := (@RL2 F lf specsD dsG dsT).
+  Local Abbreviation RLD := (@RL2 F lf specsD dsG dsT).
 
   (* the pieces of the layer's zero knowledge, for the join with the opening *)
   Theorem dec_layer_parts : @goodspecs F zero one mul sub specsD -> rhoG <> zero -> rhoT <> zero ->

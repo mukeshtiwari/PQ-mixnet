@@ -37,13 +37,13 @@ Section Interp.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation nF := (@nF F zero one add).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation pmul := (@pmul F zero add mul).
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation sc_verify := (@sc_verify F zero one add mul Fdec).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation pmul := (@pmul F zero add mul).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation sc_verify := (@sc_verify F zero one add mul Fdec).
 
   (* prod_(j in l, j <> i) (x - j) *)
   Fixpoint numL (i : nat) (l : list nat) (x : F) : F :=

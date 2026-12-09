@@ -5,9 +5,9 @@
    Bytes are integers in [0, 256), byte strings are lists of them, 32-bit
    words are integers in [0, 2^32). SHA-256 follows FIPS 180-4, sections
    5.1.1 (padding), 6.2 (computation); the round constants are those of
-   Utility/Sha256.v. Nothing is proven about the hash: it is outside the
-   oracle model of the soundness theorems. It is checked on the four test
-   vectors of Utility/Sha256.v (by computation, below) and against Python's
+   archive/src/Utility/Sha256.v (outside the build). Nothing is proven about
+   the hash: it is outside the oracle model of the soundness theorems. It is
+   checked on four NIST test vectors (by computation, below) and against Python's
    hashlib on random inputs (Unverified/cross_field.py).
 
    The challenger is a state record; get_F and get_I return None only if a
@@ -144,6 +144,12 @@ Definition ser_base (x : Z) : bytes := be_bytes EB x.
 Definition ser_f (x : xf) : bytes := ser_base (fst x) ++ ser_base (snd x).
 Definition ser_fs (xs : list xf) : bytes := flat_map ser_f xs.
 
+(* SHA-256 of a prefix followed by integers serialized with ser_base. Realized at extraction by
+   Hsha.hash_ser (src/Extraction/Hshalib), which writes the 10 bytes of each integer into the hash
+   input directly: as extracted code, flat_map ser_base builds one list cell per byte (168 million
+   for the statement digest at 1024 ballots, about 4 GB). *)
+Definition sha256_ser (pre : bytes) (l : list Z) : bytes := sha256 (pre ++ flat_map ser_base l).
+
 (* ---------------------------------------------------------------------- *)
 (* the Fiat-Shamir challenger (fp_core.py: FSChallenger) *)
 
@@ -228,8 +234,7 @@ Definition get_I (ch : chal) (name : bytes) (n : nat) (bound : Z) : option (list
 (* ---------------------------------------------------------------------- *)
 (* Merkle paths (fp_core.py: leaf_hash, merkle_root_from) *)
 
-Definition leaf_hash (salt : bytes) (entries : list Z) : bytes :=
-  sha256 (salt ++ flat_map ser_base entries).
+Definition leaf_hash (salt : bytes) (entries : list Z) : bytes := sha256_ser salt entries.
 
 Fixpoint root_from (h : bytes) (j : Z) (path : list bytes) : bytes :=
   match path with

@@ -29,10 +29,10 @@ Definition xtg : xf := (0%Z, 1%Z).
 Lemma to_F_tg : to_F xtg = ftg.
 Proof. unfold to_F, xtg, ftg, egen. cbn [fst snd]. rewrite zq_of_0, zq_of_1. reflexivity. Qed.
 
-Local Notation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
-Local Notation pt2 := (@CubeIndex.pt Fq2 fzero fone).
-Local Notation eqvec2 := (@eqvec Fq2 fzero fone fadd fmul fsub).
-Local Notation tabt2 := (@tabt Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
+Local Abbreviation pt2 := (@CubeIndex.pt Fq2 fzero fone).
+Local Abbreviation eqvec2 := (@eqvec Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation tabt2 := (@tabt Fq2 fzero fone fadd fmul fsub).
 
 (* ---------------------------------------------------------------------- *)
 (* tensor claims *)
@@ -114,16 +114,16 @@ Qed.
 Section Claims.
 
   Variables n1 ell lo1 lo2 SO : nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
   Variables dA dB dC : list nat.
   Variable invN : xf.
   Variables r ry rz : list xf.
   Variable rhoB : xf.
   Variables mrp1 mrp2 mrp3 : xf.
 
-  Local Notation rw := (MixLayout.rw n1 ell lo1).
-  Local Notation rs := (MixLayout.rs ell lo2).
-  Local Notation rM := (MixLayout.rM ell lo2 SO).
+  Local Abbreviation rw := (MixLayout.rw n1 ell lo1).
+  Local Abbreviation rs := (MixLayout.rs ell lo2).
+  Local Abbreviation rM := (MixLayout.rM ell lo2 SO).
 
   Definition xgt4 (coef : xf) (lv : list xf) : xterm := (4%nat, rM, coef, lv).
 

@@ -38,14 +38,14 @@ Section Prove.
   Variable pplain : Z.
   Variables (a b : list Z) (cin cout : list (list Z * list Z)).
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwE n1 ell lo1).
-  Local Notation rs := (rsE ell lo2).
-  Local Notation SO := (SOE n1 ell lo1).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwE n1 ell lo1).
+  Local Abbreviation rs := (rsE ell lo2).
+  Local Abbreviation SO := (SOE n1 ell lo1).
 
   Definition dA : list nat := dAE ell.
   Definition dB : list nat := dBE n1.
@@ -160,6 +160,40 @@ Section Prove.
 
   Definition tablesC (tz : list xf) : list (list xf) := xeq_table tz :: map (map bx) Wk.
   Definition tmaskC : list (option xf) := None :: map Some a_w.
+  (* The same values from arguments computed once. Extracted code shares no values between
+     definitions: hP, uP, tablesA, ... each recompute the projection rpP (two NTT products of size N)
+     and zpubP, zhatP. xmix_prove_partsG binds them with let and calls these instead; each is its
+     counterpart above with the shared values as arguments, equal by unfolding (hPc (zpubP ru rv)
+     (rpP ru rv) = hP ru rv, tablesAc (uP ..) (hP ..) (uhP ..) (hhP ..) = tablesA .., ...). *)
+  Definition hPc (zp : list xf) (rp : list (list xf)) (alpha beta : xf) : list xf :=
+    let rw := combine rp Wpol in
+    map (fun i =>
+      xsub (xadd (xadd (nth i zp xzero)
+                       (xfsum (map (fun p => xdot (fst p) (map bx (nth i (snd p) []))) rw)))
+                 (xmul beta (xfint i))) alpha) (seq 0 tau).
+  Definition hhPc (zh : list xf) (alpha beta : xf) : list xf :=
+    map (fun p => xsub (xadd (fst p) (xmul beta (bx (snd p)))) alpha) (combine zh sigZ).
+  Definition msgsS2c (u uh : list xf) : list (list Z) :=
+    map (fun p => padrow C2 (fst p) (snd p))
+        (combine (split_rows C2 (map fst u) ++ split_rows C2 (map snd u)
+                  ++ split_rows C2 (map fst uh) ++ split_rows C2 (map snd uh) ++ [mask_row]) (kpS2 k)).
+  Definition btS2c (u uh : list xf) : batch := commit omS nS (log2n 64 nS) (msgsS2c u uh) (ksS2 k).
+  Definition tablesAc (u h uh hh tc : list xf) : list (list xf) := [xeq_table tc; u; h; uh; hh].
+  Definition tablesBc (rp : list (list xf)) (rA : list xf) : list (list xf) := rp ++ WpP rA ++ [repeat (cstP rA) N].
+
+  Lemma hPc_eq : forall ru rv al be, hPc (zpubP ru rv) (rpP ru rv) al be = hP ru rv al be.
+  Proof. reflexivity. Qed.
+  Lemma hhPc_eq : forall ru rv al be, hhPc (zhatP ru rv) al be = hhP ru rv al be.
+  Proof. reflexivity. Qed.
+  Lemma btS2c_eq : forall ru rv al be,
+    btS2c (map xinv (hP ru rv al be)) (map xinv (hhP ru rv al be)) = btS2 ru rv al be.
+  Proof. reflexivity. Qed.
+  Lemma tablesAc_eq : forall ru rv al be tc,
+    tablesAc (uP ru rv al be) (hP ru rv al be) (uhP ru rv al be) (hhP ru rv al be) tc = tablesA ru rv al be tc.
+  Proof. reflexivity. Qed.
+  Lemma tablesBc_eq : forall ru rv rA, tablesBc (rpP ru rv) rA = tablesB ru rv rA.
+  Proof. reflexivity. Qed.
+
   Definition termsC (kC : list xf) : list sterm :=
     let kc i := nth i kC xzero in
     ([(kc 0, [0; 1; 1; 1]); (kc 1, [0; 2; 2; 2]); (kc 2, [0; 3; 3; 3]);
@@ -212,6 +246,40 @@ Section Prove.
                 (map (fun j => [bitem bB j]) (map Z.to_nat (tJB T)))
                 (map (fun j => [bitem b1 j; bitem b2 j]) (map Z.to_nat (tJS T))).
 
+    (* The same with the claims cls computed once: clsP computes rp1E (the projection, ExecVerify.v)
+       and usP, LP call it for each of the four vectors, in muP, vec_data and parts_of. With
+       cls = clsP these are usP, LP, muP, vecP, vec_data, parts_of by unfolding. *)
+    (* clsP with the projection rp = rpP (tru T) (trv T) given: clsE computes rp1E = xrho_r again *)
+    Definition clsPc (rp : list (list xf)) : list (list xterm) :=
+      xclaims9 n1 ell lo1 lo2 (SOE n1 ell lo1) (dAE ell) (dBE n1) (dCE n1 ell) (invNE n1)
+               (frA fpre) (fry fpre) (frz fpre) (frhoB fpre)
+               (xmle (nth 0 rp []) (fry fpre)) (xmle (nth 1 rp []) (fry fpre)) (xmle (nth 2 rp []) (fry fpre)).
+    Lemma clsPc_eq : clsPc (rpP (tru T) (trv T)) = clsP.
+    Proof. reflexivity. Qed.
+
+    Section Cls.
+      Variable cls : list (list xterm).
+      Definition usPc (v : nat) : list xf := comb (xcbk kindE (frowE n1 ell lo1 lo2) (tkp T) cls v).
+      Definition LPc (v : nat) : list xf := xLk kindE (LtE lo1 lo2 fpre) (tkp T) cls v.
+      Definition muPc : xf := xfsum (map (fun v => xdot (msP v) (LPc v)) [1; 2; 3; 4]%nat).
+      Definition vecPc (v : nat) : list xf := xpadd (msP v) (xpscale (nth 0 (tcl T) xzero) (usPc v)).
+      Definition vec_datac : bytes :=
+        ser_fs (vecPc 1%nat) ++ ser_fs (vecPc 2%nat) ++ ser_fs (vecPc 3%nat) ++ ser_fs (vecPc 4%nat)
+        ++ ser_fs pvBP ++ ser_fs pvSP.
+      Definition parts_ofc : mparts :=
+        mk_mparts (broot bB) (broot b1) (broot b2) GP (tmA T) evAT (tmB T) (tmC T) evCT muPc
+                  (vecPc 1%nat) (vecPc 2%nat) (vecPc 3%nat) (vecPc 4%nat) pvBP pvSP
+                  (map (fun j => [bitem bB j]) (map Z.to_nat (tJB T)))
+                  (map (fun j => [bitem b1 j; bitem b2 j]) (map Z.to_nat (tJS T))).
+    End Cls.
+
+    Lemma muPc_eq : muPc clsP = muP.
+    Proof. reflexivity. Qed.
+    Lemma vec_datac_eq : vec_datac clsP = vec_data.
+    Proof. reflexivity. Qed.
+    Lemma parts_ofc_eq : parts_ofc clsP = parts_of.
+    Proof. reflexivity. Qed.
+
   End Open.
 
   (* ------------------------------------------------------------------ *)
@@ -226,19 +294,24 @@ Section Prove.
     q <- gF (snd q) (sb "ab") 2;; let ab := fst q in
     let alpha := nth 0 ab xzero in
     let beta := nth 1 ab xzero in
-    if existsb (fun x => negb (xnz x)) (hP ru rv alpha beta ++ hhP ru rv alpha beta) then None else
-    let b2 := btS2 ru rv alpha beta in
+    let rp := rpP ru rv in
+    let h := hPc (zpubP ru rv) rp alpha beta in
+    let hh := hhPc (zhatP ru rv) alpha beta in
+    if existsb (fun x => negb (xnz x)) (h ++ hh) then None else
+    let u := map xinv h in
+    let uh := map xinv hh in
+    let b2 := btS2c u uh in
     let ch := absorb (snd q) "round2" (broot b2 ++ ser_fs GP) in
     q <- gF ch (sb "tc") ell;; let tc := fst q in
     q <- gF (snd q) (sb "kA") 3;; let kA := fst q in
     q <- gF (snd q) (sb "rhoA") 1;; let rhoA := fst q in
     if negb (xnz (nth 0 rhoA xzero)) then None else
-    sA <- xsc_proveG (fun c nm => gF c nm 1) "A" (tablesA ru rv alpha beta tc) (tmaskA beta) (termsA kA) dA (fst gA) (snd gA)
+    sA <- xsc_proveG (fun c nm => gF c nm 1) "A" (tablesAc u h uh hh tc) (tmaskA beta) (termsA kA) dA (fst gA) (snd gA)
             (nth 0 rhoA xzero) (snd q);;
     let '(mA, rA, finA, ch) := sA in
     let ch := absorb ch "evalsA" (ser_fs (evAP rA finA)) in
     q <- gF ch (sb "rhoB") 1;; let rhoB := fst q in
-    sB <- xsc_proveG (fun c nm => gF c nm 1) "B" (tablesB ru rv rA) (repeat None 7) termsB dB (fst gB) (snd gB) (nth 0 rhoB xzero) (snd q);;
+    sB <- xsc_proveG (fun c nm => gF c nm 1) "B" (tablesBc rp rA) (repeat None 7) termsB dB (fst gB) (snd gB) (nth 0 rhoB xzero) (snd q);;
     let '(mB, ry, _, ch) := sB in
     q <- gF ch (sb "tz") m;; let tz := fst q in
     q <- gF (snd q) (sb "kC") 3;; let kC := fst q in
@@ -249,15 +322,16 @@ Section Prove.
     let ch := absorb ch "evalsC" (ser_fs (evCP finC)) in
     q <- gF ch (sb "pcs.kappa") 9;; let kp := fst q in
     let T0 := mk_ptrace ru rv ab tc kA rhoA mA rA finA rhoB mB ry tz kC rhoC mC rz finC kp [] [] [] [] [] in
-    let ch := absorb (snd q) "pcs.mu" (ser_f (muP bB b1 b2 T0)) in
+    let cls := clsPc T0 rp in
+    let ch := absorb (snd q) "pcs.mu" (ser_f (muPc bB b1 b2 T0 cls)) in
     q <- gF ch (sb "pcs.c") 1;; let cl := fst q in
     q <- gF (snd q) (sb "pcs.gamma.big") (3 * rw + 6);; let gamB := fst q in
     q <- gF (snd q) (sb "pcs.gamma.small") (rs + 6 + (4 * rs + 1));; let gamS := fst q in
     let T1 := mk_ptrace ru rv ab tc kA rhoA mA rA finA rhoB mB ry tz kC rhoC mC rz finC kp cl gamB gamS [] [] in
-    let ch := absorb (snd q) "pcs.vec" (vec_data bB b1 b2 T1) in
+    let ch := absorb (snd q) "pcs.vec" (vec_datac bB b1 b2 T1 cls) in
     q <- gI ch (sb "pcs.J.big") nqB (Z.of_nat nB);; let JB := fst q in
     q <- gI (snd q) (sb "pcs.J.small") nqS (Z.of_nat nS);; let JS := fst q in
-    Some (parts_of bB b1 b2 (mk_ptrace ru rv ab tc kA rhoA mA rA finA rhoB mB ry tz kC rhoC mC rz finC kp cl gamB gamS JB JS)).
+    Some (parts_ofc bB b1 b2 (mk_ptrace ru rv ab tc kA rhoA mA rA finA rhoB mB ry tz kC rhoC mC rz finC kp cl gamB gamS JB JS) cls).
 
   Definition xmix_prove_parts : option mparts := xmix_prove_partsG get_F get_I.
 

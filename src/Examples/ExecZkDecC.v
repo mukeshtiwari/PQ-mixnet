@@ -22,7 +22,7 @@ From Examples Require Import ConcreteField ExecField ExecSumcheck ExecHash ExecO
   ExecZkDecO ExecZkDecM.
 Import ListNotations.
 
-Local Notation F := Fq2.
+Local Abbreviation F := Fq2.
 
 Lemma eight : forall {A : Type} (l : list A) d, length l = 8%nat ->
   l = [nth 0 l d; nth 1 l d; nth 2 l d; nth 3 l d; nth 4 l d; nth 5 l d; nth 6 l d; nth 7 l d].
@@ -38,12 +38,6 @@ Proof.
   rewrite !nth_skipn. repeat f_equal; lia.
 Qed.
 
-Lemma split_rowD : forall C (f p : list Z), length f = C -> firstn C (f ++ p) = f /\ skipn C (f ++ p) = p.
-Proof.
-  intros C f p hf. subst C. split.
-  - rewrite firstn_app, Nat.sub_diag, firstn_O, app_nil_r. apply firstn_all.
-  - rewrite skipn_app, Nat.sub_diag, skipn_O, skipn_all. reflexivity.
-Qed.
 
 Definition drowsRed (rows : list (list Z)) : Prop := Forall (Forall zred) rows.
 
@@ -79,13 +73,13 @@ Section DCoinsDec.
   Variables n1 ell lo1 lo2 kd base : nat.
   Variables (kB nB nqB kS nS nqS : nat).
 
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwX n1 ell lo1).
-  Local Notation SO := (SOX n1 ell lo1 kd).
-  Local Notation dG := (dGX n1 ell base).
-  Local Notation dT := (dTX n1).
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwX n1 ell lo1).
+  Local Abbreviation SO := (SOX n1 ell lo1 kd).
+  Local Abbreviation dG := (dGX n1 ell base).
+  Local Abbreviation dT := (dTX n1).
 
   Definition dcoins_red (k : dcoins) : Prop :=
     drowsRed (dfB k) /\ drowsRed (dpB k) /\ drowsRed (dfS k) /\ drowsRed (dpS k) /\ Forall reduced (dmask k).
@@ -173,20 +167,20 @@ Section DCoinsDec.
     f_equal.
     - (* dfB *)
       rewrite (ExecZkCoins.six (dfB k) []) at 1 by (exact (proj1 hfB)). cbn [map].
-      unfold rBd. rewrite !(fun j h => proj1 (split_rowD C1 _ _ (proj1 (fB j h)))) by lia. reflexivity.
+      unfold rBd. rewrite !(fun j h => proj1 (split_row C1 _ _ (proj1 (fB j h)))) by lia. reflexivity.
     - (* dpB *)
       unfold pBDd. rewrite drows_back by (apply dred_firstn; exact rpB). cbn [map].
-      unfold rBd. rewrite !(fun j h => proj2 (split_rowD C1 _ _ (proj1 (fB j h)))) by lia.
+      unfold rBd. rewrite !(fun j h => proj2 (split_row C1 _ _ (proj1 (fB j h)))) by lia.
       rewrite <-(firstn_skipn (kd * rw) (dpB k)) at 1. f_equal.
       rewrite (ExecZkCoins.skipn_six (dpB k) (kd * rw) []) by (rewrite (proj1 hpB); unfold SOX; lia).
       rewrite !Nat.add_0_r. reflexivity.
     - symmetry. apply dmask_decode.
     - (* dfS *)
       rewrite (eight (dfS k) []) at 1 by (exact (proj1 hfS)). cbn [map].
-      unfold rSd. rewrite !(fun j h => proj1 (split_rowD C2 _ _ (proj1 (fS j h)))) by lia. reflexivity.
+      unfold rSd. rewrite !(fun j h => proj1 (split_row C2 _ _ (proj1 (fS j h)))) by lia. reflexivity.
     - (* dpS *)
       unfold pSDd. rewrite drows_back by (apply dred_firstn; exact rpS). cbn [map].
-      unfold rSd. rewrite !(fun j h => proj2 (split_rowD C2 _ _ (proj1 (fS j h)))) by lia.
+      unfold rSd. rewrite !(fun j h => proj2 (split_row C2 _ _ (proj1 (fS j h)))) by lia.
       rewrite <-(firstn_skipn 3 (dpS k)) at 1. f_equal.
       rewrite (skipn_eight (dpS k) 3 []) by (rewrite (proj1 hpS); reflexivity). reflexivity.
   Qed.
@@ -239,12 +233,12 @@ Section DBack.
   Variables (kB nB nqB kS nS nqS : nat).
   Variable k0 : dcoins.
 
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwX n1 ell lo1).
-  Local Notation dG := (dGX n1 ell base).
-  Local Notation dT := (dTX n1).
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwX n1 ell lo1).
+  Local Abbreviation dG := (dGX n1 ell base).
+  Local Abbreviation dT := (dTX n1).
 
   Variables (avs : list F) (aG aT : F) (csG csT : list (list F)).
   Variables (pB pS : list (list Zq)) (mB : list (list F)) (qB : list F) (mS : list (list F)) (qS : list F).
@@ -254,8 +248,8 @@ Section DBack.
   Hypothesis HcT : @shaped F dT csT.
   Hypothesis Hsh : shapedD n1 ell lo1 kd kB nqB kS nqS pB pS mB qB mS qS.
 
-  Local Notation xL := (avs, ((aG, csG), (aT, csT))).
-  Local Notation kc := (dkz lo1 lo2 k0 (kmOf xL) pB pS mB qB mS qS).
+  Local Abbreviation xL := (avs, ((aG, csG), (aT, csT))).
+  Local Abbreviation kc := (dkz lo1 lo2 k0 (kmOf xL) pB pS mB qB mS qS).
 
   (* decoding the coins built from model coins gives the model coins back *)
   Theorem dcoins_back :

@@ -25,10 +25,10 @@ Import ListNotations.
 
 Add Field fieldF2zdo : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation padd := (@LogDer.padd Fq2 fadd).
-Local Notation pscale := (@LogDer.pscale Fq2 fmul).
-Local Notation msumF := (@msum Fq2 fadd fmul).
+Local Abbreviation F := Fq2.
+Local Abbreviation padd := (@LogDer.padd Fq2 fadd).
+Local Abbreviation pscale := (@LogDer.pscale Fq2 fmul).
+Local Abbreviation msumF := (@msum Fq2 fadd fmul).
 
 Section DCoins.
 
@@ -36,10 +36,10 @@ Section DCoins.
   Variables (kB nB nqB kS nS nqS : nat).
   Variable k0 : dcoins.
 
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwX n1 ell lo1).
-  Local Notation SO := (SOX n1 ell lo1 kd).
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwX n1 ell lo1).
+  Local Abbreviation SO := (SOX n1 ell lo1 kd).
 
   (* the six random rows of the big matrix and the eight of the small one, before the split into data part and pad *)
   Definition LBd (mB : list (list F)) (qB : list F) : list (list Z) :=
@@ -120,14 +120,14 @@ Section DOpenZ.
   Variable km : list F.
   Variables (pB pS : list (list Zq)) (mB : list (list F)) (qB : list F) (mS : list (list F)) (qS : list F).
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwX n1 ell lo1).
-  Local Notation SO := (SOX n1 ell lo1 kd).
-  Local Notation kc := (dkz lo1 lo2 k0 km pB pS mB qB mS qS).
-  Local Notation PFk := (PFD lo1 lo2 kd base nB nS omB omS off s e E kc).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwX n1 ell lo1).
+  Local Abbreviation SO := (SOX n1 ell lo1 kd).
+  Local Abbreviation kc := (dkz lo1 lo2 k0 km pB pS mB qB mS qS).
+  Local Abbreviation PFk := (PFD lo1 lo2 kd base nB nS omB omS off s e E kc).
 
   Hypothesis Hp : dpok n1 ell lo1 lo2 kd base kB nB nqB kS nS nqS.
   Hypothesis Hk0 : dcok n1 ell lo1 lo2 kd base nB nqB nS nqS k0.
@@ -215,7 +215,7 @@ Section DOpenZ.
     rewrite app_nth1 by (rewrite length_map, h1; exact hi).
     rewrite (nth_indep (map (map Zof) pB) [] (map Zof [])) by (rewrite length_map, h1; exact hi).
     rewrite map_nth. rewrite padrow_app, !map_app, map_emb_Zof.
-    unfold rowB, ZkDecOpen.datasB. rewrite nth_map_seq0 by exact hi. rewrite map_app. f_equal.
+    unfold rowB, ZkDecOpen.datasB. rewrite nth_map_seq by exact hi. rewrite map_app. f_equal.
     unfold dBr, digrows. rewrite map_emb_zq. reflexivity.
   Qed.
 
@@ -228,7 +228,7 @@ Section DOpenZ.
     rewrite (nth_indep (map (map Zof) pS) [] (map Zof [])) by (rewrite length_map, h3; exact hj).
     rewrite map_nth. rewrite padrow_app, !map_app, map_emb_Zof.
     unfold rowS, ZkDecOpen.datasS. replace (SO + j - (kd * rwD n1 ell lo1 + 6))%nat with j by (unfold SOX, rwX; lia).
-    rewrite nth_map_seq0 by exact hj. rewrite map_app. f_equal.
+    rewrite nth_map_seq by exact hj. rewrite map_app. f_equal.
     unfold dSk. destruct j as [| [| [| j]]]; try lia; cbn [Nat.eqb nth].
     - unfold sRowZ. rewrite map_emb_zq. reflexivity.
     - unfold eRowZ. rewrite map_emb_zq. reflexivity.
@@ -245,8 +245,8 @@ Section DOpenZ.
   (* ---------------------------------------------------------------- *)
   (* the slot vectors *)
 
-  Local Notation bBk := (btBD lo1 kd base nB omB off E kc).
-  Local Notation bSk := (btSD lo2 nS omS s e kc).
+  Local Abbreviation bBk := (btBD lo1 kd base nB omB off E kc).
+  Local Abbreviation bSk := (btSD lo2 nS omS s e kc).
 
   Lemma msD_mask : forall v, (1 <= v <= 5)%nat ->
     map to_F (msD n1 ell lo1 kd bBk bSk v) = nth (v - 1) (mB ++ mS) [].
@@ -291,17 +291,17 @@ Section DOpenZ.
   Hypothesis Hkp : List.length (dt_kp T) = (kd + 6)%nat.
   Hypothesis Hlo1 : (lo1 <= m)%nat.
 
-  Local Notation aFx := (map to_F (aDX a)).
-  Local Notation ppFx := (to_F (bx pplain)).
-  Local Notation usFx := (fun i => map to_F (nth i (usX us) [])).
-  Local Notation ptDx := (map to_F (dt_th1 T ++ dt_th T)).
-  Local Notation th2x := (map to_F (dt_th2 T)).
-  Local Notation rzx := (map to_F (dt_rz T)).
-  Local Notation rtx := (map to_F (dt_rt T)).
-  Local Notation kpx := (map to_F (dt_kp T)).
-  Local Notation ccx := (to_F (nth 0 (dt_cl T) xzero)).
-  Local Notation cbDT := (cbD n1 ell lo1 kd base aFx ppFx usFx (dGX n1 ell base) (dTX n1) ptDx th2x rzx rtx kpx).
-  Local Notation dBk := (dBr lo1 kd base off E).
+  Local Abbreviation aFx := (map to_F (aDX a)).
+  Local Abbreviation ppFx := (to_F (bx pplain)).
+  Local Abbreviation usFx := (fun i => map to_F (nth i (usX us) [])).
+  Local Abbreviation ptDx := (map to_F (dt_th1 T ++ dt_th T)).
+  Local Abbreviation th2x := (map to_F (dt_th2 T)).
+  Local Abbreviation rzx := (map to_F (dt_rz T)).
+  Local Abbreviation rtx := (map to_F (dt_rt T)).
+  Local Abbreviation kpx := (map to_F (dt_kp T)).
+  Local Abbreviation ccx := (to_F (nth 0 (dt_cl T) xzero)).
+  Local Abbreviation cbDT := (cbD n1 ell lo1 kd base aFx ppFx usFx (dGX n1 ell base) (dTX n1) ptDx th2x rzx rtx kpx).
+  Local Abbreviation dBk := (dBr lo1 kd base off E).
 
   Lemma usD_run : forall v,
     map to_F (usD n1 ell lo1 kd base pplain a us bBk bSk (f1T T) v) = msumF PFk (cbDT v).
@@ -322,7 +322,7 @@ Section DOpenZ.
              kpx ltac:(rewrite length_map; exact Hkp) v iw h).
   Qed.
 
-  Local Notation vecTk := (vecT n1 ell lo1 lo2 kd base nB nS omB omS pplain off a us s e E kc T).
+  Local Abbreviation vecTk := (vecT n1 ell lo1 lo2 kd base nB nS omB omS pplain off a us s e E kc T).
 
   (* slot vector v: the model's mask m_v plus c times the combination of the model's rows *)
   Lemma vec_run : forall v, (1 <= v <= 5)%nat ->
@@ -339,7 +339,7 @@ Section DOpenZ.
       replace (fst iw) with (SO + (fst iw - SO))%nat by lia. apply PFD_dataS. lia.
   Qed.
 
-  Local Notation LkT := (LkD n1 ell lo1 kd base aFx ppFx usFx (dGX n1 ell base) (dTX n1) ptDx th2x rzx rtx kpx).
+  Local Abbreviation LkT := (LkD n1 ell lo1 kd base aFx ppFx usFx (dGX n1 ell base) (dTX n1) ptDx th2x rzx rtx kpx).
 
   Lemma LD_run : forall v, map to_F (LD n1 ell lo1 kd base pplain a us (f1T T) v) = LkT v.
   Proof.
@@ -365,8 +365,8 @@ Section DOpenZ.
     cbn [zipw LogDer.fsum nth app Nat.sub]. ring.
   Qed.
 
-  Local Notation gBx := (map to_F (dt_gB T)).
-  Local Notation gSx := (map to_F (dt_gS T)).
+  Local Abbreviation gBx := (map to_F (dt_gB T)).
+  Local Abbreviation gSx := (map to_F (dt_gS T)).
   Hypothesis HgB : List.length (dt_gB T) = (kd * rw + 6)%nat.
   Hypothesis HgS : List.length (dt_gS T) = 11%nat.
 
@@ -435,14 +435,14 @@ Section DOpenZ.
   (* ---------------------------------------------------------------- *)
   (* the opened columns *)
 
-  Local Notation omBK := (zq_of omB).
-  Local Notation omSK := (zq_of omS).
-  Local Notation JBn := (map Z.to_nat (dt_JB T)).
-  Local Notation JSn := (map Z.to_nat (dt_JS T)).
-  Local Notation encB := (@encJ Fq2 fzero fone fadd fmul (emb omBK) JBn).
-  Local Notation encS := (@encJ Fq2 fzero fone fadd fmul (emb omSK) JSn).
-  Local Notation openedK := (@opened Zq qzero qone qadd qmul).
-  Local Notation XeT := (fun i j => to_F (dXe (dfmk n1 ell lo1 kd
+  Local Abbreviation omBK := (zq_of omB).
+  Local Abbreviation omSK := (zq_of omS).
+  Local Abbreviation JBn := (map Z.to_nat (dt_JB T)).
+  Local Abbreviation JSn := (map Z.to_nat (dt_JS T)).
+  Local Abbreviation encB := (@encJ Fq2 fzero fone fadd fmul (emb omBK) JBn).
+  Local Abbreviation encS := (@encJ Fq2 fzero fone fadd fmul (emb omSK) JSn).
+  Local Abbreviation openedK := (@opened Zq qzero qone qadd qmul).
+  Local Abbreviation XeT := (fun i j => to_F (dXe (dfmk n1 ell lo1 kd
                           (dparts_of n1 ell lo1 lo2 kd base nB nS omB omS pplain off a us s e E kc T) T) i j)).
 
   Hypothesis HJBlt : forall j, In j JBn -> (j < nB)%nat.

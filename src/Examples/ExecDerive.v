@@ -23,10 +23,10 @@ Import ListNotations.
 
 Add Field fieldF2d : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
-Local Notation sc_run2 := (@sc_run Fq2 fzero fone fadd fmul Fq2_dec).
-Local Notation sc_verify2 := (@Sumcheck.sc_verify Fq2 fzero fone fadd fmul Fq2_dec).
-Local Notation coefmsgs2 := (@coefmsgs Fq2 fzero fone fadd fmul fsub fopp finv).
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation sc_run2 := (@sc_run Fq2 fzero fone fadd fmul Fq2_dec).
+Local Abbreviation sc_verify2 := (@Sumcheck.sc_verify Fq2 fzero fone fadd fmul Fq2_dec).
+Local Abbreviation coefmsgs2 := (@coefmsgs Fq2 fzero fone fadd fmul fsub fopp finv).
 
 (* ---------------------------------------------------------------------- *)
 (* tools *)
@@ -134,9 +134,9 @@ Section Derive.
   Variables (a b : list xf) (pp : xf).
   Variables cinx coutx : list (list xf * list xf).
   Variables n1 ell : nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
 
   (* the challenges *)
   Variables ru rv : list xf.
@@ -193,10 +193,10 @@ Section Derive.
   Definition cinF (i : nat) : @ctx Fq2 := ctxF (nth i cinx ([], [])).
   Definition coutF (j : nat) : @ctx Fq2 := ctxF (nth j coutx ([], [])).
 
-  Local Notation zpT2 := (@zpT n1 ell cinF).
-  Local Notation zhT2 := (@zhT n1 ell coutF).
-  Local Notation alT2 := alT.
-  Local Notation beT2 := (@beT n1).
+  Local Abbreviation zpT2 := (@zpT n1 ell cinF).
+  Local Abbreviation zhT2 := (@zhT n1 ell coutF).
+  Local Abbreviation alT2 := alT.
+  Local Abbreviation beT2 := (@beT n1).
 
   Definition c1F : list Fq2 := @point Fq2 (map to_F ru) (map to_F rv) (to_F alpha) (to_F beta).
 

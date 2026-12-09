@@ -41,8 +41,8 @@ Section LogDer.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation pz := (@pzero F zero).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation pz := (@pzero F zero).
 
   (* ------------------------------------------------------------------ *)
   (* Field facts *)

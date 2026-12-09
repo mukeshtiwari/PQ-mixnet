@@ -37,9 +37,9 @@ Section Mle.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation pz := (@pzero F zero).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation pz := (@pzero F zero).
 
   Definition feqb (x y : F) : bool := if Fdec x y then true else false.
 

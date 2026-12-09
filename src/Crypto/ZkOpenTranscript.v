@@ -50,14 +50,14 @@ Section ZkOpenTranscript.
 
   Local Infix "+" := add.
   Local Infix "-" := sub.
-  Local Notation pw := (@pw F one mul).
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation padd := (@padd F add).
-  Local Notation vadd := (@vadd F add).
-  Local Notation vsub := (@vsub F sub).
-  Local Notation lens := (@lens F).
-  Local Notation shaped := (@shaped F).
+  Local Abbreviation pw := (@pw F one mul).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation vadd := (@vadd F add).
+  Local Abbreviation vsub := (@vsub F sub).
+  Local Abbreviation lens := (@lens F).
+  Local Abbreviation shaped := (@shaped F).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.
@@ -72,8 +72,8 @@ Section ZkOpenTranscript.
   Hypothesis HJnd : NoDup J.
   Hypothesis HJ : forall j, In j J -> (j < n)%nat.
 
-  Local Notation rs_enc := (@rs_enc F zero one add mul omega).
-  Local Notation opened := (@opened F zero one add mul omega).
+  Local Abbreviation rs_enc := (@rs_enc F zero one add mul omega).
+  Local Abbreviation opened := (@opened F zero one add mul omega).
 
   (* a message at the opened columns *)
   Definition encJ (p : list F) : list F := map (fun j => rs_enc p j) J.
@@ -160,9 +160,9 @@ Section ZkOpenTranscript.
   Hypothesis Hsh : forall pads, length pads = length datas -> lens (length J) pads ->
     map encJ (tfun pads) = shJ (zipw (fun d p => opened d p J) datas pads).
 
-  Local Notation orand := (@orand F).
-  Local Notation shaped_orand := (@shaped_orand F J datas kk nm).
-  Local Notation oview := (@oview F zero one add mul omega J datas tfun).
+  Local Abbreviation orand := (@orand F).
+  Local Abbreviation shaped_orand := (@shaped_orand F J datas kk nm).
+  Local Abbreviation oview := (@oview F zero one add mul omega J datas tfun).
 
   Definition otr : Type := (F * (list (list F) * (list (list F) * list (list F))))%type.
 

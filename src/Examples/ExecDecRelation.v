@@ -11,7 +11,11 @@
    from Rdec to dvalid needs base^kd <= q.
 
    So the relation for which completeness is proven and the relation whose
-   witness the extractor outputs are the same relation Rdec. *)
+   witness the extractor outputs are the same relation Rdec.
+
+   range_int, range_int_unique. For a witness of the model, every noise
+   coefficient is the image of an integer z with -off <= z < B - off, and
+   for B <= q that integer is unique: the integer range step of Theorem 7.1. *)
 
 From Stdlib Require Import Utf8 ZArith List Lia Bool PeanoNat Arith setoid_ring.Field.
 From Algebra Require Import Hierarchy Group Monoid Field Integral_domain Ring.
@@ -71,8 +75,8 @@ Section DecRel.
   Variables (a b : list Z) (us ts : list (list Z)).
   Variables (s e : list Z) (E : list (list Z)).
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
 
   Hypothesis Hw : dwshape n1 ell s e E.
   Hypothesis Hus : List.length us = tau.
@@ -152,3 +156,57 @@ Section DecRel.
   Proof. intro hB. split; [exact dvalid_Rdec | exact (Rdec_dvalid hB)]. Qed.
 
 End DecRel.
+
+(* ---------------------------------------------------------------------- *)
+(* Theorem 7.1, the step from the field to the integers: range_exact (DecSound.v) gives every noise
+   coefficient of a witness as nF v - off with v < B; in GF(q^2) that is the image of the integer
+   v - off, in [-off, B - off), and when B <= q no other integer of that interval has the same image. *)
+
+Section RangeInt.
+
+  Variables n1 ell base : nat.
+  Hypothesis Hn1 : (1 <= n1)%nat.
+  Variable off : Z.
+  Variables (aF bF : list Fq2) (ppF : Fq2) (usF tsF : nat -> list Fq2).
+  Variable dts : list (list Fq2 -> Fq2).
+  Variables stab etab : list Fq2 -> Fq2.
+  Local Abbreviation B := (Z.of_nat (base ^ length dts)).
+  Local Abbreviation Ec := (@Ecoef Fq2 fzero fone fadd fmul fsub (to_F (bx off)) n1 ell base dts).
+
+  Lemma to_F_bz_sub : forall x y, to_F (bz (x - y)) = fsub (to_F (bz x)) (to_F (bz y)).
+  Proof.
+    intros x y.
+    assert (h : fadd (to_F (bz y)) (to_F (bz (- y))) = fzero)
+      by (rewrite <-xfft_to_F_bx_add, Z.add_opp_diag_r; apply xfft_bz0).
+    rewrite <-Z.add_opp_r, xfft_to_F_bx_add.
+    transitivity (fsub (fadd (to_F (bz x)) (fadd (to_F (bz y)) (to_F (bz (- y))))) (to_F (bz y))); [field |].
+    rewrite h. field.
+  Qed.
+
+  (* Theorem 7.1, the integer range step: for a witness of the model, every noise coefficient is the
+     image of an integer z with -off <= z < B - off, B = base^kd (kd = number of digit tables).
+     With off = B/2 (rounded down) these are the integers of the real interval [-B/2, B/2). *)
+  Theorem range_int :
+    @is_dec_witness Fq2 fzero fone fadd fmul fsub fopp aF bF ppF (to_F (bx off)) n1 ell base usF tsF dts stab etab
+      (@rangep Fq2 fzero fone fadd fmul fopp base) ->
+    forall i x, exists z, (- off <= z < B - off)%Z /\ Ec i x = to_F (bx z).
+  Proof.
+    intros hw i x.
+    destruct (@range_exact Fq2 fzero fone fadd fmul fsub fdiv fopp finv Fq2_dec Fq2_field (to_F (bx off)) n1 ell base Hn1
+                dts _ (@rangep_length Fq2 fzero fone fadd fmul fopp base) eq_refl (proj1 hw) i x) as (v & hv & ev).
+    exists (Z.of_nat v - off)%Z. split; [lia |].
+    rewrite ev. change (bx (Z.of_nat v - off)%Z) with (bz (Z.of_nat v - off)%Z).
+    rewrite to_F_bz_sub, to_F_bz_nat. reflexivity.
+  Qed.
+
+  (* the integer is unique when B <= q: two integers of the interval with the same image are equal *)
+  Theorem range_int_unique : (B <= Q)%Z -> forall z z',
+    (- off <= z < B - off)%Z -> (- off <= z' < B - off)%Z -> to_F (bx z) = to_F (bx z') -> z = z'.
+  Proof.
+    intros hB z z' hz hz' he.
+    assert (h : to_F (bz (z + off)) = to_F (bz (z' + off))).
+    { rewrite !xfft_to_F_bx_add. change (bz z) with (bx z). change (bz z') with (bx z'). rewrite he. reflexivity. }
+    apply xfft_bx_inj in h; lia.
+  Qed.
+
+End RangeInt.

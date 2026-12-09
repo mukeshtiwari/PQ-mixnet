@@ -37,11 +37,11 @@ Section Negacyclic.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation pz := (@pzero F zero).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation pz := (@pzero F zero).
 
   (* ------------------------------------------------------------------ *)
   (* Inner product: linearity in both arguments *)

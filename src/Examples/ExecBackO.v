@@ -21,14 +21,14 @@ Import ListNotations.
 
 Add Field fieldF2o : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation fsum := (@LogDer.fsum Fq2 fzero fadd).
-Local Notation dot := (@LogDer.dot Fq2 fzero fadd fmul).
-Local Notation pt2 := (@pt Fq2 fzero fone).
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
-Local Notation gmask2 := (@gmask Fq2 fzero fadd fmul).
-Local Notation Zp2 := (@Zp Fq2 fone fmul fsub).
-Local Notation nF2 := (@nF Fq2 fzero fone fadd).
+Local Abbreviation F := Fq2.
+Local Abbreviation fsum := (@LogDer.fsum Fq2 fzero fadd).
+Local Abbreviation dot := (@LogDer.dot Fq2 fzero fadd fmul).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation gmask2 := (@gmask Fq2 fzero fadd fmul).
+Local Abbreviation Zp2 := (@Zp Fq2 fone fmul fsub).
+Local Abbreviation nF2 := (@nF Fq2 fzero fone fadd).
 
 (* ---------------------------------------------------------------------- *)
 (* generic *)
@@ -57,8 +57,8 @@ Lemma cons9 : forall {A : Type} (x1 x2 x3 x4 x5 x6 x7 x8 x9 y1 y2 y3 y4 y5 y6 y7
 Proof. intros. subst. reflexivity. Qed.
 
 (* integers mod q as base-field elements *)
-Local Notation peval := (@eval Fq2 fzero fadd fmul).
-Local Notation pw2 := (@pw Fq2 fone fmul).
+Local Abbreviation peval := (@eval Fq2 fzero fadd fmul).
+Local Abbreviation pw2 := (@pw Fq2 fone fmul).
 
 Lemma idx_of_spec : forall js j k, In j js ->
   nth (idx_of js j k - k) js 0%nat = j /\ (k <= idx_of js j k < k + List.length js)%nat.
@@ -90,23 +90,23 @@ Section BackO.
   Variable k : coins.
   Variable sigma : list nat.
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwE n1 ell lo1).
-  Local Notation rs := (rsE ell lo2).
-  Local Notation SO := (SOE n1 ell lo1).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwE n1 ell lo1).
+  Local Abbreviation rs := (rsE ell lo2).
+  Local Abbreviation SO := (SOE n1 ell lo1).
 
-  Local Notation uPx := (uP ell pplain a b cin wr we1 we2).
-  Local Notation uhPx := (uhP cout sig).
-  Local Notation wshape := (witness_shape n1 ell cout sig wr we1 we2).
-  Local Notation cok := (coins_ok n1 ell lo1 lo2 nB nqB nS nqS k).
-  Local Notation pok := (params_ok n1 ell lo1 lo2 kB nB nqB kS nS nqS).
+  Local Abbreviation uPx := (uP ell pplain a b cin wr we1 we2).
+  Local Abbreviation uhPx := (uhP cout sig).
+  Local Abbreviation wshape := (witness_shape n1 ell cout sig wr we1 we2).
+  Local Abbreviation cok := (coins_ok n1 ell lo1 lo2 nB nqB nS nqS k).
+  Local Abbreviation pok := (params_ok n1 ell lo1 lo2 kB nB nqB kS nS nqS).
 
-  Local Notation bBx := (btB lo1 nB omB wr we1 we2 k).
-  Local Notation b1x := (btS1 lo2 nS omS sig k).
+  Local Abbreviation bBx := (btB lo1 nB omB wr we1 we2 k).
+  Local Abbreviation b1x := (btS1 lo2 nS omS sig k).
   Definition b2x (T : ptrace) : batch :=
     btS2 ell lo2 nS omS pplain a b cin cout sig wr we1 we2 k (tru T) (trv T) (ExecProve.alT T) (ExecProve.beT T).
   Definition AMx (T : ptrace) : list (list Z) := allmsgs bBx b1x (b2x T).
@@ -247,7 +247,7 @@ Section BackO.
   (* ------------------------------------------------------------------ *)
   (* the tables read off the honest rows *)
 
-  Local Notation rdt := (@rdtab Fq2 fzero fone Fq2_dec).
+  Local Abbreviation rdt := (@rdtab Fq2 fzero fone Fq2_dec).
 
   Lemma W_tab : wshape -> cok -> forall T kk x, (kk < 3)%nat -> (x < 2 ^ m)%nat ->
     rdt (PF T) (MixLayout.rW n1 ell lo1 kk) m lo1 (pt2 m x) = to_F (bx (nth x (nth kk (Wk wr we1 we2) []) 0%Z)).
@@ -340,10 +340,10 @@ Section BackO.
       rewrite to_F_nth, hWP, nth_comb_rows.
       rewrite (fsum_combine _ _ _ xzero []) by (rewrite xeq_table_length, hlp, hrA; reflexivity).
       rewrite xeq_table_length, hrA. apply fsum_seq_ext. intros i hi. cbn [fst snd].
-      rewrite (nth_map_seq_any _ tau i xzero hi), to_F_nth. reflexivity.
+      rewrite (nth_map_seq _ tau i xzero hi), to_F_nth. reflexivity.
     - intros i hi. rewrite <-pt_split by exact hy.
       rewrite (W_tab hw hk T kk (y + 2 ^ n1 * i) hkk) by (rewrite Nat.pow_add_r; nia).
-      rewrite (nth_map_seq_any _ tau i xzero hi).
+      rewrite (nth_map_seq _ tau i xzero hi).
       unfold Wk. change (nth kk (map (@List.concat Z) (Wpol wr we1 we2)) []) with (nth kk (map (@List.concat Z) (Wpol wr we1 we2)) (@List.concat Z [])).
       rewrite map_nth.
       rewrite (nth_concat_uniform _ N i y hlq hy) by lia. reflexivity.
@@ -462,8 +462,8 @@ Section BackO.
   (* ------------------------------------------------------------------ *)
   (* the batched value check *)
 
-  Local Notation fpreT := (fpre n1 ell sig k).
-  Local Notation clsPT := (clsP n1 ell lo1 lo2 pplain a b sig k).
+  Local Abbreviation fpreT := (fpre n1 ell sig k).
+  Local Abbreviation clsPT := (clsP n1 ell lo1 lo2 pplain a b sig k).
 
   Lemma comb_msum : forall T cb, map to_F (comb bBx b1x (b2x T) cb) = @msum Fq2 fadd fmul (PF T) (map pairF cb).
   Proof.
@@ -540,8 +540,8 @@ Section BackO.
   (* ------------------------------------------------------------------ *)
   (* the opened columns are the codewords of the honest rows *)
 
-  Local Notation fTx := (fT n1 ell lo1 lo2).
-  Local Notation partsT := (fun T => parts_of n1 ell lo1 lo2 pplain a b sig k bBx b1x (b2x T) T).
+  Local Abbreviation fTx := (fT n1 ell lo1 lo2).
+  Local Abbreviation partsT := (fun T => parts_of n1 ell lo1 lo2 pplain a b sig k bBx b1x (b2x T) T).
 
   Lemma XeB : wshape -> cok -> forall T i j, In j (map Z.to_nat (tJB T)) -> (j < nB)%nat -> (i < SO)%nat ->
     to_F (fXe (fTx (partsT T) T) i j) = peval (PF T i) (pw2 (to_F (bx omB)) j).
@@ -627,10 +627,10 @@ Section BackO.
   (* ------------------------------------------------------------------ *)
   (* step 4: the opening accepts *)
 
-  Local Notation vecPT := (fun T => vecP n1 ell lo1 lo2 pplain a b sig k bBx b1x (b2x T) T).
-  Local Notation msPT := (fun T => msP n1 ell lo1 lo2 bBx b1x (b2x T)).
-  Local Notation usPT := (fun T => usP n1 ell lo1 lo2 pplain a b sig k bBx b1x (b2x T) T).
-  Local Notation LPT := (fun T => LP n1 ell lo1 lo2 pplain a b sig k T).
+  Local Abbreviation vecPT := (fun T => vecP n1 ell lo1 lo2 pplain a b sig k bBx b1x (b2x T) T).
+  Local Abbreviation msPT := (fun T => msP n1 ell lo1 lo2 bBx b1x (b2x T)).
+  Local Abbreviation usPT := (fun T => usP n1 ell lo1 lo2 pplain a b sig k bBx b1x (b2x T) T).
+  Local Abbreviation LPT := (fun T => LP n1 ell lo1 lo2 pplain a b sig k T).
 
   Lemma eval_vec : forall T om n J (Xe : nat -> nat -> xf) v (R : nat -> Prop),
     (forall i j, R i -> In j J -> to_F (Xe i j) = peval (PF T i) (pw2 (to_F om) j)) ->

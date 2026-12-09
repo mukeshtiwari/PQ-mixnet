@@ -93,14 +93,14 @@ Section Open2.
 
   Local Infix "+" := add.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation padd := (@padd F add).
-  Local Notation vsub := (@vsub F sub).
-  Local Notation lensK := (@lens K).
-  Local Notation lensF := (@lens F).
-  Local Notation openedK := (@opened K kzero kone kadd kmul).
-  Local Notation pwK := (@pw K kone kmul).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation vsub := (@vsub F sub).
+  Local Abbreviation lensK := (@lens K).
+  Local Abbreviation lensF := (@lens F).
+  Local Abbreviation openedK := (@opened K kzero kone kadd kmul).
+  Local Abbreviation pwK := (@pw K kone kmul).
 
   Variable emb : K -> F.
 
@@ -125,8 +125,8 @@ Section Open2.
   Hypothesis HJS : forall j, In j JS -> (j < nS)%nat.
 
   (* a vector over F encoded at the opened columns, with the evaluation point mapped into F *)
-  Local Notation encB := (@encJ F zero one add mul (emb omB) JB).
-  Local Notation encS := (@encJ F zero one add mul (emb omS) JS).
+  Local Abbreviation encB := (@encJ F zero one add mul (emb omB) JB).
+  Local Abbreviation encS := (@encJ F zero one add mul (emb omS) JS).
 
   Variables datasB datasS : list (list K).
   Variables kkB nmB kkS nmS : nat.
@@ -306,15 +306,15 @@ Section OpenMix.
 
   Local Infix "+" := add.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation padd := (@padd F add).
-  Local Notation vadd := (@vadd F add).
-  Local Notation vsub := (@vsub F sub).
-  Local Notation lensK := (@lens K).
-  Local Notation lensF := (@lens F).
-  Local Notation openedK := (@opened K kzero kone kadd kmul).
-  Local Notation pwK := (@pw K kone kmul).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation vadd := (@vadd F add).
+  Local Abbreviation vsub := (@vsub F sub).
+  Local Abbreviation lensK := (@lens K).
+  Local Abbreviation lensF := (@lens F).
+  Local Abbreviation openedK := (@opened K kzero kone kadd kmul).
+  Local Abbreviation pwK := (@pw K kone kmul).
 
   Variable emb : K -> F.
   Variable lK : list K.
@@ -336,8 +336,8 @@ Section OpenMix.
   Hypothesis HJB : forall j, In j JB -> (j < nB)%nat.
   Hypothesis HJS : forall j, In j JS -> (j < nS)%nat.
 
-  Local Notation encB := (@encJ F zero one add mul (emb omB) JB).
-  Local Notation encS := (@encJ F zero one add mul (emb omS) JS).
+  Local Abbreviation encB := (@encJ F zero one add mul (emb omB) JB).
+  Local Abbreviation encS := (@encJ F zero one add mul (emb omS) JS).
 
   Variables datasB datasS : list (list K).
   Variables kkB nmB kpB kkS nmS kpS : nat.
@@ -359,7 +359,7 @@ Section OpenMix.
   Variables shpB shpS : list (list K) -> list F.
   Variables GhB GhS : list (list F) -> list F.
 
-  Local Notation ysOf := (fun om J datas p => zipw (fun d q => openedK om d q J) datas p).
+  Local Abbreviation ysOf := (fun om J datas p => zipw (fun d q => openedK om d q J) datas p).
 
   Hypothesis Hmu : forall pB pS, shapedP datasB JB pB -> shapedP datasS JS pS ->
     fsum (zipw dot (tfunB pB) LsB) + fsum (zipw dot (tfunS pS) LsS) = cv.

@@ -39,21 +39,21 @@ Section MixSoundC.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation cube := (@cube F zero one).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation tsum := (@tsum F zero one add).
-  Local Notation cube3 := (@cube3 F mul sub).
-  Local Notation tern := (@tern F zero one opp).
-  Local Notation sc_run := (@sc_run F zero one add mul Fdec).
-  Local Notation gC := (@gC F zero one add mul sub).
-  Local Notation wstar := (@wstar1 F zero one add mul sub).
-  Local Notation TC1 := (@TC1 F mul sub).
-  Local Notation TC2 := (@TC2 F mul sub).
-  Local Notation TC3 := (@TC3 F mul sub).
-  Local Notation GtrueC := (@GtrueC F zero one add mul).
-  Local Notation coefs := (@coefs F zero one add mul sub).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation tsum := (@tsum F zero one add).
+  Local Abbreviation cube3 := (@cube3 F mul sub).
+  Local Abbreviation tern := (@tern F zero one opp).
+  Local Abbreviation sc_run := (@sc_run F zero one add mul Fdec).
+  Local Abbreviation gC := (@gC F zero one add mul sub).
+  Local Abbreviation wstar := (@wstar1 F zero one add mul sub).
+  Local Abbreviation TC1 := (@TC1 F mul sub).
+  Local Abbreviation TC2 := (@TC2 F mul sub).
+  Local Abbreviation TC3 := (@TC3 F mul sub).
+  Local Abbreviation GtrueC := (@GtrueC F zero one add mul).
+  Local Abbreviation coefs := (@coefs F zero one add mul sub).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.

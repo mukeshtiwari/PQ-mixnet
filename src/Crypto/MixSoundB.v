@@ -36,16 +36,16 @@ Section MixSoundB.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation nF := (@nF F zero one add).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation mstar := (@mstar F zero one add mul sub).
-  Local Notation Zp := (@Zp F one mul sub).
-  Local Notation idr := (@idr F zero one add mul).
-  Local Notation tsum := (@tsum F zero one add).
-  Local Notation sc_run := (@sc_run F zero one add mul Fdec).
-  Local Notation gB := (@gB F zero one add mul sub).
-  Local Notation htab := (@htab F zero one add mul sub).
-  Local Notation GtrueB := (@GtrueB F zero one add mul).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation mstar := (@mstar F zero one add mul sub).
+  Local Abbreviation Zp := (@Zp F one mul sub).
+  Local Abbreviation idr := (@idr F zero one add mul).
+  Local Abbreviation tsum := (@tsum F zero one add).
+  Local Abbreviation sc_run := (@sc_run F zero one add mul Fdec).
+  Local Abbreviation gB := (@gB F zero one add mul sub).
+  Local Abbreviation htab := (@htab F zero one add mul sub).
+  Local Abbreviation GtrueB := (@GtrueB F zero one add mul).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.

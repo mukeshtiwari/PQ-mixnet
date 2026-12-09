@@ -9,7 +9,6 @@ Import ListNotations.
 
 Section Fermat_Little_Theorem.
 
-
   (* pascal triangle https://en.wikipedia.org/wiki/Binomial_coefficient *)
   (* nC0 = 1
      0C(S _) = 0 
@@ -27,18 +26,9 @@ Section Fermat_Little_Theorem.
     end
    end.
 
-
   Lemma nCo : forall n, (binomial_exp n 0 = 1)%nat.
   Proof.
     destruct n; simpl; reflexivity.
-  Qed.
-
-  Lemma nCone : forall n, (binomial_exp n 1 = n)%nat.
-  Proof.
-    induction n.
-    - simpl. reflexivity.
-    - simpl. rewrite IHn, nCo.
-      lia.
   Qed.
 
   Lemma k_gt_n : forall (n k : nat), (n < k)%nat -> (binomial_exp n k = 0)%nat.
@@ -56,7 +46,6 @@ Section Fermat_Little_Theorem.
       rewrite H₁. lia.
   Qed.
 
-
   Lemma nCn : forall n, (binomial_exp n n = 1)%nat.
   Proof.
     induction n.
@@ -66,16 +55,12 @@ Section Fermat_Little_Theorem.
       rewrite H. lia.
   Qed.
 
-
   Lemma snCsk : forall (n k : nat), 
     binomial_exp (S n) (S k) = (binomial_exp n (S k) + binomial_exp n k)%nat.
   Proof.
     intros ? ?; simpl;
     reflexivity.
   Qed.
-
-
-
 
   (* nCk = n!/ k! * (n - k)!
      (n + k)Ck = (n + k)!/ k! * n!
@@ -148,7 +133,6 @@ Section Fermat_Little_Theorem.
     | S n' => n :: list_upto n'
     end.
 
-
   Fixpoint take {A : Type} (n : nat) (l : list A) : list A :=
     match n with 
     | O => []
@@ -159,15 +143,6 @@ Section Fermat_Little_Theorem.
     end.
 
  
-  Fixpoint drop {A : Type} (n : nat) (l : list A) : list A :=
-    match n with 
-    | O => l
-    | S n' => match l with 
-      | [] => []
-      | h :: t => drop n' t
-    end
-    end.
-
   Fixpoint zip_with {A B C : Type} (f : A -> B -> C) (l₁ : list A) 
     (l₂ : list B) : list C :=
     match l₁, l₂ with
@@ -189,32 +164,6 @@ Section Fermat_Little_Theorem.
     intros * H. now rewrite zip_length_min,
     H, Nat.min_id.
   Qed.
-
-  Lemma zip_list_index {A B C : Type} (f : A -> B -> C) : forall 
-    (l₁ : list A) (l₂ : list B) k def₁ def₂ def₃, 
-    List.length l₁ = List.length l₂ -> 
-    (k < List.length l₁)%nat -> 
-    List.nth k (zip_with f l₁ l₂) def₁ = 
-    f (List.nth k l₁ def₂) (List.nth k l₂ def₃).
-  Proof.
-    induction l₁.
-    - simpl; intros ? ? ? ? ? Hl Hk.
-      lia.
-    - simpl; intros ? ? ? ? ? Hl Hk.
-      destruct l₂.
-      simpl in Hl.
-      lia.
-      simpl in Hl.
-      inversion Hl as [Hlt]; clear Hl.
-      destruct k.
-      simpl. reflexivity.
-      simpl.
-      assert (Hw : (k < List.length l₁)%nat) by lia.
-      clear Hk.
-      apply IHl₁; assumption.
-  Qed.
-
-
 
   Lemma zip_list_index_some {A B C : Type} (f : A -> B -> C) : forall 
     (l₁ : list A) (l₂ : list B) k t w, 
@@ -244,7 +193,6 @@ Section Fermat_Little_Theorem.
       apply IHl₁; assumption.
   Qed.
 
-
   Lemma index_some {A : Type} : forall (l : list A) k, 
     (k < List.length l)%nat -> 
     exists t, Some t = List.nth_error l k.
@@ -259,20 +207,6 @@ Section Fermat_Little_Theorem.
       lia.
   Qed.
 
-
-  Lemma take_drop_inv {A : Type} : forall (n : nat) (l : list A), 
-    (take n l ++ drop n l = l).
-  Proof.
-    induction n.
-    - simpl; intros ?; reflexivity.
-    - simpl; intros ?.
-      destruct l.
-      + reflexivity.
-      + simpl. rewrite IHn.
-        reflexivity.
-  Qed.
-
-
   Lemma list_upto_length : forall n : nat, 
     List.length (list_upto n) = S n.
   Proof.
@@ -280,17 +214,6 @@ Section Fermat_Little_Theorem.
     - simpl; reflexivity.
     - simpl; rewrite IHn;
       reflexivity.
-  Qed.
-
-
-  Lemma list_elem_bound : forall n x : nat, 
-    In x (list_upto n) -> (x <= n)%nat.
-  Proof.
-    induction n.
-    - simpl; intros ? [H | H]; lia.
-    - simpl; intros ? [H | H]. lia.
-      specialize (IHn x H).
-      lia.
   Qed.
 
   Lemma list_elem_nth : forall n k : nat,
@@ -307,12 +230,9 @@ Section Fermat_Little_Theorem.
         lia.
   Qed.
 
-
   Definition populate_terms (x y n : nat) : list (nat * nat * nat) :=
     List.map (fun k => (k, n - k, binomial_exp n k * Nat.pow x k * 
       Nat.pow y (n - k)))%nat (list_upto n).
-
-
 
   Lemma populate_terms_length : forall n x y : nat, 
     List.length (populate_terms x y n) = S n.
@@ -322,26 +242,6 @@ Section Fermat_Little_Theorem.
     rewrite List.length_map.
     apply list_upto_length.
   Qed.
-
-  Lemma populate_terms_values : forall n x y a b v : nat, 
-      In (a, b, v) (populate_terms x y n) ->
-      (a <= n /\ b <= n /\ a + b = n /\ 
-      v = binomial_exp n a * Nat.pow x a * 
-      Nat.pow y b)%nat.
-  Proof.
-    intros ? ? ? ? ? ? Hin.
-    unfold populate_terms in Hin.
-    apply in_map_iff in Hin.
-    destruct Hin as (xt & H₁ & H₂).
-    inversion H₁; subst.
-    apply list_elem_bound in H₂.
-    split. exact H₂.
-    split. lia.
-    split. lia.
-    lia.
-  Qed. 
-    
-
 
   Lemma populate_term_nth : forall n k x y,
     (k < List.length (populate_terms x y n))%nat -> 
@@ -372,7 +272,6 @@ Section Fermat_Little_Theorem.
     List.map (fun '(a, b, v) => (S a, b, x * v)%nat)
       (populate_terms x y n).
 
-
   Lemma mul_x_populate_terms_length : forall n x y : nat,
     List.length (mul_x_populate_terms x y n) = S n.
   Proof.
@@ -382,31 +281,6 @@ Section Fermat_Little_Theorem.
     populate_terms_length.
     reflexivity.
   Qed.
-
-
-
-  Lemma mul_x_populate_terms_values : forall n x y a b v : nat, 
-    In (S a, b, v) (mul_x_populate_terms x y n) ->
-    (a <= n /\ b <= n /\ a + b = n /\ 
-    v = binomial_exp n a * Nat.pow x (S a) * 
-    Nat.pow y b)%nat.
-  Proof.
-    intros ? ? ? ? ? ? Hin.
-    unfold mul_x_populate_terms in Hin.
-    apply in_map_iff in Hin.
-    destruct Hin as (xt & H₁ & H₂).
-    repeat destruct xt.
-    destruct p.
-    inversion H₁; subst.
-    apply populate_terms_values in H₂.
-    split. lia.
-    split. lia.
-    split. lia.
-    destruct H₂ as (H₂ & H₃ & H₄ & H₅).
-    simpl. lia.
-  Qed.
- 
-
 
   Lemma mul_x_populate_terms_nth : forall n k x y,
     (k < List.length (mul_x_populate_terms x y n))%nat ->
@@ -426,11 +300,9 @@ Section Fermat_Little_Theorem.
     f_equal. lia.
   Qed.
 
-
   Definition mul_y_populate_terms (x y n : nat) :=
     List.map (fun '(a, b, v) => (a, S b, y * v)%nat)
       (populate_terms x y n).
-
 
   Lemma mul_y_populate_terms_length : forall n x y : nat,
     List.length (mul_y_populate_terms x y n) = S n.
@@ -441,31 +313,6 @@ Section Fermat_Little_Theorem.
     populate_terms_length.
     reflexivity.
   Qed.
-
-
-
-
-  Lemma mul_y_populate_terms_values : forall n x y a b v : nat, 
-    In (a, S b, v) (mul_y_populate_terms x y n) ->
-    (a <= n /\ b <= n /\ a + b = n /\ 
-    v = binomial_exp n a * Nat.pow x a * 
-    Nat.pow y (S b))%nat.
-  Proof.
-    intros ? ? ? ? ? ? Hin.
-    unfold mul_y_populate_terms in Hin.
-    apply in_map_iff in Hin.
-    destruct Hin as (xt & H₁ & H₂).
-    repeat destruct xt.
-    destruct p.
-    inversion H₁; subst.
-    apply populate_terms_values in H₂.
-    split. lia.
-    split. lia.
-    split. lia.
-    destruct H₂ as (H₂ & H₃ & H₄ & H₅).
-    simpl. lia.
-  Qed.
-
 
   Lemma mul_y_populate_terms_nth : forall n k x y,
     (k < List.length (mul_y_populate_terms x y n))%nat ->
@@ -485,13 +332,10 @@ Section Fermat_Little_Theorem.
     f_equal. lia.
   Qed.
 
-
-
   (* align the two polynomials *)
   Definition append_mul_x_populate_terms (x y n : nat) :=
     mul_x_populate_terms x y n ++ [(O, S n, O)].
   
-
 
   Lemma append_mul_x_populate_terms_length : forall n x y,
     List.length (append_mul_x_populate_terms x y n) = 
@@ -506,48 +350,6 @@ Section Fermat_Little_Theorem.
 
   
 
-
-  Lemma append_mul_x_populate_terms_nth : forall n k x y,
-    (k < List.length (append_mul_x_populate_terms x y n))%nat ->
-    List.nth_error (append_mul_x_populate_terms x y n) k = 
-    (if k <? S n then 
-      Some (S (n - k), k, x * binomial_exp n (n - k) * Nat.pow x (n - k) * 
-      Nat.pow y k)
-    else Some (O, S n, O))%nat.
-  Proof.
-    intros * Hk.
-    pose proof (append_mul_x_populate_terms_length n x y) as Hv.
-    unfold append_mul_x_populate_terms.
-    pose proof (mul_x_populate_terms_length n x y) as Hp.
-    assert (Ht : ((k < S n) \/ (k = S n))%nat) by lia.
-    destruct Ht as [Ht | Ht].
-    assert (Hw : ((k <? S n) = true)%nat).
-    apply Nat.ltb_lt. exact Ht.
-    rewrite Hw.
-    rewrite nth_error_app1.
-    rewrite mul_x_populate_terms_nth.
-    f_equal. lia. 
-    lia.
-    assert (Hw : ((k <? S n) = false)%nat). rewrite Ht.
-    apply Nat.ltb_ge. lia.
-    rewrite Hw. 
-    pose proof (@nth_error_app2 _ (mul_x_populate_terms x y n) 
-    [(0%nat, S n, 0%nat)] k) as Hpp.
-    assert (Hvw : (length (mul_x_populate_terms x y n) <= k)%nat).
-    lia.
-    specialize (Hpp Hvw).
-    rewrite Hpp.
-    rewrite Ht.
-    rewrite Hp.
-    simpl. 
-    assert (Hnn : (n - n = 0)%nat) by lia.
-    rewrite Hnn.
-    simpl. reflexivity.
-  Qed.
-    
-
-
-  
   Definition append_mul_y_populate_terms (x y n : nat) :=
     (S n, O, O) :: mul_y_populate_terms x y n.
   
@@ -563,52 +365,11 @@ Section Fermat_Little_Theorem.
     lia.
   Qed.
 
-
-  Lemma append_mul_y_populate_terms_nth : forall n k x y,
-    (k < List.length (append_mul_y_populate_terms x y n))%nat ->
-    List.nth_error (append_mul_y_populate_terms x y n) k =
-    (if k =? O then Some (S n, O, O) 
-    else Some ((n - (k - 1)), S (k - 1), y * binomial_exp n (n - (k - 1)) * 
-      Nat.pow x (n - (k - 1)) * Nat.pow y (k - 1)))%nat.
-  Proof.
-    intros * Hk.
-    unfold append_mul_y_populate_terms.
-    assert (Ht : ((k = 0) \/ (0 < k))%nat). lia.
-    destruct Ht as [Ht | Ht].
-    rewrite Ht. simpl.
-    reflexivity.
-    assert (Hw : (k =? 0 = false)%nat).
-    apply Nat.eqb_neq. lia.
-    rewrite Hw.
-    pose proof (@nth_error_app2 _ [(S n, 0, 0)] 
-      (mul_y_populate_terms x y n) k) as Hp.
-    simpl in Hp.
-    assert (Htt : (1 <= k)%nat). lia.
-    specialize (Hp Htt).
-    rewrite Hp.
-    simpl. 
-    rewrite mul_y_populate_terms_nth.
-    f_equal.
-    pose proof (append_mul_y_populate_terms_length n x y) as Hwtt.
-    unfold append_mul_y_populate_terms in Hwtt.
-    simpl in Hwtt.
-    rewrite mul_y_populate_terms_length.
-    rewrite append_mul_y_populate_terms_length in Hk.
-    lia.
-  Qed.
-    
-
-
-
-  (* assumes that indexes are aligned *)
   Definition add_polynomials (x y n : nat) :=
     zip_with 
     (fun '(x, y, a) '(_, _, b) => (x, y, a + b)%nat)
     (append_mul_x_populate_terms x y n)
     (append_mul_y_populate_terms x y n).
-
-
-
 
   Lemma add_polynomials_length : forall x y n, 
     List.length (add_polynomials x y n) = S (S n).
@@ -622,113 +383,6 @@ Section Fermat_Little_Theorem.
     rewrite append_mul_y_populate_terms_length.
     reflexivity.
   Qed.
-
-
-
-  Lemma add_polynomials_nth : forall n x y k  a b c u v w l m t : nat,
-    (k < S (S n))%nat ->
-    Some (a, b, c) = List.nth_error (append_mul_x_populate_terms x y n) k ->
-    Some (u, v, w) = List.nth_error (append_mul_y_populate_terms x y n) k ->
-    Some (l, m, t) = List.nth_error (add_polynomials x y n) k -> 
-    (a = l /\ b = m /\ t = c + w /\ l = u /\ m = v)%nat.
-  Proof.
-    intros * Hk Ha Hb Hc.
-    rewrite append_mul_x_populate_terms_nth in Ha.
-    rewrite append_mul_y_populate_terms_nth in Hb.
-    unfold add_polynomials in Hc.
-    pose proof (append_mul_x_populate_terms_length n x y) as Hx.
-    pose proof (append_mul_y_populate_terms_length n x y) as Hy.
-    assert (Hxx : (k < length (append_mul_x_populate_terms x y n))%nat).
-    lia.
-    assert(Hyy: (k < length (append_mul_y_populate_terms x y n))%nat).
-    lia.
-    destruct (index_some (append_mul_x_populate_terms x y n) k Hxx) as [t₁ Ht₁].
-    destruct (index_some (append_mul_y_populate_terms x y n) k Hyy) as [t₂ Ht₂].
-    erewrite zip_list_index_some with (t := t₁) (w := t₂) in Hc.
-    destruct t₁. destruct p.
-    destruct t₂. destruct p.
-    inversion Hc; subst; clear Hc.
-    rewrite append_mul_x_populate_terms_nth in Ht₁.
-    rewrite append_mul_y_populate_terms_nth in Ht₂.
-    assert (Ht : ((k = O) \/ (k = (S n)) \/ (S O <= k < S n))%nat).
-    lia.
-    destruct Ht as [Ht | [Ht | Ht]].
-    rewrite Ht in Hb, Ht₂.
-    simpl in *.
-    assert (Hkt : (k <? S n = true)%nat).
-    rewrite Ht. compute. reflexivity.
-    rewrite Hkt in Ha, Ht₁.
-    inversion Ha; subst; clear Ha.
-    inversion Hb; subst; clear Hb.
-    inversion Ht₁; subst; clear Ht₁.
-    inversion Ht₂; subst; clear Ht₂.
-    simpl. lia.
-    assert (Hkt: (k =? 0 = false)%nat).
-    rewrite Ht. compute. reflexivity.
-    rewrite Hkt in Hb, Ht₂.
-    clear Hkt.
-    assert (Hkt: (k <? S n = false)%nat).
-    rewrite Ht. apply Nat.ltb_irrefl.
-    rewrite Hkt in Ha, Ht₁.
-    clear Hkt.
-    inversion Ha; subst; clear Ha.
-    inversion Hb; subst; clear Hb.
-    inversion Ht₁; subst; clear Ht₁.
-    inversion Ht₂; subst; clear Ht₂.
-    simpl.
-    repeat split; try lia.
-    assert (Hn : (n - 0 = n)%nat).
-    lia. clear Hn.
-    destruct Ht as [Htl Htr].
-    assert (Hkt : (k <? S n = true)%nat).
-    apply Nat.ltb_lt. exact Htr.
-    rewrite Hkt in Ha, Ht₁.
-    clear Hkt.
-    assert (Hkt: (k =? 0 = false)%nat).
-    apply Nat.eqb_neq. lia.
-    rewrite Hkt in Hb, Ht₂.
-    clear Hkt.
-    inversion Ha; subst; clear Ha.
-    inversion Hb; subst; clear Hb.
-    inversion Ht₁; subst; clear Ht₁.
-    inversion Ht₂; subst; clear Ht₂.
-    lia.
-    all:(try assumption; try reflexivity).
-    rewrite Hx, Hy. reflexivity.
-    rewrite append_mul_y_populate_terms_length.
-    lia.
-    rewrite append_mul_x_populate_terms_length.
-    lia.
-  Qed.
-
-
-  
-  
-  Lemma add_polynomials_membership : forall n x y k : nat,
-    (k < S (S n))%nat ->
-    List.nth k (add_polynomials x y n) (O, O, O) = 
-    (fun '(x, y, a) '(_, _, b) => (x, y, a + b)%nat)
-    (List.nth k (append_mul_x_populate_terms x y n) (O, O, O))
-    (List.nth k (append_mul_y_populate_terms x y n) (O, O, O)).
-  Proof.
-    intros ? ? ? ? Hk.
-    unfold add_polynomials.
-    erewrite zip_list_index.
-    reflexivity.
-    unfold append_mul_x_populate_terms,
-    append_mul_y_populate_terms,
-    mul_x_populate_terms, 
-    mul_y_populate_terms.
-    simpl. rewrite List.length_map,
-    List.last_length. simpl.
-    rewrite List.length_map.
-    apply f_equal.
-    reflexivity.
-    rewrite append_mul_x_populate_terms_length.
-    exact Hk.
-  Qed.
-
-
 
   Lemma populate_terms_membership : forall n k x y a b c u v w l m t : nat,
     (k < S (S n))%nat ->
@@ -848,7 +502,6 @@ Section Fermat_Little_Theorem.
     lia.
   Qed.
 
-
   Lemma populate_terms_membership_simp : forall n k x y a b c u v w : nat,
     (k < S (S n))%nat ->
     Some (a, b, c) = List.nth_error (append_mul_x_populate_terms x y n) k ->
@@ -933,7 +586,6 @@ Section Fermat_Little_Theorem.
       exact H.
   Qed.
 
-
   (*
   
   Example ct : add_polynomials 1 0 5 = populate_terms 1 0 6.
@@ -959,13 +611,10 @@ Section Fermat_Little_Theorem.
   Qed.
     
 
-
   
   Definition sum_xy (x y : nat) (n : nat) : nat :=
     List.fold_right (fun x acc => acc + x)%nat 0%nat 
     (List.map (fun '(_, _, x) => x ) (populate_terms x y n)).
-
-
 
   Lemma fold_right_eq : forall l n a x y,
     a * fold_right (fun x0 acc : nat => acc + x0) 0
@@ -981,7 +630,6 @@ Section Fermat_Little_Theorem.
       rewrite IHl.
       lia.
   Qed.
-
 
   Lemma fold_right_add : forall l n x y, 
     fold_right (fun x0 acc : nat => acc + x0) 0
@@ -1001,7 +649,6 @@ Section Fermat_Little_Theorem.
       rewrite <-IHl.
       lia.
   Qed. 
-
 
   Lemma push_fn_inside : forall l n x y att bt ct ut vt wt,
     map (fun '(y0, x0) => let '(_, _) := y0 in x0)
@@ -1033,7 +680,6 @@ Section Fermat_Little_Theorem.
       rewrite IHl.
       reflexivity.
   Qed.     
-
 
   Lemma fold_right_simp : forall l n x y u v, 
     fold_right (fun x0 acc : nat => acc + x0) 0
@@ -1126,8 +772,6 @@ Section Fermat_Little_Theorem.
       reflexivity.
   Qed.
 
-
-
   Lemma connection_between_divide_and_mod : forall n p : nat,
     prime (Z.of_nat p) ->
     Nat.divide p n <-> Nat.modulo n p = 0.
@@ -1162,7 +806,6 @@ Section Fermat_Little_Theorem.
     exact H.
   Qed.
 
-
   Lemma prime_div_mul : forall p a b : nat,
     prime (Z.of_nat p) -> Nat.divide p (a * b) -> 
     Nat.divide p a \/ Nat.divide p b.
@@ -1194,7 +837,6 @@ Section Fermat_Little_Theorem.
   Qed.
 
     
-
 
     
   Theorem divide_is_le : forall a b : nat, b <> 0 -> Nat.divide a b -> a <= b.
@@ -1248,8 +890,6 @@ Section Fermat_Little_Theorem.
   Qed.  
         
 
-
-
   Lemma fact_pk_nt_zero : forall k p : nat, 
     prime (Z.of_nat p) -> 1 <= k < p -> Nat.modulo (fact (p - k)) p <> 0.
   Proof.
@@ -1260,7 +900,6 @@ Section Fermat_Little_Theorem.
     exact Hp.
     exact H.
   Qed.
-
 
   Lemma fact_p_zero : forall p : nat, 
     prime (Z.of_nat p) ->  Nat.modulo (fact p) p = 0.
@@ -1277,7 +916,6 @@ Section Fermat_Little_Theorem.
     Nat.Div0.mod_mul.
     reflexivity.
   Qed.
-
 
   (*
       Proof Idea:
@@ -1369,23 +1007,6 @@ Section Fermat_Little_Theorem.
     lia.
   Qed.
 
-
-  Lemma list_upto_no_dup : forall n, 
-    NoDup (list_upto n).
-  Proof.
-    induction n.
-    + simpl. constructor.
-      intros H. inversion H.
-      constructor.
-    + simpl. constructor.
-      intros H.
-      pose proof list_elem_bound n (S n) H as Hf.
-      lia.
-      exact IHn.
-  Qed.
-
-
-
   Lemma split_upto_hd_tl : forall n : nat, 
     2 <= n -> exists l : list nat, 
     list_upto n = n :: l ++ [0] /\ 
@@ -1414,10 +1035,7 @@ Section Fermat_Little_Theorem.
            lia.
   Qed.
 
-
-
      
-
 
   Lemma prime_pow_exp : forall (x p : nat),
     prime (Z.of_nat p) ->
@@ -1467,8 +1085,6 @@ Section Fermat_Little_Theorem.
       exact Hp. 
       lia.
   Qed.
-
-
 
   Lemma fermat_little_simp : forall n p : nat, prime (Z.of_nat p) ->
     Nat.modulo (Nat.pow n p) p = Nat.modulo n p.
@@ -1670,7 +1286,6 @@ Section Fermat_Little_Theorem.
     all:nia.
   Qed.
 
-
   Lemma fermat_bound_nat : 
     forall (n a p : nat),
     prime (Z.of_nat p) ->
@@ -1721,7 +1336,6 @@ Section Fermat_Little_Theorem.
       nia.
   Qed.
 
-
   Lemma fermat_bound_gen : 
     forall (a n p : Z),
     prime p -> 
@@ -1757,8 +1371,6 @@ Section Fermat_Little_Theorem.
   Qed.
    
       
-
-
 
   Lemma fermat_bound : 
     forall (a : Z) (p : Z),

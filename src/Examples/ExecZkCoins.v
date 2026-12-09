@@ -22,7 +22,7 @@ From Crypto Require Import Counting LogDer Mle CubeIndex Sumcheck SumcheckMask M
 From Examples Require Import ConcreteField ExecField ExecSumcheck ExecHash ExecOpen ExecPublic ExecVerify ExecProveBase ExecFold ExecSerial ExecProve ExecBack ExecBackD ZkOpenMix ZkMixJoin.
 Import ListNotations.
 
-Local Notation F := Fq2.
+Local Abbreviation F := Fq2.
 
 (* ---------------------------------------------------------------------- *)
 (* integers in [0, q) and field elements *)
@@ -121,17 +121,17 @@ Section Coins.
   Variables n1 ell lo1 lo2 : nat.
   Variables (kB nB nqB kS nS nqS : nat).
 
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwE n1 ell lo1).
-  Local Notation rs := (rsE ell lo2).
-  Local Notation dsA := (map (MixSummands.degA ell) (seq 0 ell)).
-  Local Notation dsB := (map (fun _ : nat => 2%nat) (seq 0 n1)).
-  Local Notation dsC := (map (MixSummands.degC m) (seq 0 m)).
-  Local Notation pok := (params_ok n1 ell lo1 lo2 kB nB nqB kS nS nqS).
-  Local Notation cok := (coins_ok n1 ell lo1 lo2 nB nqB nS nqS).
-  Local Notation shZ := (shapedZ n1 ell lo1 lo2 kB nqB kS nqS).
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwE n1 ell lo1).
+  Local Abbreviation rs := (rsE ell lo2).
+  Local Abbreviation dsA := (map (MixSummands.degA ell) (seq 0 ell)).
+  Local Abbreviation dsB := (map (fun _ : nat => 2%nat) (seq 0 n1)).
+  Local Abbreviation dsC := (map (MixSummands.degC m) (seq 0 m)).
+  Local Abbreviation pok := (params_ok n1 ell lo1 lo2 kB nB nqB kS nS nqS).
+  Local Abbreviation cok := (coins_ok n1 ell lo1 lo2 nB nqB nS nqS).
+  Local Abbreviation shZ := (shapedZ n1 ell lo1 lo2 kB nqB kS nqS).
 
   Definition rowsRed (rows : list (list Z)) : Prop := Forall (Forall zred) rows.
   Definition coins_red (k : coins) : Prop :=
@@ -341,14 +341,14 @@ Section Back.
   Variables (kB nB nqB kS nS nqS : nat).
   Variable k0 : coins.
 
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwE n1 ell lo1).
-  Local Notation rs := (rsE ell lo2).
-  Local Notation dsA := (map (MixSummands.degA ell) (seq 0 ell)).
-  Local Notation dsB := (map (fun _ : nat => 2%nat) (seq 0 n1)).
-  Local Notation dsC := (map (MixSummands.degC m) (seq 0 m)).
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwE n1 ell lo1).
+  Local Abbreviation rs := (rsE ell lo2).
+  Local Abbreviation dsA := (map (MixSummands.degA ell) (seq 0 ell)).
+  Local Abbreviation dsB := (map (fun _ : nat => 2%nat) (seq 0 n1)).
+  Local Abbreviation dsC := (map (MixSummands.degC m) (seq 0 m)).
 
   Variables (avs : list F) (aA aB aC : F) (csA csB csC : list (list F)).
   Variables (pB pS : list (list Zq)) (mB mS : list (list F)) (qB qS : list F).
@@ -359,8 +359,8 @@ Section Back.
   Hypothesis HcC : @shaped F dsC csC.
   Hypothesis Hsh : shapedZ n1 ell lo1 lo2 kB nqB kS nqS pB pS mB qB mS qS.
 
-  Local Notation kx := (kOf' k0 avs aA csA aB csB aC csC).
-  Local Notation kc := (kz ell lo1 lo2 kx pB pS mB qB mS qS).
+  Local Abbreviation kx := (kOf' k0 avs aA csA aB csB aC csC).
+  Local Abbreviation kc := (kz ell lo1 lo2 kx pB pS mB qB mS qS).
 
   (* decoding the coins built from model coins gives the model coins back *)
   Theorem coins_back :

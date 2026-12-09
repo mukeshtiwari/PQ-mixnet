@@ -144,9 +144,9 @@ Section Verify.
   Variable pplain : Z.
   Variables (a b : list Z) (cin cout : list (list Z * list Z)).
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
   Definition rwE : nat := MixLayout.rw n1 ell lo1.
   Definition rsE : nat := MixLayout.rs ell lo2.
   Definition SOE : nat := (3 * rwE + 6)%nat.
@@ -162,7 +162,7 @@ Section Verify.
   Definition coutX : list (list xf * list xf) := map ctxX cout.
 
   Definition digest : bytes :=
-    sha256 (flat_map ser_base (a ++ b ++ flat_map (fun c => fst c ++ snd c) cin ++ flat_map (fun c => fst c ++ snd c) cout)).
+    sha256_ser [] (a ++ b ++ flat_map (fun c => fst c ++ snd c) cin ++ flat_map (fun c => fst c ++ snd c) cout).
 
   (* layout of the opening (MixFinal.v) *)
   Definition kindE (v : nat) : bool := Nat.eqb v 4.

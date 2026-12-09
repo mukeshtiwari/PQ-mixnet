@@ -25,14 +25,14 @@ Section OpenClaims.
     {Fdec : forall x y : F, {x = y} + {x <> y}}
     {Hf : @field F (@eq F) zero one opp add sub mul inv div}.
 
-  Local Notation pw := (@pw F one mul).
-  Local Notation pi := (@pi F zero add mul).
-  Local Notation gterm := (@gterm F).
-  Local Notation gsel := (@gsel F mul).
-  Local Notation gbatch := (@gbatch F mul).
-  Local Notation cbk := (@cbk F one mul).
-  Local Notation Lk := (@Lk F add mul).
-  Local Notation gtval := (@gtval F zero add mul).
+  Local Abbreviation pw := (@pw F one mul).
+  Local Abbreviation pi := (@pi F zero add mul).
+  Local Abbreviation gterm := (@gterm F).
+  Local Abbreviation gsel := (@gsel F mul).
+  Local Abbreviation gbatch := (@gbatch F mul).
+  Local Abbreviation cbk := (@cbk F one mul).
+  Local Abbreviation Lk := (@Lk F add mul).
+  Local Abbreviation gtval := (@gtval F zero add mul).
 
   (* the rows that a compiled slot uses *)
   Lemma gsel_rows : forall k0 (cl : list gterm) v i, In i (map fst (gsel k0 cl v)) ->
@@ -79,8 +79,8 @@ Section OpenClaims.
   Hypothesis HeB : (2 * eb < nb - kb + 1)%nat.
   Hypothesis HeS : (2 * es < ns - ks + 1)%nat.
 
-  Local Notation codeB := (@rs_code F zero one add mul omB nb kb).
-  Local Notation codeS := (@rs_code F zero one add mul omS ns ks).
+  Local Abbreviation codeB := (@rs_code F zero one add mul omB nb kb).
+  Local Abbreviation codeS := (@rs_code F zero one add mul omS ns ks).
 
   Hypothesis ProxB : forall (m : nat -> F) (rows : list (nat -> F)) (cl : list F -> bool),
     (forall g, cl g = true -> close nb eb codeB (pi m rows g)) ->
@@ -100,7 +100,7 @@ Section OpenClaims.
   Variables xmpB xmpS : nat -> F.
   Hypothesis Hdisj : forall i, In i rwsS -> ~ In i rwsB.
 
-  Local Notation Pd := (@Pdec F zero one add mul Fdec lf omB omS nb kb eb ns ks es X rwsB).
+  Local Abbreviation Pd := (@Pdec F zero one add mul Fdec lf omB omS nb kb eb ns ks es X rwsB).
 
   (* the claims *)
   Variable kind : nat -> bool.

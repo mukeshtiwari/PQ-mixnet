@@ -33,11 +33,11 @@ Section SlotAttack.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation nmul := (@nmul F zero add mul opp).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation pw := (@pw F one mul).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation nmul := (@nmul F zero add mul opp).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation pw := (@pw F one mul).
 
   Definition psub (f alpha : list F) : list F := padd f (pscale (opp one) alpha).
 
@@ -77,27 +77,27 @@ Section SlotAttack17.
 
   Lemma prime17 : prime 17.
   Proof.
-    apply prime_intro; [lia |]. intros n hn.
-    assert (h : (n = 1 \/ n = 2 \/ n = 3 \/ n = 4 \/ n = 5 \/ n = 6 \/ n = 7 \/ n = 8 \/ n = 9 \/
+    (* no divisor between 2 and 16: for each n, k * n = 17 has no integer solution *)
+    apply prime_alt; split; [lia |]. intros n hn [k hk].
+    assert (h : (n = 2 \/ n = 3 \/ n = 4 \/ n = 5 \/ n = 6 \/ n = 7 \/ n = 8 \/ n = 9 \/
                  n = 10 \/ n = 11 \/ n = 12 \/ n = 13 \/ n = 14 \/ n = 15 \/ n = 16)%Z) by lia.
-    repeat (destruct h as [h | h]; [subst n; apply Zgcd_1_rel_prime; reflexivity |]).
-    subst n; apply Zgcd_1_rel_prime; reflexivity.
+    repeat (destruct h as [h | h]; [subst n; lia |]). subst n; lia.
   Qed.
 
-  Local Notation F17 := (@Zpfield.Zp 17).
-  Local Notation zero17 := (@Zpfield.zero 17 prime17).
-  Local Notation one17 := (@Zpfield.one 17 prime17).
-  Local Notation add17 := (@Zpfield.zp_add 17).
-  Local Notation mul17 := (@Zpfield.zp_mul 17).
-  Local Notation sub17 := (@Zpfield.zp_sub 17).
-  Local Notation div17 := (@Zpfield.zp_div 17).
-  Local Notation opp17 := (@Zpfield.zp_opp 17 prime17).
-  Local Notation inv17 := (@Zpfield.zp_inv 17).
-  Local Notation nmul17 := (@nmul F17 zero17 add17 mul17 opp17).
-  Local Notation psub17 := (@psub F17 one17 add17 mul17 opp17).
-  Local Notation dot17 := (@dot F17 zero17 add17 mul17).
-  Local Notation peval17 := (@eval F17 zero17 add17 mul17).
-  Local Notation pw17 := (@pw F17 one17 mul17).
+  Local Abbreviation F17 := (@Zpfield.Zp 17).
+  Local Abbreviation zero17 := (@Zpfield.zero 17 prime17).
+  Local Abbreviation one17 := (@Zpfield.one 17 prime17).
+  Local Abbreviation add17 := (@Zpfield.zp_add 17).
+  Local Abbreviation mul17 := (@Zpfield.zp_mul 17).
+  Local Abbreviation sub17 := (@Zpfield.zp_sub 17).
+  Local Abbreviation div17 := (@Zpfield.zp_div 17).
+  Local Abbreviation opp17 := (@Zpfield.zp_opp 17 prime17).
+  Local Abbreviation inv17 := (@Zpfield.zp_inv 17).
+  Local Abbreviation nmul17 := (@nmul F17 zero17 add17 mul17 opp17).
+  Local Abbreviation psub17 := (@psub F17 one17 add17 mul17 opp17).
+  Local Abbreviation dot17 := (@dot F17 zero17 add17 mul17).
+  Local Abbreviation peval17 := (@eval F17 zero17 add17 mul17).
+  Local Abbreviation pw17 := (@pw F17 one17 mul17).
 
   Definition z17 (n : Z) : F17 := Zpfield.mk_zp (n mod 17) (Zmod_mod n 17).
 

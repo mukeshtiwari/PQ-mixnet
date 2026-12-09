@@ -23,13 +23,25 @@
 
        dec_bound * |O| + open_bound * |Omega_dec|.
 
-   Still outside: the transcript and the Merkle paths (xdec_front), and
-   the binding of the Merkle commitment. *)
+   Theorem xdec_compose_merkle: the same bound for the challenge tuples at
+   which the whole extracted verifier accepts (parser on a byte string,
+   xdec_front with its Merkle checks, back end), the messages agree with
+   the prover (agreesD_msgs), the two roots are the Merkle roots of
+   committed salted columns whose entries define X, and no pair of SHA-256
+   inputs computed from the run is a collision. The hypothesis on the
+   opened entries (agreesD_cols) is then proven (dcols_from_merkle).
+
+   Proximity (HproxB, HproxS): proven in regime Delta = 3 (pn = e + 2,
+   3 e < n - k + 1), assumed in regime Delta = 2.
+
+   Still outside: Fiat-Shamir as a random oracle, and the probability that
+   a run hits a SHA-256 collision. *)
 
 From Stdlib Require Import Utf8 ZArith List Lia Bool PeanoNat Arith.
 From Algebra Require Import Hierarchy Group Monoid Field Integral_domain Ring.
 From Crypto Require Import Counting Card LogDer Mle Negacyclic Bgv Proximity ReedSolomon Opening MatQueries OpenSound SlotKinds OpenClaims Sumcheck SumcheckSound CubeIndex RowLayout ZeroTest DecSound DecLayout DecFinal MixAgree DecAgree.
-From Examples Require Import ConcreteField ExecField ExecSumcheck ExecHash ExecClaims ExecOpen ExecPublic ExecDerive ExecVerify ExecDec.
+From Examples Require Import ConcreteField ExecField ExecSumcheck ExecHash ExecClaims ExecOpen ExecPublic ExecDerive ExecVerify ExecDec ExecBind.
+From Examples Require ExecDecRelation.
 Import ListNotations.
 Local Open Scope list_scope.
 
@@ -40,11 +52,11 @@ Section DecCompose.
   Variables (pplain off : Z).
   Variables (a b : list Z) (us ts : list (list Z)).
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation SO := (SOX n1 ell lo1 kd).
-  Local Notation rw := (rwX n1 ell lo1).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation SO := (SOX n1 ell lo1 kd).
+  Local Abbreviation rw := (rwX n1 ell lo1).
 
   Variable lf : list Fq2.
   Variables eb es : nat.
@@ -56,9 +68,9 @@ Section DecCompose.
   Definition offDF : Fq2 := to_F (bx off).
   Definition usM (i : nat) : list Fq2 := map to_F (nth i (usX us) []).
   Definition tsM : nat -> list Fq2 := tsF (tsX ts).
-  Local Notation phiR := (@rangep Fq2 fzero fone fadd fmul fopp base).
-  Local Notation omBF := (to_F (bx omB)).
-  Local Notation omSF := (to_F (bx omS)).
+  Local Abbreviation phiR := (@rangep Fq2 fzero fone fadd fmul fopp base).
+  Local Abbreviation omBF := (to_F (bx omB)).
+  Local Abbreviation omSF := (to_F (bx omS)).
 
   (* the prover of the model *)
   Variable X : nat -> nat -> Fq2.
@@ -71,9 +83,9 @@ Section DecCompose.
   Variables pvBO pvSO : @WD Fq2 -> list Fq2 -> @cgT Fq2 -> list Fq2.
 
   (* the tables extracted from the committed words *)
-  Local Notation dtsx := (@DecFinal.dts Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell kd lo1 omBF omSF nB kB eb nS kS es X).
-  Local Notation stabx := (@DecFinal.stab Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell kd lo1 SO omBF omSF nB kB eb nS kS es X).
-  Local Notation etabx := (@DecFinal.etab Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell kd lo1 SO omBF omSF nB kB eb nS kS es X).
+  Local Abbreviation dtsx := (@DecFinal.dts Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell kd lo1 omBF omSF nB kB eb nS kS es X).
+  Local Abbreviation stabx := (@DecFinal.stab Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell kd lo1 SO omBF omSF nB kB eb nS kS es X).
+  Local Abbreviation etabx := (@DecFinal.etab Fq2 fzero fone fadd fmul Fq2_dec lf n1 ell kd lo1 SO omBF omSF nB kB eb nS kS es X).
 
   (* the challenge tuple of a record *)
   Definition wOfD (f : dfront) : @WD Fq2 :=
@@ -86,8 +98,8 @@ Section DecCompose.
   Definition recG (f : dfront) := stratGF kd (dkG f) (drz f) (dGG f) (dmG f).
   Definition recT (f : dfront) := stratTF (dkT f) (drt f) (dGT f) (dmT f).
 
-  (* the record is the transcript of the prover at its challenge tuple *)
-  Definition agreesD (f : dfront) : Prop :=
+  (* the record is the transcript of the prover at its challenge tuple: the messages ... *)
+  Definition agreesD_msgs (f : dfront) : Prop :=
     let w := wOfD f in
     (GGG (wTh w) = to_F (dGG f) /\ GGT (fst w) = to_F (dGT f)) /\
     (forall k, (k < length (wrG w))%nat ->
@@ -97,17 +109,22 @@ Section DecCompose.
     (zsG (wTh w) (wcG w) (wrG w) = map to_F (dzG f) /\ zsT (fst w) (wcT w) (wrT w) = map to_F (dzT f)) /\
     (muO w (kpOfD f) = to_F (dmu f) /\
      pvBO w (kpOfD f) (cgOfD f) = map to_F (dpvB f) /\ pvSO w (kpOfD f) (cgOfD f) = map to_F (dpvS f) /\
-     forall v, In v [1; 2; 3; 4; 5]%nat -> ubO w (kpOfD f) (cgOfD f) v = map to_F (dub f v)) /\
+     forall v, In v [1; 2; 3; 4; 5]%nat -> ubO w (kpOfD f) (cgOfD f) v = map to_F (dub f v)).
+
+  (* ... and the opened entries are the committed words on the queried columns *)
+  Definition agreesD_cols (f : dfront) : Prop :=
     (forall i j, (i < SO)%nat -> In j (dJB f) -> X i j = to_F (dXe f i j)) /\
     (forall i j, (SO <= i)%nat -> In j (dJS f) -> X i j = to_F (dXe f i j)).
 
-  Local Notation back := (xdec_back n1 ell lo1 kd base kB nB kS nS omB omS pplain off a b us ts).
+  Definition agreesD (f : dfront) : Prop := agreesD_msgs f /\ agreesD_cols f.
 
-  Local Notation AccOwD :=
+  Local Abbreviation back := (xdec_back n1 ell lo1 kd base kB nB kS nS omB omS pplain off a b us ts).
+
+  Local Abbreviation AccOwD :=
     (@DecFinal.AccOw Fq2 fzero fone fadd fmul fsub fopp finv Fq2_dec lf aDF bDF ppDF offDF n1 ell base kd usM tsM phiR
                      ftg lo1 SO omBF omSF nB kB eb nS kS es X GGG stratG zsG GGT stratT zsT muO ubO pvBO pvSO).
 
-  Local Notation RealAccDM :=
+  Local Abbreviation RealAccDM :=
     (@RealAccD Fq2 fzero fone fadd fmul Fq2_dec dtsx stabx etabx GGG stratG zsG GGT stratT zsT
                (@DecFinal.OT Fq2) AccOwD).
 
@@ -126,7 +143,7 @@ Section DecCompose.
     unfold dlengths_ok in hl. repeat rewrite andb_true_iff in hl.
     destruct hl as ((((hz & ht) & h2) & h1) & h0).
     apply Nat.eqb_eq in hz, ht, h2, h1, h0.
-    destruct hag as ((gG & gT) & sG & sT & (aG & aT) & (amu & apB & apS & aub) & aXB & aXS).
+    destruct hag as (((gG & gT) & sG & sT & (aG & aT) & (amu & apB & apS & aub)) & aXB & aXS).
     cbv zeta in gG, gT, sG, sT, aG, aT, amu, apB, apS, aub, aXB, aXS.
     unfold DecSound.RealAccD. cbn [fst snd]. split.
     + unfold PreAccDF in e2.
@@ -228,21 +245,27 @@ Section DecCompose.
     @pw Fq2 fone fmul omSF i = @pw Fq2 fone fmul omSF j -> i = j.
   Hypothesis HeB : (2 * eb < nB - kB + 1)%nat.
   Hypothesis HeS : (2 * es < nS - kS + 1)%nat.
-  Local Notation codeB := (@rs_code Fq2 fzero fone fadd fmul omBF nB kB).
-  Local Notation codeS := (@rs_code Fq2 fzero fone fadd fmul omSF nS kS).
-  Local Notation piF := (@pi Fq2 fzero fadd fmul).
-  Hypothesis ProxB : forall (mw : nat -> Fq2) (rows : list (nat -> Fq2)) (cl : list Fq2 -> bool),
-    (forall g, cl g = true -> close nB eb codeB (piF mw rows g)) ->
-    (pnb * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
-    exists (E : list nat) (cm : nat -> Fq2) (cs : list (nat -> Fq2)),
-      (length E <= eb)%nat /\ codeB cm /\ agree_out nB E mw cm /\
-      Forall2 (fun r c => codeB c /\ agree_out nB E r c) rows cs.
-  Hypothesis ProxS : forall (mw : nat -> Fq2) (rows : list (nat -> Fq2)) (cl : list Fq2 -> bool),
-    (forall g, cl g = true -> close nS es codeS (piF mw rows g)) ->
-    (pns * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
-    exists (E : list nat) (cm : nat -> Fq2) (cs : list (nat -> Fq2)),
-      (length E <= es)%nat /\ codeS cm /\ agree_out nS E mw cm /\
-      Forall2 (fun r c => codeS c /\ agree_out nS E r c) rows cs.
+  Local Abbreviation codeB := (@rs_code Fq2 fzero fone fadd fmul omBF nB kB).
+  Local Abbreviation codeS := (@rs_code Fq2 fzero fone fadd fmul omSF nS kS).
+  Local Abbreviation piF := (@pi Fq2 fzero fadd fmul).
+  (* Lemma 4.2 for the big matrix. In regime Delta = 3 (pnb = eb + 2 and 3 eb < nB - kB + 1) it is
+     proven (rs_prox_affine); otherwise (Delta = 2) it is the cited proximity gap, assumed. *)
+  Hypothesis HproxB : (pnb = (eb + 2)%nat /\ (3 * eb < nB - kB + 1)%nat /\ (eb + 1 < length lf)%nat) \/
+    (forall (mw : nat -> Fq2) (rows : list (nat -> Fq2)) (cl : list Fq2 -> bool),
+      (forall g, cl g = true -> close nB eb codeB (piF mw rows g)) ->
+      (pnb * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
+      exists (E : list nat) (cm : nat -> Fq2) (cs : list (nat -> Fq2)),
+        (length E <= eb)%nat /\ codeB cm /\ agree_out nB E mw cm /\
+        Forall2 (fun r c => codeB c /\ agree_out nB E r c) rows cs).
+  (* Lemma 4.2 for the small matrix. In regime Delta = 3 (pns = es + 2 and 3 es < nS - kS + 1) it is
+     proven (rs_prox_affine); otherwise (Delta = 2) it is the cited proximity gap, assumed. *)
+  Hypothesis HproxS : (pns = (es + 2)%nat /\ (3 * es < nS - kS + 1)%nat /\ (es + 1 < length lf)%nat) \/
+    (forall (mw : nat -> Fq2) (rows : list (nat -> Fq2)) (cl : list Fq2 -> bool),
+      (forall g, cl g = true -> close nS es codeS (piF mw rows g)) ->
+      (pns * length lf ^ length rows < length (filter cl (all_lists lf (length rows))) * length lf)%nat ->
+      exists (E : list nat) (cm : nat -> Fq2) (cs : list (nat -> Fq2)),
+        (length E <= es)%nat /\ codeS cm /\ agree_out nS E mw cm /\
+        Forall2 (fun r c => codeS c /\ agree_out nS E r c) rows cs).
 
   (* the degree bounds on the prover's round polynomials *)
   Hypothesis HmsgG : forall p c4 pre, (length (stratG p c4 pre) <= S (degZ m base (length pre)))%nat.
@@ -250,6 +273,22 @@ Section DecCompose.
 
   Definition extracted_dec_witness : Prop :=
     @is_dec_witness Fq2 fzero fone fadd fmul fsub fopp aDF bDF ppDF offDF n1 ell base usM tsM dtsx stabx etabx phiR.
+
+  (* the integer range step of Theorem 7.1 for the extracted witness: every noise coefficient is the
+     image of an integer in [-off, base^kd - off), unique when base^kd <= q (ExecDecRelation.v) *)
+  Theorem extracted_noise_int : extracted_dec_witness -> forall i x,
+    exists z, (- off <= z < Z.of_nat (base ^ kd) - off)%Z
+      /\ @Ecoef Fq2 fzero fone fadd fmul fsub offDF n1 ell base dtsx i x = to_F (bx z)
+      /\ ((Z.of_nat (base ^ kd) <= Q)%Z -> forall z', (- off <= z' < Z.of_nat (base ^ kd) - off)%Z ->
+            to_F (bx z') = to_F (bx z) -> z' = z).
+  Proof.
+    intros hw i x.
+    assert (hl : length dtsx = kd) by (unfold DecFinal.dts, DecLayout.dtsT; rewrite length_map, length_seq; reflexivity).
+    destruct (ExecDecRelation.range_int n1 ell base Hn1 off aDF bDF ppDF usM tsM dtsx stabx etabx hw i x) as (z & hz & ez).
+    rewrite hl in hz. exists z. split; [exact hz | split; [exact ez |]].
+    intros hB z' hz' e'. rewrite <-hl in hB, hz, hz'.
+    eapply ExecDecRelation.range_int_unique; eassumption.
+  Qed.
 
   (* the extracted verifier accepts the transcript of the prover at this challenge tuple *)
   Definition xacceptsD (x : @WD Fq2 * @DecFinal.OT Fq2) : Prop :=
@@ -266,9 +305,105 @@ Section DecCompose.
     refine (card_le_mono _ _ _ _ _ _ (le_n _)
               (@dec_theorem_7_1 Fq2 fzero fone fadd fmul fsub fdiv fopp finv Fq2_dec Fq2_field lf Hnd Hall aDF bDF ppDF offDF
                  n1 ell base kd Hn1 usM tsM phiR (@rangep_length Fq2 fzero fone fadd fmul fopp base) ftg lo1 SO HSO
-                 omBF omSF nB kB eb nqB pnb nS kS es nqS pns HkB HkS HnodesB HnodesS HeB HeS ProxB ProxS X
+                 omBF omSF nB kB eb nqB pnb nS kS es nqS pns HkB HkS HnodesB HnodesS HeB HeS HproxB HproxS X
                  GGG stratG zsG GGT stratT zsT HmsgG HmsgT muO ubO pvBO pvSO hnw)).
     intros x _ (f & -> & hag & hb). exact (xdec_back_RealAccD f hag hb).
+  Qed.
+
+  (* ------------------------------------------------------------------ *)
+  (* the opened entries from the Merkle paths (ExecBind.v) *)
+
+  Variable tag : list Z.
+
+  (* the committed trees, both sent in the first round: column j of each is a list of entries,
+     as integers mod q, with a salt *)
+  Variables dB dS : nat.
+  Hypothesis HdB : nB = (2 ^ dB)%nat /\ (dB <= 64)%nat.
+  Hypothesis HdS : nS = (2 ^ dS)%nat /\ (dS <= 64)%nat.
+  Variables (sB sS : nat -> list Z) (cB cS : nat -> list Z).
+  Hypothesis HtB : tree_ok nB SO sB cB.
+  Hypothesis HtS : tree_ok nS 11 sS cS.
+  (* the committed words of the model are the entries of these columns *)
+  Hypothesis HXB : forall i j, (i < SO)%nat -> (j < nB)%nat -> X i j = to_F (bx (nth i (cB j) 0%Z)).
+  Hypothesis HXS : forall i j, (SO <= i)%nat -> (j < nS)%nat -> X i j = to_F (bx (nth (i - SO) (cS j) 0%Z)).
+
+  Local Abbreviation frontP P :=
+    (xdec_front n1 ell lo1 kd base nB nqB nS nqS tag a b us ts (proot_big P) (proot_small P) (pG P) (pmG P)
+                (pzG P) (pmT P) (pzT P) (pmu P) (pvS1 P) (pvS2 P) (pvSs P) (pvSe P) (pvSm P) (ppvB P) (ppvS P)
+                (pcolsB P) (pcolsS P)).
+
+  (* the record is accepted by the whole extracted verifier (parser, transcript, Merkle paths,
+     back end), its messages are those of the prover, the roots are those of the committed trees,
+     and the path checks exhibit no collision of SHA-256 *)
+  Definition xacceptsDM (x : @WD Fq2 * @DecFinal.OT Fq2) : Prop :=
+    exists prf P f,
+      bytes_ok prf /\ xdec_parse n1 ell lo1 kd base kB nB nqB kS nS nqS prf = Some P /\
+      frontP P = Some f /\ x = (wOfD f, oOfD f) /\ agreesD_msgs f /\ back f = true /\
+      proot_big P = troot dB sB cB /\ proot_small P = troot dS sS cS /\
+      nocoll (runpairs dB [sB] [cB] (dJB f) (pcolsB P)) /\
+      nocoll (runpairs dS [sS] [cS] (dJS f) (pcolsS P)).
+
+  Theorem dcols_from_merkle : forall prf P f,
+    bytes_ok prf -> xdec_parse n1 ell lo1 kd base kB nB nqB kS nS nqS prf = Some P -> frontP P = Some f ->
+    (List.length (dJB f) = nqB /\ forall j, In j (dJB f) -> (j < nB)%nat) ->
+    (List.length (dJS f) = nqS /\ forall j, In j (dJS f) -> (j < nS)%nat) ->
+    proot_big P = troot dB sB cB -> proot_small P = troot dS sS cS ->
+    nocoll (runpairs dB [sB] [cB] (dJB f) (pcolsB P)) ->
+    nocoll (runpairs dS [sS] [cS] (dJS f) (pcolsS P)) ->
+    agreesD_cols f.
+  Proof.
+    intros prf P f hb hp ht [hJB hJB'] [hJS hJS'] hrB hrS hnB hnS.
+    destruct (xdec_parse_shape n1 ell lo1 kd base kB nB nqB kS nS nqS prf P hb hp) as (hlB & hfB & hlS & hfS).
+    destruct (xdec_front_some n1 ell lo1 kd base nB nqB nS nqS tag a b us ts _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ f ht)
+      as (m1 & m2 & hX).
+    destruct HdB as [enB hdB]. destruct HdS as [enS hdS].
+    rewrite enB, (log2n_pow dB 64 hdB) in hfB. rewrite enS, (log2n_pow dS 64 hdS) in hfS.
+    split.
+    + intros i j hi hj. rewrite hX. replace (Nat.ltb i SO) with true by (symmetry; apply Nat.ltb_lt; exact hi).
+      destruct (idx_of_spec (dJB f) j 0 hj) as (k & hk1 & hk2 & hk3). rewrite hk1. cbn [Nat.add].
+      rewrite (nth_map_lt entries (pcolsB P) [] []) by lia.
+      assert (he : map (fun it => fst (fst it)) (nth k (pcolsB P) [])
+                   = map (fun b0 => nth b0 [cB] dcol0 (nth k (dJB f) 0%nat)) (seq 0 1)).
+      { apply (merkle_ok_bind dB [sB] [cB] [SO] [proot_big P] (dJB f) (pcolsB P) k); try reflexivity; try lia.
+        * intros b0 hb0. cbn in hb0. replace b0 with 0%nat by lia. cbn [nth]. rewrite <-enB. exact HtB.
+        * cbn. rewrite hrB. reflexivity.
+        * exact m1.
+        * exact hnB.
+        * rewrite <-enB. apply hJB'. apply nth_In. exact hk2.
+        * rewrite Forall_forall in hfB. apply hfB, nth_In. lia. }
+      rewrite (entries_eq _ _ he). rewrite hk3. cbn [seq map nth List.concat]. rewrite app_nil_r.
+      apply HXB; [exact hi | apply hJB'; exact hj].
+    + intros i j hi hj. rewrite hX. replace (Nat.ltb i SO) with false by (symmetry; apply Nat.ltb_ge; exact hi).
+      destruct (idx_of_spec (dJS f) j 0 hj) as (k & hk1 & hk2 & hk3). rewrite hk1. cbn [Nat.add].
+      rewrite (nth_map_lt entries (pcolsS P) [] []) by lia.
+      assert (hjS : (j < nS)%nat) by (apply hJS'; exact hj).
+      assert (he : map (fun it => fst (fst it)) (nth k (pcolsS P) [])
+                   = map (fun b0 => nth b0 [cS] dcol0 (nth k (dJS f) 0%nat)) (seq 0 1)).
+      { apply (merkle_ok_bind dS [sS] [cS] [11%nat] [proot_small P] (dJS f) (pcolsS P) k); try reflexivity; try lia.
+        * intros b0 hb0. cbn in hb0. replace b0 with 0%nat by lia. cbn [nth]. rewrite <-enS. exact HtS.
+        * cbn. rewrite hrS. reflexivity.
+        * exact m2.
+        * exact hnS.
+        * rewrite Forall_forall in hfS. apply hfS, nth_In. lia. }
+      rewrite (entries_eq _ _ he). rewrite hk3. cbn [seq map nth List.concat]. rewrite app_nil_r.
+      apply HXS; [exact hi | exact hjS].
+  Qed.
+
+  Theorem xdec_compose_merkle : ~ extracted_dec_witness ->
+    card_le (list_prod (@OmD Fq2 lf n1 ell dtsx stabx etabx) (@DecFinal.Oo Fq2 lf n1 ell kd lo1 SO nB nqB nS nqS)) xacceptsDM
+            (@dec_bound Fq2 lf n1 ell base dtsx stabx etabx * length (@DecFinal.Oo Fq2 lf n1 ell kd lo1 SO nB nqB nS nqS)
+             + @DecFinal.Bo Fq2 fzero lf n1 ell kd lo1 SO nB eb nqB pnb nS es nqS pns
+               * length (@OmD Fq2 lf n1 ell dtsx stabx etabx)).
+  Proof.
+    intro hnw.
+    refine (card_le_mono _ _ _ _ _ _ (le_n _) (xdec_compose hnw)).
+    intros x hx (prf & P & f & hb & hp & ht & -> & hmsg & hback & hrB & hrS & hnB & hnS).
+    exists f. split; [reflexivity |]. split; [| exact hback]. split; [exact hmsg |].
+    apply in_prod_iff in hx. destruct hx as [_ hx]. unfold oOfD, DecFinal.Oo in hx.
+    apply in_prod_iff in hx. destruct hx as [_ hx]. apply in_prod_iff in hx. destruct hx as [_ hx].
+    unfold OpenSound.OJ in hx. apply in_prod_iff in hx. destruct hx as [hqB hqS].
+    unfold OpenSound.QB in hqB. unfold OpenSound.QS in hqS.
+    exact (dcols_from_merkle prf P f hb hp ht (qspace_mem _ _ _ hqB) (qspace_mem _ _ _ hqS) hrB hrS hnB hnS).
   Qed.
 
 End DecCompose.

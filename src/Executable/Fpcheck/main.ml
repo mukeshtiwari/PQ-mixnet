@@ -222,6 +222,14 @@ let () =
       | "open" :: rest -> print_endline (if open_request rest then "1" else "0")
       | ["sha"; h] -> print_endline (to_hex (Fpexeclib.Fpexec.sha256 (of_hex h)))
       | ["shaspec"; h] -> print_endline (to_hex (Fpexeclib.Fpexec.sha256_spec (of_hex h)))
+      | "shaser" :: pre :: n :: rest ->
+          (* the realization Hsha.hash_ser of sha256_ser *)
+          let es = List.map z (List.filteri (fun i _ -> i < int_of_string n) rest) in
+          print_endline (to_hex (Fpexeclib.Fpexec.sha256_ser (of_hex pre) es))
+      | "shaserspec" :: pre :: n :: rest ->
+          (* its definition: sha256 (pre ++ flat_map ser_base l), with the extracted ser_base *)
+          let es = List.map z (List.filteri (fun i _ -> i < int_of_string n) rest) in
+          print_endline (to_hex (Fpexeclib.Fpexec.sha256 (of_hex pre @ List.concat_map Fpexeclib.Fpexec.ser_base es)))
       | "leaf" :: salt :: n :: rest ->
           let es = List.map z (List.filteri (fun i _ -> i < int_of_string n) rest) in
           print_endline (to_hex (Fpexeclib.Fpexec.leaf_hash (of_hex salt) es))

@@ -26,12 +26,12 @@ Import ListNotations.
 
 Add Field fieldF2do : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation padd := (@LogDer.padd Fq2 fadd).
-Local Notation pscale := (@LogDer.pscale Fq2 fmul).
-Local Notation vadd := (@LogDer.vadd Fq2 fadd).
-Local Notation msumF := (@msum Fq2 fadd fmul).
-Local Notation dotF := (@LogDer.dot Fq2 fzero fadd fmul).
+Local Abbreviation F := Fq2.
+Local Abbreviation padd := (@LogDer.padd Fq2 fadd).
+Local Abbreviation pscale := (@LogDer.pscale Fq2 fmul).
+Local Abbreviation vadd := (@LogDer.vadd Fq2 fadd).
+Local Abbreviation msumF := (@msum Fq2 fadd fmul).
+Local Abbreviation dotF := (@LogDer.dot Fq2 fzero fadd fmul).
 
 (* pads after the data do not change an inner product with a short vector *)
 Lemma dot_app_short : forall (u p L : list F), (length L <= length u)%nat -> dotF (u ++ p) L = dotF u L.
@@ -59,34 +59,15 @@ Proof.
   reflexivity.
 Qed.
 
-Lemma nth_map_seq_any2 : forall {A : Type} (f : nat -> A) n i d, (i < n)%nat -> nth i (map f (seq 0 n)) d = f i.
-Proof.
-  intros A f n i d h. rewrite (nth_indep _ d (f 0%nat)) by (rewrite length_map, length_seq; exact h).
-  rewrite map_nth, seq_nth by exact h. reflexivity.
-Qed.
 
-Lemma Gm_len2 : forall g m1 m2 kk, length m1 = kk -> length m2 = kk -> (length (Gm g m1 m2) <= kk)%nat.
-Proof.
-  intros g m1 m2 kk h1 h2. unfold Gm.
-  rewrite !(@length_padd Fq2 fadd), !(@length_pscale Fq2 fmul), !length_map. lia.
-Qed.
 
-Lemma shapedM_nth2 : forall kk nm ms i, @shapedM Fq2 kk nm ms -> (i < nm)%nat -> length (nth i ms []) = kk.
-Proof.
-  intros kk nm ms i [hl hs] hi. unfold ZkOpen.lens in hs. rewrite Forall_forall in hs. apply hs, nth_In. lia.
-Qed.
 
-Lemma pad_len2 : forall (datas p : list (list Zq)) J i, @shapedP Zq datas J p -> (i < length datas)%nat ->
-  length (nth i p []) = length J.
-Proof.
-  intros datas p J i [hl hs] hi. unfold ZkOpen.lens in hs. rewrite Forall_forall in hs. apply hs, nth_In. lia.
-Qed.
 
 Lemma G3_len : forall g m1 m2 m3 kk, length m1 = kk -> length m2 = kk -> length m3 = kk -> (length (G3 g m1 m2 m3) <= kk)%nat.
 Proof.
   intros g m1 m2 m3 kk h1 h2 h3. unfold G3.
   rewrite !(@length_padd Fq2 fadd), !(@length_pscale Fq2 fmul), !length_map.
-  pose proof (Gm_len2 g m1 m2 kk h1 h2). lia.
+  pose proof (Gm_len g m1 m2 kk h1 h2). lia.
 Qed.
 
 Section DecOpen.
@@ -94,13 +75,13 @@ Section DecOpen.
   Variables n1 ell lo1 lo2 kd base : nat.
   Variables (nqB nB nqS nS : nat) (omB omS : Zq).
 
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwD n1 ell lo1).
-  Local Notation SO := (kd * rwD n1 ell lo1 + 6)%nat.
-  Local Notation kB := (C1 + nqB)%nat.
-  Local Notation kS := (C2 + nqS)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwD n1 ell lo1).
+  Local Abbreviation SO := (kd * rwD n1 ell lo1 + 6)%nat.
+  Local Abbreviation kB := (C1 + nqB)%nat.
+  Local Abbreviation kS := (C2 + nqS)%nat.
 
   (* the data rows (any data) *)
   Variables dB dS : nat -> list Zq.
@@ -126,9 +107,9 @@ Section DecOpen.
   Hypothesis Hkp : length kp = (kd + 6)%nat.
   Variables JB JS : list nat.
 
-  Local Notation cls := (@claimsD Fq2 fzero fone fadd fmul fsub fopp ftg n1 ell lo1 SO kd base aF ppF usF dG dT ptD th2 rz rt).
-  Local Notation LtV := (@LtD Fq2 fzero fone fadd fmul fsub n1 ell lo1 ptD rz).
-  Local Notation gtv := (fun P => @gtval Fq2 fzero fadd fmul P kindD LtV).
+  Local Abbreviation cls := (@claimsD Fq2 fzero fone fadd fmul fsub fopp ftg n1 ell lo1 SO kd base aF ppF usF dG dT ptD th2 rz rt).
+  Local Abbreviation LtV := (@LtD Fq2 fzero fone fadd fmul fsub n1 ell lo1 ptD rz).
+  Local Abbreviation gtv := (fun P => @gtval Fq2 fzero fadd fmul P kindD LtV).
 
   (* func-slot vectors fit in a row of the small matrix *)
   Hypothesis HLS : forall cl t, In cl cls -> In t cl -> kindD (tslot t) = true -> (length (tlv t) <= C2)%nat.
@@ -219,10 +200,10 @@ Section DecOpen.
       unfold Prow, P0, rowB, rowS. destruct (Nat.ltb_spec (trow t) SO) as [h | h].
       - rewrite map_app. apply dot_app_short. rewrite length_map.
         destruct hr as [hr | hr]; [| lia].
-        unfold datasB. rewrite (nth_map_seq_any2 dB (kd * rw) (trow t) [] hr), HdB by exact hr. exact hl.
+        unfold datasB. rewrite (nth_map_seq dB (kd * rw) (trow t) [] hr), HdB by exact hr. exact hl.
       - rewrite map_app. apply dot_app_short. rewrite length_map.
         destruct hr as [hr | hr]; [lia |].
-        unfold datasS. rewrite (nth_map_seq_any2 dS 3 (trow t - SO) [] ltac:(lia)), HdS by lia. exact hl. }
+        unfold datasS. rewrite (nth_map_seq dS 3 (trow t - SO) [] ltac:(lia)), HdS by lia. exact hl. }
     apply gen. tauto.
   Qed.
 
@@ -279,9 +260,9 @@ Section DecOpen.
   Hypothesis HJBlen : length JB = nqB.
   Hypothesis HJSlen : length JS = nqS.
 
-  Local Notation encB := (@ZkOpenTranscript.encJ Fq2 fzero fone fadd fmul (emb omB) JB).
-  Local Notation encS := (@ZkOpenTranscript.encJ Fq2 fzero fone fadd fmul (emb omS) JS).
-  Local Notation openedK := (@opened Zq qzero qone qadd qmul).
+  Local Abbreviation encB := (@ZkOpenTranscript.encJ Fq2 fzero fone fadd fmul (emb omB) JB).
+  Local Abbreviation encS := (@ZkOpenTranscript.encJ Fq2 fzero fone fadd fmul (emb omS) JS).
+  Local Abbreviation openedK := (@opened Zq qzero qone qadd qmul).
 
   Definition shJB (ys : list (list Zq)) : list (list F) :=
     [map (fmul cc) (msumJ JB (fun i => map emb (nth i ys [])) (cbD 1));
@@ -383,21 +364,21 @@ Section DecOpen.
   (* lengths *)
 
 
-  Local Notation shapedPB := (@shapedP Zq datasB JB).
-  Local Notation shapedPS := (@shapedP Zq datasS JS).
+  Local Abbreviation shapedPB := (@shapedP Zq datasB JB).
+  Local Abbreviation shapedPS := (@shapedP Zq datasS JS).
 
   Lemma rowB_len : forall p i, shapedPB p -> (i < kd * rw)%nat -> (length (rowB p i) <= kB)%nat.
   Proof.
     intros p i hp hi. unfold rowB. rewrite length_map, length_app.
-    unfold datasB. rewrite (nth_map_seq_any2 dB (kd * rw) i [] hi), HdB by exact hi.
-    rewrite (pad_len2 datasB p JB i hp) by (rewrite len_datasB; exact hi). rewrite HJBlen. lia.
+    unfold datasB. rewrite (nth_map_seq dB (kd * rw) i [] hi), HdB by exact hi.
+    rewrite (pad_len datasB p JB i hp) by (rewrite len_datasB; exact hi). rewrite HJBlen. lia.
   Qed.
 
   Lemma rowS_len : forall p i, shapedPS p -> (SO <= i < SO + 3)%nat -> (length (rowS p i) <= kS)%nat.
   Proof.
     intros p i hp hi. unfold rowS. rewrite length_map, length_app.
-    unfold datasS. rewrite (nth_map_seq_any2 dS 3 (i - SO) [] ltac:(lia)), HdS by lia.
-    rewrite (pad_len2 datasS p JS (i - SO) hp) by (rewrite len_datasS; lia). rewrite HJSlen. lia.
+    unfold datasS. rewrite (nth_map_seq dS 3 (i - SO) [] ltac:(lia)), HdS by lia.
+    rewrite (pad_len datasS p JS (i - SO) hp) by (rewrite len_datasS; lia). rewrite HJSlen. lia.
   Qed.
 
   Lemma HtkB_dec : forall p, shapedPB p -> Forall (fun t => (length t <= kB)%nat) (tfunB p).
@@ -421,10 +402,10 @@ Section DecOpen.
   Proof. intros p hp. apply msum_length. intros iw hiw. apply rowS_len; [exact hp | exact (cbPS_rows iw hiw)]. Qed.
 
   Lemma HGlB_dec : forall ms, @shapedM Fq2 kB 2 ms -> (length (GB ms) <= kB)%nat.
-  Proof. intros ms h. apply Gm_len2; apply (shapedM_nth2 kB 2 ms); [exact h | lia | exact h | lia]. Qed.
+  Proof. intros ms h. apply Gm_len; apply (shapedM_nth kB 2 ms); [exact h | lia | exact h | lia]. Qed.
   Lemma HGlS_dec : forall ms, @shapedM Fq2 kS 3 ms -> (length (GS ms) <= kS)%nat.
   Proof.
-    intros ms h. apply G3_len; apply (shapedM_nth2 kS 3 ms); [exact h | lia | exact h | lia | exact h | lia].
+    intros ms h. apply G3_len; apply (shapedM_nth kS 3 ms); [exact h | lia | exact h | lia | exact h | lia].
   Qed.
 
   (* ------------------------------------------------------------------ *)

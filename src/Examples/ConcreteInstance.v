@@ -9,7 +9,8 @@
 
    What remains a hypothesis is what is a hypothesis in the general
    theorems: the instance and layout parameters, the Reed-Solomon
-   parameters, and one proximity statement per code. *)
+   parameters, and one proximity hypothesis per code (HproxB, HproxS:
+   the Delta = 3 parameters, or the proximity statement for Delta = 2). *)
 
 From Stdlib Require Import Utf8 ZArith List Lia.
 From Algebra Require Import Hierarchy.

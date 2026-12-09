@@ -152,8 +152,8 @@ Section Parse.
   Variables n1 ell lo1 lo2 : nat.
   Variables (kB nB nqB kS nS nqS : nat).
 
-  Local Notation rw := (rwE n1 ell lo1).
-  Local Notation rs := (rsE ell lo2).
+  Local Abbreviation rw := (rwE n1 ell lo1).
+  Local Abbreviation rs := (rsE ell lo2).
 
   Definition cols_ok (nq : nat) (cnts : list nat) (logn : nat) (cols : list (list (list Z * bytes * list bytes))) : Prop :=
     List.length cols = nq /\ Forall (fun its => Forall2 (fun it c => item_ok c logn it) its cnts) cols.

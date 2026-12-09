@@ -26,14 +26,14 @@ Add Field fieldF2m : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fad
 
 Add Field fieldZq : (@field_theory_for_stdlib_tactic Zq eq qzero qone qopp qadd qmul qsub qinv qdiv Zq_field).
 
-Local Notation F := Fq2.
-Local Notation peval := (@eval Fq2 fzero fadd fmul).
-Local Notation pwF := (@pw Fq2 fone fmul).
-Local Notation pwK := (@pw Zq qone qmul).
-Local Notation padd := (@LogDer.padd Fq2 fadd).
-Local Notation pscale := (@LogDer.pscale Fq2 fmul).
-Local Notation vadd := (@LogDer.vadd Fq2 fadd).
-Local Notation msumF := (@msum Fq2 fadd fmul).
+Local Abbreviation F := Fq2.
+Local Abbreviation peval := (@eval Fq2 fzero fadd fmul).
+Local Abbreviation pwF := (@pw Fq2 fone fmul).
+Local Abbreviation pwK := (@pw Zq qone qmul).
+Local Abbreviation padd := (@LogDer.padd Fq2 fadd).
+Local Abbreviation pscale := (@LogDer.pscale Fq2 fmul).
+Local Abbreviation vadd := (@LogDer.vadd Fq2 fadd).
+Local Abbreviation msumF := (@msum Fq2 fadd fmul).
 
 (* ---------------------------------------------------------------------- *)
 (* the base field inside GF(q^2) *)
@@ -117,7 +117,7 @@ Section Enc.
   Variable om : Zq.
   Variable J : list nat.
 
-  Local Notation enc := (@encJ Fq2 fzero fone fadd fmul (emb om) J).
+  Local Abbreviation enc := (@encJ Fq2 fzero fone fadd fmul (emb om) J).
 
   Lemma rs_enc_emb : forall p j, @rs_enc Fq2 fzero fone fadd fmul (emb om) (map emb p) j
                                  = emb (@rs_enc Zq qzero qone qadd qmul om p j).
@@ -221,14 +221,14 @@ Section MixOpen.
   Variable k : coins.                   (* only its mask table and salts are used *)
   Variable T : ptrace.                  (* the challenges *)
 
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation rw := (rwE n1 ell lo1).
-  Local Notation rs := (rsE ell lo2).
-  Local Notation SO := (SOE n1 ell lo1).
-  Local Notation wshape := (witness_shape n1 ell cout sig wr we1 we2).
-  Local Notation pok := (params_ok n1 ell lo1 lo2 kB nB nqB kS nS nqS).
-  Local Notation PFx := (PF ell lo1 lo2 nB nS omB omS pplain a b cin cout sig wr we1 we2).
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation rw := (rwE n1 ell lo1).
+  Local Abbreviation rs := (rsE ell lo2).
+  Local Abbreviation SO := (SOE n1 ell lo1).
+  Local Abbreviation wshape := (witness_shape n1 ell cout sig wr we1 we2).
+  Local Abbreviation pok := (params_ok n1 ell lo1 lo2 kB nB nqB kS nS nqS).
+  Local Abbreviation PFx := (PF ell lo1 lo2 nB nS omB omS pplain a b cin cout sig wr we1 we2).
 
   (* the data rows, without their pads *)
   Definition dB (i : nat) : list Zq :=
@@ -306,7 +306,7 @@ Section MixOpen.
   Qed.
 
 
-  Local Notation kzx := (fun pB pS mB qB mS qS => kz pB pS mB qB mS qS).
+  Local Abbreviation kzx := (fun pB pS mB qB mS qS => kz pB pS mB qB mS qS).
 
   Lemma rw_pos : (0 < rw)%nat.
   Proof. unfold rwE, MixLayout.rw. apply Nat.neq_0_lt_0, Nat.pow_nonzero. lia. Qed.
@@ -328,7 +328,7 @@ Section MixOpen.
     rewrite <-hx. cbn [kz kpB].
     rewrite app_nth1 by (rewrite length_map; lia).
     rewrite (nth_indep (map (map Zof) pB) [] (map Zof [])) by (rewrite length_map; lia). rewrite map_nth.
-    rewrite rowF. unfold datasB. rewrite (nth_map_seq_any dB (3 * rw) i [] hi). reflexivity.
+    rewrite rowF. unfold datasB. rewrite (nth_map_seq dB (3 * rw) i [] hi). reflexivity.
   Qed.
 
   (* the row of the small matrix that holds data row j *)
@@ -341,7 +341,7 @@ Section MixOpen.
     intros hp hw hk pB pS mB qB mS qS hsh j hj.
     pose proof (kz_ok hp hk pB pS mB qB mS qS hsh) as hkz. pose proof rs_pos as hrs.
     destruct hsh as (_ & _ & h3 & _).
-    unfold datasS. rewrite (nth_map_seq_any dS _ j [] hj). unfold sx, dS.
+    unfold datasS. rewrite (nth_map_seq dS _ j [] hj). unfold sx, dS.
     destruct (Nat.ltb_spec j rs) as [h | h].
     - rewrite (PF_S1 n1 ell lo1 lo2 nB nqB nS nqS omB omS pplain a b cin cout sig wr we1 we2 _ hw hkz T j h).
       cbn [kz kpS1]. rewrite app_nth1 by (rewrite length_map, length_firstn; lia).
@@ -382,8 +382,8 @@ Section MixOpen.
   Hypothesis Hrz : List.length (trz T) = (n1 + ell)%nat.
   Hypothesis Hkp : List.length (tkp T) = 9%nat.
 
-  Local Notation cc := (to_F (nth 0 (tcl T) xzero)).
-  Local Notation clsFx := (map (map ExecClaims.tF) (clsP n1 ell lo1 lo2 pplain a b sig k T)).
+  Local Abbreviation cc := (to_F (nth 0 (tcl T) xzero)).
+  Local Abbreviation clsFx := (map (map ExecClaims.tF) (clsP n1 ell lo1 lo2 pplain a b sig k T)).
 
   Definition cbF (v : nat) : list (nat * F) :=
     @cbk Fq2 fone fmul kindM (frowM ell lo2 SO) (map to_F (tkp T)) clsFx v.
@@ -494,13 +494,13 @@ Section MixOpen.
   (* ------------------------------------------------------------------ *)
   (* the shifts at the opened columns, from the opened entries *)
 
-  Local Notation omBK := (zq_of omB).
-  Local Notation omSK := (zq_of omS).
-  Local Notation JBn := (map Z.to_nat (tJB T)).
-  Local Notation JSn := (map Z.to_nat (tJS T)).
-  Local Notation encB := (@encJ Fq2 fzero fone fadd fmul (emb omBK) JBn).
-  Local Notation encS := (@encJ Fq2 fzero fone fadd fmul (emb omSK) JSn).
-  Local Notation openedK := (@opened Zq qzero qone qadd qmul).
+  Local Abbreviation omBK := (zq_of omB).
+  Local Abbreviation omSK := (zq_of omS).
+  Local Abbreviation JBn := (map Z.to_nat (tJB T)).
+  Local Abbreviation JSn := (map Z.to_nat (tJS T)).
+  Local Abbreviation encB := (@encJ Fq2 fzero fone fadd fmul (emb omBK) JBn).
+  Local Abbreviation encS := (@encJ Fq2 fzero fone fadd fmul (emb omSK) JSn).
+  Local Abbreviation openedK := (@opened Zq qzero qone qadd qmul).
 
   Definition shJB (ys : list (list Zq)) : list (list F) :=
     [map (fmul cc) (msumJ JBn (fun i => map emb (nth i ys [])) (cbF 1));
@@ -677,14 +677,15 @@ Section MixOpen.
   Hypothesis HJBlen : length JBn = nqB.
   Hypothesis HJSlen : length JSn = nqS.
 
-  Local Notation shapedPB := (@shapedP Zq datasB JBn).
-  Local Notation shapedPS := (@shapedP Zq datasS JSn).
+  Local Abbreviation shapedPB := (@shapedP Zq datasB JBn).
+  Local Abbreviation shapedPS := (@shapedP Zq datasS JSn).
 
+  (* pad_len, Gm_len, shapedM_nth use no section variable; ZkDecOpen uses them too *)
   Lemma pad_len : forall (datas p : list (list Zq)) J i, @shapedP Zq datas J p -> (i < length datas)%nat ->
     length (nth i p []) = length J.
-  Proof.
+  Proof using.
     intros datas p J i [hl hs] hi. unfold ZkOpen.lens in hs. rewrite Forall_forall in hs.
-    apply hs, nth_In. lia.
+    apply hs, nth_In. clear - hl hi. lia.
   Qed.
 
   Lemma kB_eq : kB = (C1 + nqB)%nat.
@@ -730,20 +731,22 @@ Section MixOpen.
   Qed.
 
   Lemma Gm_len : forall g m1 m2 kk, length m1 = kk -> length m2 = kk -> (length (Gm g m1 m2) <= kk)%nat.
-  Proof.
+  Proof using.
     intros g m1 m2 kk h1 h2. unfold Gm.
-    rewrite !(@length_padd Fq2 fadd), !(@length_pscale Fq2 fmul), !length_map. lia.
+    rewrite !(@length_padd Fq2 fadd), !(@length_pscale Fq2 fmul), !length_map. clear - h1 h2. lia.
   Qed.
 
-  Lemma shapedM_nth : forall kk ms i, @shapedM Fq2 kk 2 ms -> (i < 2)%nat -> length (nth i ms []) = kk.
-  Proof.
-    intros kk ms i [hl hs] hi. unfold ZkOpen.lens in hs. rewrite Forall_forall in hs. apply hs, nth_In. lia.
+  (* also used by ZkDecOpen (nm = 2 and 3) *)
+  Lemma shapedM_nth : forall kk nm ms i, @shapedM Fq2 kk nm ms -> (i < nm)%nat -> length (nth i ms []) = kk.
+  Proof using.
+    intros kk nm ms i [hl hs] hi. unfold ZkOpen.lens in hs. rewrite Forall_forall in hs. apply hs, nth_In.
+    clear - hl hi. lia.
   Qed.
 
   Lemma HGlB_mix : forall ms, @shapedM Fq2 kB 2 ms -> (length (GB ms) <= kB)%nat.
-  Proof. intros ms h. apply Gm_len; apply (shapedM_nth kB ms); [exact h | lia | exact h | lia]. Qed.
+  Proof. intros ms h. apply Gm_len; apply (shapedM_nth kB 2 ms); [exact h | lia | exact h | lia]. Qed.
   Lemma HGlS_mix : forall ms, @shapedM Fq2 kS 2 ms -> (length (GS ms) <= kS)%nat.
-  Proof. intros ms h. apply Gm_len; apply (shapedM_nth kS ms); [exact h | lia | exact h | lia]. Qed.
+  Proof. intros ms h. apply Gm_len; apply (shapedM_nth kS 2 ms); [exact h | lia | exact h | lia]. Qed.
 
   Lemma pads_Forall : forall (datas p : list (list Zq)) J, @shapedP Zq datas J p -> Forall (fun x => length x = length J) p.
   Proof. intros datas p J [_ h]. exact h. Qed.

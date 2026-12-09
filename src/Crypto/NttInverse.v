@@ -26,14 +26,14 @@ Section NttInverse.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation xadj := (@xadj F opp).
-  Local Notation nadj := (@nadj F add mul opp).
-  Local Notation pw := (@pw F one mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation nF := (@nF F zero one add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation xadj := (@xadj F opp).
+  Local Abbreviation nadj := (@nadj F add mul opp).
+  Local Abbreviation pw := (@pw F one mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation nF := (@nF F zero one add).
 
 
   (* ------------------------------------------------------------------ *)

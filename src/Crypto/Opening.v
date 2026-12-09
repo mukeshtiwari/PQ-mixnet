@@ -35,10 +35,10 @@
    - all_pass_count (Counting.v)  t independent column queries all pass
                       for (number of passing columns)^t tuples.
 
-   The proximity step (challenge gamma) is prox_affine with far_few_pass in
-   Proximity.v. The slot lemma depends on the code; value_core does not,
-   so a protocol with several matrices applies slot_dichotomy once per
-   matrix and value_core once.
+   The proximity step (challenge gamma) is prox_affine (prox_affine3 for
+   3 e < d) with far_few_pass in Proximity.v. The slot lemma depends on
+   the code; value_core does not, so a protocol with several matrices
+   applies slot_dichotomy once per matrix and value_core once.
 
    Not here: the queries of the implementation are distinct columns; the
    count for sampling without replacement is not yet proven
@@ -62,17 +62,17 @@ Section Opening.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation vsub := (@vsub F sub).
-  Local Notation allzero := (@allzero F zero Fdec).
-  Local Notation padd := (@padd F add).
-  Local Notation pscale := (@pscale F mul).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation pz := (@pzero F zero).
-  Local Notation pw := (@pw F one mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation feqb := (@feqb F Fdec).
-  Local Notation feqb_true := (@feqb_true F Fdec).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation vsub := (@vsub F sub).
+  Local Abbreviation allzero := (@allzero F zero Fdec).
+  Local Abbreviation padd := (@padd F add).
+  Local Abbreviation pscale := (@pscale F mul).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation pz := (@pzero F zero).
+  Local Abbreviation pw := (@pw F one mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation feqb := (@feqb F Fdec).
+  Local Abbreviation feqb_true := (@feqb_true F Fdec).
 
   (* ------------------------------------------------------------------ *)
   (* Counting lemmas for the challenges kappa and c *)
@@ -311,8 +311,8 @@ Section Opening.
   Hypothesis Hk : (k <= n)%nat.
   Hypothesis Hnodes : forall i j, (i < n)%nat -> (j < n)%nat -> pw omega i = pw omega j -> i = j.
 
-  Local Notation rs_enc := (@rs_enc F zero one add mul omega).
-  Local Notation rs_code := (@rs_code F zero one add mul omega n k).
+  Local Abbreviation rs_enc := (@rs_enc F zero one add mul omega).
+  Local Abbreviation rs_code := (@rs_code F zero one add mul omega n k).
 
   Fixpoint wsum (X : nat -> nat -> F) (cb : list (nat * F)) (j : nat) : F :=
     match cb with

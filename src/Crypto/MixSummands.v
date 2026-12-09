@@ -38,18 +38,18 @@ Section MixSummands.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation cube := (@cube F zero one).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation is_poly := (@is_poly F zero add mul).
-  Local Notation mstar := (@mstar F zero one add mul sub).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation gtail := (@gtail F zero add mul).
-  Local Notation uni := (@uni F zero add mul).
-  Local Notation rnd := (@rnd F zero one add).
-  Local Notation lastdeg := MaskedExt.lastdeg.
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation is_poly := (@is_poly F zero add mul).
+  Local Abbreviation mstar := (@mstar F zero one add mul sub).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation gtail := (@gtail F zero add mul).
+  Local Abbreviation uni := (@uni F zero add mul).
+  Local Abbreviation rnd := (@rnd F zero one add).
+  Local Abbreviation lastdeg := MaskedExt.lastdeg.
 
   (* ------------------------------------------------------------------ *)
   (* Generic pieces *)

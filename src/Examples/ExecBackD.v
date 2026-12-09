@@ -17,13 +17,13 @@ Import ListNotations.
 
 Add Field fieldF2d2 : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation fsum := (@LogDer.fsum Fq2 fzero fadd).
-Local Notation pt2 := (@pt Fq2 fzero fone).
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
-Local Notation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
-Local Notation gmask2 := (@gmask Fq2 fzero fadd fmul).
-Local Notation Zp2 := (@Zp Fq2 fone fmul fsub).
+Local Abbreviation F := Fq2.
+Local Abbreviation fsum := (@LogDer.fsum Fq2 fzero fadd).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
+Local Abbreviation gmask2 := (@gmask Fq2 fzero fadd fmul).
+Local Abbreviation Zp2 := (@Zp Fq2 fone fmul fsub).
 
 (* ---------------------------------------------------------------------- *)
 (* generic *)
@@ -87,29 +87,33 @@ Section BackD.
   Variables wr we1 we2 : list (list Z).
   Variable k : coins.
   Variable sigma : list nat.
+  (* the challenger: any one that returns vectors of the length asked for, reduced (as get_F does) *)
+  Variable gF : chal -> bytes -> nat -> option (list xf * chal).
+  Variable gI : chal -> bytes -> nat -> Z -> option (list Z * chal).
+  Hypothesis HgF : forall ch nm n r ch', gF ch nm n = Some (r, ch') -> List.length r = n /\ Forall reduced r.
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
 
-  Local Notation hPx := (hP ell pplain a b cin wr we1 we2).
-  Local Notation hhPx := (hhP cout sig).
-  Local Notation uPx := (uP ell pplain a b cin wr we1 we2).
-  Local Notation uhPx := (uhP cout sig).
-  Local Notation tablesAx := (tablesA ell pplain a b cin cout sig wr we1 we2).
-  Local Notation tablesBx := (tablesB n1 pplain a b wr we1 we2 k).
-  Local Notation validx := (valid n1 ell pplain a b cin cout sig wr we1 we2 sigma).
-  Local Notation stmtx := (stmt_ok n1 ell a b cin).
-  Local Notation wshape := (witness_shape n1 ell cout sig wr we1 we2).
-  Local Notation cok := (coins_ok n1 ell lo1 lo2 nB nqB nS nqS k).
-  Local Notation ptransx := (ptrans n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 k get_F get_I).
-  Local Notation gAx := (gA ell k).
-  Local Notation gBx := (ExecProve.gB n1 ell k).
-  Local Notation gCx := (gC n1 ell k).
+  Local Abbreviation hPx := (hP ell pplain a b cin wr we1 we2).
+  Local Abbreviation hhPx := (hhP cout sig).
+  Local Abbreviation uPx := (uP ell pplain a b cin wr we1 we2).
+  Local Abbreviation uhPx := (uhP cout sig).
+  Local Abbreviation tablesAx := (tablesA ell pplain a b cin cout sig wr we1 we2).
+  Local Abbreviation tablesBx := (tablesB n1 pplain a b wr we1 we2 k).
+  Local Abbreviation validx := (valid n1 ell pplain a b cin cout sig wr we1 we2 sigma).
+  Local Abbreviation stmtx := (stmt_ok n1 ell a b cin).
+  Local Abbreviation wshape := (witness_shape n1 ell cout sig wr we1 we2).
+  Local Abbreviation cok := (coins_ok n1 ell lo1 lo2 nB nqB nS nqS k).
+  Local Abbreviation ptransx := (ptrans n1 ell lo1 lo2 nB nqB nS nqS omB omS tag pplain a b cin cout sig wr we1 we2 k gF gI).
+  Local Abbreviation gAx := (gA ell k).
+  Local Abbreviation gBx := (ExecProve.gB n1 ell k).
+  Local Abbreviation gCx := (gC n1 ell k).
 
   (* the lengths of the drawn challenges *)
-  Lemma drawn_F : forall nm n x, (exists c c', get_F c (sb nm) n = Some (x, c')) -> List.length x = n.
-  Proof. intros nm n x (c & c' & h). exact (proj1 (get_F_shape _ _ _ _ _ h)). Qed.
+  Lemma drawn_F : forall nm n x, (exists c c', gF c (sb nm) n = Some (x, c')) -> List.length x = n.
+  Proof. intros nm n x (c & c' & h). exact (proj1 (HgF _ _ _ _ _ h)). Qed.
 
   Lemma mask_lengths : cok -> forall off ds, (off + 1 + list_sum ds <= n_mask n1 ell)%nat ->
     List.length (snd (mask_of ds (skipn off (kmask k)))) = List.length ds
@@ -132,7 +136,7 @@ Section BackD.
 
   Lemma dB_nth : forall i, (i < n1)%nat -> nth i (dB n1) 0%nat = 2%nat.
   Proof.
-    intros i hi. unfold dB, dBE. exact (nth_map_seq_any (fun _ => 2%nat) n1 i 0%nat hi).
+    intros i hi. unfold dB, dBE. exact (nth_map_seq (fun _ => 2%nat) n1 i 0%nat hi).
   Qed.
 
   Lemma dA_len : List.length (dA ell) = ell. Proof. unfold dA, dAE. rewrite length_map, length_seq. reflexivity. Qed.
@@ -174,7 +178,7 @@ Section BackD.
       unfold GP. cbn [nth]. rewrite !to_F_add, to_F_mul, to_F_mtotal.
       + rewrite hcsl. reflexivity.
       + intro e. rewrite e in hcsl. cbn in hcsl. lia. }
-    destruct (sc_loop_complete (fun c nm => get_F c nm 1) "A"%string (tmaskA k be) (termsA (tkA T)) (fst gAx) (snd gAx)
+    destruct (sc_loop_complete (fun c nm => gF c nm 1) "A"%string (tmaskA k be) (termsA (tkA T)) (fst gAx) (snd gAx)
                 (nth 0 (trhoA T) xzero) (dA ell) 0 (tablesAx (tru T) (trv T) al be (ttc T)) [] c0 (tmA T) (trA T) (tfinA T) c1
                 (claimA (tkA T ++ trhoA T) (nth 0 (GP n1 ell k) xzero))) as ((clA & hv1 & hv2) & _ & _ & hpt & hmsg & hfin).
     - intro e. pose proof (f_equal (@List.length nat) e) as e'. rewrite dA_len in e'. cbn in e'. lia.
@@ -255,7 +259,7 @@ Section BackD.
       unfold GP. cbn [nth]. rewrite to_F_mtotal.
       + rewrite hcsl. reflexivity.
       + intro e. rewrite e in hcsl. cbn in hcsl. lia. }
-    destruct (sc_loop_complete (fun c nm => get_F c nm 1) "B"%string (repeat None 7) termsB (fst gBx) (snd gBx)
+    destruct (sc_loop_complete (fun c nm => gF c nm 1) "B"%string (repeat None 7) termsB (fst gBx) (snd gBx)
                 (nth 0 (trhoB T) xzero) (dB n1) 0 (tablesBx (tru T) (trv T) (trA T)) [] c0 (tmB T) (try T) finB c1
                 (claimB (cinX cin) (tru T) (trv T) al be (trA T) (nth 0 (trhoB T) xzero)
                         (nth 1 (GP n1 ell k) xzero) (nth 2 (tfinA T) xzero))) as ((clB & hv1 & hv2) & _ & _ & hpt & hmsg & hfin).
@@ -320,7 +324,7 @@ Section BackD.
       unfold GP. cbn [nth]. rewrite to_F_mul, to_F_mtotal.
       + rewrite hcsl. cbn [map]. field.
       + intro e. rewrite e in hcsl. cbn in hcsl. lia. }
-    destruct (sc_loop_complete (fun c nm => get_F c nm 1) "C"%string (tmaskC k) (termsC (tkC T)) (fst gCx) (snd gCx)
+    destruct (sc_loop_complete (fun c nm => gF c nm 1) "C"%string (tmaskC k) (termsC (tkC T)) (fst gCx) (snd gCx)
                 (nth 0 (trhoC T) xzero) (dC n1 ell) 0 (tablesC wr we1 we2 (ttz T)) [] c0 (tmC T) (trz T) (tfinC T) c1
                 (claimC (tkC T ++ trhoC T) (nth 2 (GP n1 ell k) xzero))) as ((clC & hv1 & hv2) & _ & _ & hpt & hmsg & hfin).
     - intro e. pose proof (f_equal (@List.length nat) e) as e'. rewrite dC_len in e'. cbn in e'. lia.

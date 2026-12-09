@@ -25,10 +25,10 @@ Import ListNotations.
 
 Add Field fieldF2p : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation pt2 := (@pt Fq2 fzero fone).
-Local Notation bidx2 := (@bidx Fq2 fone Fq2_dec).
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
-Local Notation ctx2 := (@ctx Fq2).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation bidx2 := (@bidx Fq2 fone Fq2_dec).
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation ctx2 := (@ctx Fq2).
 
 (* a list as a table on the cube *)
 Definition tabOf (l : list Fq2) (bq : list Fq2) : Fq2 := nth (bidx2 bq) l fzero.
@@ -43,8 +43,8 @@ Section Tables.
 
   Variables (a b : list Fq2) (pp : Fq2).
   Variables n1 ell : nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
   Variables cin cout : nat -> ctx2.
 
   Definition ruOf (c1 : list Fq2) : list Fq2 := firstn N (tl c1).

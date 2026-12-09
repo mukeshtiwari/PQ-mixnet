@@ -43,13 +43,13 @@ Section DecRelation.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation nF := (@nF F zero one add).
-  Local Notation cube := (@cube F zero one).
-  Local Notation pt := (@pt F zero one).
-  Local Notation ternary := (@ternary F zero one opp).
-  Local Notation nmul := (@nmul F zero add mul opp).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation rangep := (@rangep F zero one add mul opp).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation pt := (@pt F zero one).
+  Local Abbreviation ternary := (@ternary F zero one opp).
+  Local Abbreviation nmul := (@nmul F zero add mul opp).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation rangep := (@rangep F zero one add mul opp).
 
   (* The decryption relation. Statement: a, b, us, ts. Witness: s, e, Es. *)
   Definition Rdec (N tau B : nat) (a b : list F) (pp offB : F) (us ts : list (list F))
@@ -64,19 +64,19 @@ Section DecRelation.
 
   Variables (a b : list F) (pp offB : F).
   Variables n1 ell base kd : nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
 
   Variables us ts : nat -> list F.
   Variable dts : list (list F -> F).
   Variables stab etab : list F -> F.
   Hypothesis Hdts : length dts = kd.
 
-  Local Notation sK := (@sK F zero one n1 stab).
-  Local Notation eK := (@eK F zero one n1 etab).
-  Local Notation Ecoef := (@Ecoef F zero one add mul sub offB n1 ell base dts).
-  Local Notation Esum := (@Esum F zero one add mul base).
+  Local Abbreviation sK := (@sK F zero one n1 stab).
+  Local Abbreviation eK := (@eK F zero one n1 etab).
+  Local Abbreviation Ecoef := (@Ecoef F zero one add mul sub offB n1 ell base dts).
+  Local Abbreviation Esum := (@Esum F zero one add mul base).
 
   Definition usL : list (list F) := map us (seq 0 tau).
   Definition tsL : list (list F) := map ts (seq 0 tau).
@@ -87,14 +87,14 @@ Section DecRelation.
 
   Lemma EL_nth : forall i x, (i < tau)%nat -> (x < N)%nat -> nth x (nth i EL []) zero = Ecoef i x.
   Proof.
-    intros i x hi hx. unfold EL. rewrite nth_map_seq0 by exact hi. exact (nth_map_seq0 (Ecoef i) N x zero hx).
+    intros i x hi hx. unfold EL. rewrite nth_map_seq by exact hi. exact (nth_map_seq (Ecoef i) N x zero hx).
   Qed.
 
   Lemma sK_nth : forall x, (x < N)%nat -> nth x sK zero = stab (pt n1 x).
-  Proof. intros x hx. unfold DecSound.sK. exact (nth_map_seq0 (fun x => stab (pt n1 x)) N x zero hx). Qed.
+  Proof. intros x hx. unfold DecSound.sK. exact (nth_map_seq (fun x => stab (pt n1 x)) N x zero hx). Qed.
 
   Lemma eK_nth : forall x, (x < N)%nat -> nth x eK zero = etab (pt n1 x).
-  Proof. intros x hx. unfold DecSound.eK. exact (nth_map_seq0 (fun x => etab (pt n1 x)) N x zero hx). Qed.
+  Proof. intros x hx. unfold DecSound.eK. exact (nth_map_seq (fun x => etab (pt n1 x)) N x zero hx). Qed.
 
   Theorem dec_witness_iff_Rdec :
     @is_dec_witness F zero one add mul sub opp a b pp offB n1 ell base us ts dts stab etab (rangep base)
@@ -125,7 +125,7 @@ Section DecRelation.
         exists v. split; [rewrite <-Hdts; exact hv |].
         unfold DecSound.Ecoef. rewrite ev. cbn [Nat.pow]. rewrite Nat.mul_1_l. reflexivity. }
       split.
-      { intros i x hi hx. unfold tsL, usL. rewrite !nth_map_seq0 by exact hi. rewrite EL_nth by assumption.
+      { intros i x hi hx. unfold tsL, usL. rewrite !nth_map_seq by exact hi. rewrite EL_nth by assumption.
         specialize (hD i x hi hx). unfold DecSound.Dcoef in hD.
         transitivity ((nth x (ts i) zero - nth x (nmul (us i) sK) zero - pp * Ecoef i x)
                       + (nth x (nmul (us i) sK) zero + pp * Ecoef i x)); [field |].
@@ -145,7 +145,7 @@ Section DecRelation.
         - apply hte. unfold DecSound.eK. exact (in_map (fun x => etab (pt n1 x)) _ _ hin). }
       split.
       { intros i x hi hx. specialize (hD i x hi hx). unfold tsL, usL in hD.
-        rewrite !nth_map_seq0 in hD by exact hi. rewrite EL_nth in hD by assumption.
+        rewrite !nth_map_seq in hD by exact hi. rewrite EL_nth in hD by assumption.
         unfold DecSound.Dcoef. rewrite hD. field. }
       { intros x hx. unfold DecSound.Kcoef. rewrite (hK x hx). field. }
   Qed.

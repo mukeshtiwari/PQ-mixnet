@@ -33,11 +33,11 @@ Section SumcheckSound.
 
   Local Infix "+" := add.
   Local Infix "*" := mul.
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation feqb := (@feqb F Fdec).
-  Local Notation feqb_true := (@feqb_true F Fdec).
-  Local Notation tsum := (@tsum F zero one add).
-  Local Notation rnd := (@rnd F zero one add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation feqb := (@feqb F Fdec).
+  Local Abbreviation feqb_true := (@feqb_true F Fdec).
+  Local Abbreviation tsum := (@tsum F zero one add).
+  Local Abbreviation rnd := (@rnd F zero one add).
 
   Variable lf : list F.
   Hypothesis Hnd : NoDup lf.

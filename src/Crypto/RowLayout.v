@@ -47,15 +47,15 @@ Section RowLayout.
 
   Local Infix "+" := add.
   Local Infix "*" := mul.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation pt := (@pt F zero one).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation pows := (@pows F mul).
-  Local Notation maskfn := (@maskfn F mul).
-  Local Notation gterm := (@gterm F).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation pt := (@pt F zero one).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation pows := (@pows F mul).
+  Local Abbreviation maskfn := (@maskfn F mul).
+  Local Abbreviation gterm := (@gterm F).
 
   (* ------------------------------------------------------------------ *)
   (* Inner products with padded or shifted vectors *)
@@ -148,8 +148,8 @@ Section RowLayout.
 
   Variable kind : nat -> bool.
   Variable Lt : nat -> list F.
-  Local Notation gtval := (@gtval F zero add mul P kind Lt).
-  Local Notation Lof := (@Lof F kind Lt).
+  Local Abbreviation gtval := (@gtval F zero add mul P kind Lt).
+  Local Abbreviation Lof := (@Lof F kind Lt).
 
   Lemma gtval_app : forall cl cl' : list gterm, gtval (cl ++ cl') = gtval cl + gtval cl'.
   Proof. induction cl as [| t cl ih]; intro cl'; cbn; [field | rewrite ih; field]. Qed.
@@ -303,6 +303,16 @@ Section RowLayout.
   Definition maskA0 (Pm : list F) (off : nat) : F := ment Pm off.
   Definition maskCs (Pm : list F) (off : nat) (degs : list nat) : list (list F) :=
     chunks degs (map (fun i => ment Pm (off + 1 + i)) (seq 0 (dsumL degs))).
+
+  (* the shape of the mask chunks; shared by MixFinal and DecFinal *)
+  Lemma maskCs_shape : forall (Pm : list F) (off : nat) (degs : list nat),
+    length (maskCs Pm off degs) = length degs /\
+    forall i, (i < length degs)%nat -> length (nth i (maskCs Pm off degs) []) = nth i degs 0%nat.
+  Proof.
+    intros Pm off degs. unfold maskCs. split.
+    + apply chunks_length.
+    + apply shaped_nth. apply chunks_shaped. rewrite length_map, length_seq. lia.
+  Qed.
 
   Theorem mask_row_gmask : forall (Pm : list F) (off : nat) (degs : list nat) (r : list F),
     length r = length degs ->

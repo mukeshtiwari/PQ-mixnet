@@ -57,18 +57,18 @@ Section DecSound.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation nF := (@nF F zero one add).
-  Local Notation peval := (@eval F zero add mul).
-  Local Notation cube := (@cube F zero one).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation feqb := (@feqb F Fdec).
-  Local Notation feqb_true := (@feqb_true F Fdec).
-  Local Notation pt := (@pt F zero one).
-  Local Notation nmul := (@nmul F zero add mul opp).
-  Local Notation tern := (@tern F zero one opp).
-  Local Notation pmul := (@pmul F zero add mul).
-  Local Notation AccZ := (@AccZ F zero one add mul sub Fdec).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation peval := (@eval F zero add mul).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation feqb := (@feqb F Fdec).
+  Local Abbreviation feqb_true := (@feqb_true F Fdec).
+  Local Abbreviation pt := (@pt F zero one).
+  Local Abbreviation nmul := (@nmul F zero add mul opp).
+  Local Abbreviation tern := (@tern F zero one opp).
+  Local Abbreviation pmul := (@pmul F zero add mul).
+  Local Abbreviation AccZ := (@AccZ F zero one add mul sub Fdec).
 
   (* ------------------------------------------------------------------ *)
   (* The range polynomial and the digit decomposition *)
@@ -142,9 +142,9 @@ Section DecSound.
   Variables (a b : list F) (pp offB : F).
   Variables n1 ell base kd : nat.
   Hypothesis Hn1 : (1 <= n1)%nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
 
   (* statement *)
   Variables us ts : nat -> list F.
@@ -430,13 +430,13 @@ Section DecSound.
      extension of the defect table (proved for the layout of dec_derive
      in DecLayout.v, with nmul_adjoint). *)
 
-  Local Notation sc_run := (@sc_run F zero one add mul Fdec).
-  Local Notation eqp := (@eqp F one add mul sub).
-  Local Notation gmask := (@gmask F zero add mul).
-  Local Notation innerZ := (@innerZ F zero add mul).
-  Local Notation evalsOf := (@evalsOf F zero one add mul sub).
-  Local Notation rhoOf := (@rhoOf F zero).
-  Local Notation claimZ := (@claimZ F zero mul).
+  Local Abbreviation sc_run := (@sc_run F zero one add mul Fdec).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
+  Local Abbreviation gmask := (@gmask F zero add mul).
+  Local Abbreviation innerZ := (@innerZ F zero add mul).
+  Local Abbreviation evalsOf := (@evalsOf F zero one add mul sub).
+  Local Abbreviation rhoOf := (@rhoOf F zero).
+  Local Abbreviation claimZ := (@claimZ F zero mul).
 
   Variables VD VK LD LK : ThT -> F.
   Hypothesis HlinD : forall th, In th OTh -> VD th - LD th = mle m Dtab (fst th).

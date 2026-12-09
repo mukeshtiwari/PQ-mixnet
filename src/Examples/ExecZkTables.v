@@ -14,13 +14,13 @@ Import ListNotations.
 
 Add Field fieldF2zt : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
-Local Notation pt2 := (@pt Fq2 fzero fone).
-Local Notation cube2 := (@Mle.cube Fq2 fzero fone).
-Local Notation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
-Local Notation Zp2 := (@Zp Fq2 fone fmul fsub).
-Local Notation tabOf := ExecPublic.tabOf.
+Local Abbreviation F := Fq2.
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation cube2 := (@Mle.cube Fq2 fzero fone).
+Local Abbreviation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
+Local Abbreviation Zp2 := (@Zp Fq2 fone fmul fsub).
+Local Abbreviation tabOf := ExecPublic.tabOf.
 
 (* ---------------------------------------------------------------------- *)
 (* tables as functions on the cube *)
@@ -97,7 +97,7 @@ Section A.
       rewrite (map_nth bx (sigZ sig) 0%Z i). rewrite to_F_sub, to_F_add, to_F_mul. reflexivity.
   Qed.
 
-  Local Notation avs := (map to_F (kmask k)).
+  Local Abbreviation avs := (map to_F (kmask k)).
 
   Theorem SfullA : forall x, List.length x = ell ->
     Sfull (map sF (termsA kA)) ell (tablesA ell pplain a b cin cout sig wr we1 we2 ru rv al be tc) (mF (tmaskA k be)) x
@@ -131,7 +131,7 @@ Section B.
   Hypothesis HrA : List.length rA = ell.
   Hypothesis HN : @nF Fq2 fzero fone fadd (2 ^ n1) <> fzero.
 
-  Local Notation rAF := (map to_F rA).
+  Local Abbreviation rAF := (map to_F rA).
 
   (* the folded witness table is the witness extension with its last ell variables at rA *)
   Lemma mle_WpP : forall kk y, (kk < 3)%nat -> List.length y = n1 ->
@@ -151,7 +151,7 @@ Section B.
     destruct kk as [| [| [| kk]]]; try lia; reflexivity.
   Qed.
 
-  Local Notation avs := (map to_F (kmask k)).
+  Local Abbreviation avs := (map to_F (kmask k)).
 
   Theorem SfullB : forall y, List.length y = n1 ->
     Sfull (map sF termsB) n1 (tablesB n1 pplain a b wr we1 we2 k ru rv rA) (mF (repeat None 7)) y
@@ -192,7 +192,7 @@ Section C.
 
   Hypothesis Htz : List.length tz = (n1 + ell)%nat.
 
-  Local Notation avs := (map to_F (kmask k)).
+  Local Abbreviation avs := (map to_F (kmask k)).
 
   Theorem SfullC : forall x, List.length x = (n1 + ell)%nat ->
     Sfull (map sF (termsC kC)) (n1 + ell) (tablesC wr we1 we2 tz) (mF (tmaskC k)) x

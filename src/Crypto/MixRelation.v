@@ -31,38 +31,31 @@ Section MixRelation.
     {Fdec : forall x y : F, {x = y} + {x <> y}}
     {Hf : @field F (@eq F) zero one opp add sub mul inv div}.
 
-  Local Notation nF := (@nF F zero one add).
-  Local Notation cube := (@cube F zero one).
-  Local Notation pt := (@pt F zero one).
-  Local Notation ctx := (@ctx F).
-  Local Notation tern := (@tern F zero one opp).
-  Local Notation ternary := (@ternary F zero one opp).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation pt := (@pt F zero one).
+  Local Abbreviation ctx := (@ctx F).
+  Local Abbreviation tern := (@tern F zero one opp).
+  Local Abbreviation ternary := (@ternary F zero one opp).
 
   Variables (a b : list F) (pp : F).
   Variables n1 ell : nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
 
   Variables cin cout : nat -> ctx.
   Variables W1 W2 W3 sg : list F -> F.
 
-  Local Notation wr := (@wr F zero one n1 ell W1).
-  Local Notation we1 := (@we1 F zero one n1 ell W2).
-  Local Notation we2 := (@we2 F zero one n1 ell W3).
+  Local Abbreviation wr := (@wr F zero one n1 ell W1).
+  Local Abbreviation we1 := (@we1 F zero one n1 ell W2).
+  Local Abbreviation we2 := (@we2 F zero one n1 ell W3).
 
   (* the statement and the tables, as lists *)
   Definition cinL : list ctx := map cin (seq 0 tau).
   Definition coutL : list ctx := map cout (seq 0 tau).
   Definition wsL : list (@rand F) := map (fun i => (wr i, we1 i, we2 i)) (seq 0 tau).
 
-  Lemma nth_map_seq0 : forall {A : Type} (f : nat -> A) (n i : nat) (d : A), (i < n)%nat ->
-    nth i (map f (seq 0 n)) d = f i.
-  Proof.
-    intros A f n i d hi.
-    rewrite (nth_indep _ d (f 0%nat)) by (rewrite length_map, length_seq; exact hi).
-    rewrite (map_nth f (seq 0 n) 0%nat i), seq_nth by exact hi. reflexivity.
-  Qed.
 
   (* every point of the cube is pt l i for an index i *)
   Lemma cube_pt : forall l bq, In bq (cube l) -> exists i, (i < 2 ^ l)%nat /\ bq = pt l i.
@@ -124,12 +117,12 @@ Section MixRelation.
             destruct hx as (y & <- & _);
             apply (ht (pt n1 y ++ pt ell i)); apply cube_app; apply pt_cube.
         * intros j hj. pose proof (perm_lt sigma j hp hj) as hlt.
-          unfold coutL, cinL, wsL. rewrite !nth_map_seq0 by assumption.
+          unfold coutL, cinL, wsL. rewrite !nth_map_seq by assumption.
           exact (proj1 (hs j hj)).
       - intros j hj. exact (proj2 (hs j hj)).
     + intros (sigma & (_ & _ & _ & hp & ht & hc) & hsg). split.
       - exists sigma. split; [exact hp |]. intros j hj. pose proof (perm_lt sigma j hp hj) as hlt.
-        specialize (hc j hj). unfold coutL, cinL, wsL in hc. rewrite !nth_map_seq0 in hc by assumption.
+        specialize (hc j hj). unfold coutL, cinL, wsL in hc. rewrite !nth_map_seq in hc by assumption.
         split; [exact hc | exact (hsg j hj)].
       - intros bq hb. destruct (cube_split bq hb) as (y & i & hy & hi & ->).
         assert (hin : In (wr i, we1 i, we2 i) wsL).

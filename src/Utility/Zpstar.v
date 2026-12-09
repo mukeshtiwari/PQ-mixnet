@@ -21,7 +21,6 @@ Module Zpgroup.
     Record Zpstar := 
       mk_zpstar {v : Z; Hv : 0 < v < p}.
 
-
     Lemma dec_lt_general : 
       forall x y (Hx Hy: (x < y)),  Hx = Hy.
     Proof.
@@ -30,28 +29,12 @@ Module Zpgroup.
       try (right; intro Hpp; inversion Hpp).
     Qed.
 
-
     Lemma uniqueness_zpstar_proof : 
       forall x (Hx Hy : (0 < x < p)), Hx = Hy.
     Proof.
       intros ? [Hxl Hxr] [Hyl Hyr];
       f_equal; apply dec_lt_general.
     Qed.
-
-
-    (* Defined, not Qed: this is computational content (used by the
-       verifier to compare group elements), and opaque constants cannot
-       be compiled by CertiRocq. *)
-    Lemma dec_zpstar : forall x y : Zpstar, {x = y} + {x <> y}.
-    Proof.
-      intros [x Hx] [y Hy].
-      destruct (Z.eq_dec x y) as [Hl | Hr].
-      left. subst. f_equal.
-      apply uniqueness_zpstar_proof.
-      right. intro H; inversion H;
-      contradiction.
-    Defined.
-
 
     Lemma construct_zpstar : 
       forall x y 
@@ -63,8 +46,6 @@ Module Zpgroup.
       intros; subst; f_equal.
       apply uniqueness_zpstar_proof.
     Qed. 
-
-
 
     (* Neutral Element *)
     Definition one : Zpstar.
@@ -86,24 +67,6 @@ Module Zpgroup.
     Defined.
   
    
-    Lemma fermat_theorem : 
-      forall au, 
-      0 < au < p ->
-      Z.of_N (Npow_mod (Z.to_N au) (Z.to_N (p - 1)) (Z.to_N p)) = 1.
-    Proof.
-      intros ? Hau.
-      rewrite zmod_nmod, 
-      !Z2N.id.
-      rewrite fermat_little_ZZ;
-      try nia; try assumption.
-      all:try nia.
-      rewrite !Z2N.id.
-      exact Hp.
-      nia.
-    Qed.
-
-
-
     Lemma mod_bound : forall au, 
       0 < au < p ->
       0 < Z.of_N (Npow_mod (Z.to_N au) (Z.to_N (p - 2)) (Z.to_N p)) < p.
@@ -120,7 +83,6 @@ Module Zpgroup.
     Qed.
     
      
-
 
     (* u ^ (p - 2) is inverse of u *)
     Definition inv_zpstar (u : Zpstar) : Zpstar.
@@ -256,7 +218,6 @@ Module Zpgroup.
       nia. 
     Qed.
 
-
     (* Zpstar is a commutative Group *)
     Global Instance zpstar_comm : @commutative_group 
       Zpstar (@eq Zpstar) mul_zpstar one inv_zpstar.
@@ -276,11 +237,8 @@ Module Zpgroup.
       + intros x y. apply zpstar_mul_commutative.
     Qed. 
 
-
   End ZpstarGroup.
 End Zpgroup.
-
-
 
 Module Zpfield.
 
@@ -290,7 +248,6 @@ Module Zpfield.
     Context 
       {p : Z}
       {Hp : prime p}.
-
 
       
     Record Zp := 
@@ -303,14 +260,11 @@ Module Zpfield.
       abstract nia.
     Defined.
 
-
-
     Definition one : Zp. 
       refine(mk_zp 1 (Z.mod_1_l _ _ )).
       pose proof prime_ge_2 _ Hp as Ht.
       abstract nia.
     Defined.
-
 
     Definition zp_add (x y : Zp) : Zp.
       refine (match x, y with
@@ -329,7 +283,6 @@ Module Zpfield.
       exact eq_refl.
     Defined.
 
-
     Definition zp_opp (x : Zp) : Zp :=
       zp_sub zero x.
 
@@ -343,8 +296,6 @@ Module Zpfield.
       exact eq_refl.
     Defined.
 
-
-
     Definition zp_inv (x : Zp) : Zp.
       refine (match x with
         | mk_zp ax Hu => mk_zp 
@@ -355,7 +306,6 @@ Module Zpfield.
       rewrite Zmod_mod.
       exact eq_refl.
     Defined.
-
 
     Definition zp_div (x y : Zp) : Zp :=
       zp_mul x (zp_inv y).
@@ -372,7 +322,6 @@ Module Zpfield.
       apply UIP_dec, 
       Z.eq_dec.
     Qed.
-
 
       
     Lemma construct_zp : 
@@ -395,23 +344,6 @@ Module Zpfield.
       right. intro H; inversion H; contradiction.
     Defined.
 
-    (* proof that opp x = sub 0 x (mod p) *)
-    Lemma zp_opp_sub : 
-      forall x, zp_opp x = zp_sub zero x.
-    Proof. 
-      intros [x Hx]; unfold zero, zp_opp, zp_sub; simpl.
-      refine(construct_zp _ _ _ _ _); reflexivity.
-    Qed.
-
-
-    Lemma zp_mul_inv_div : 
-    forall x y, zp_mul x (zp_inv y) = zp_div x y.
-    Proof.
-      intros [x Hx] [y Hy]; simpl.
-      refine(construct_zp _ _ _ _ _).
-      reflexivity.
-    Qed.
-
     Lemma zp_add_assoc: 
       forall x y z : Zp, 
       zp_add x (zp_add y z) = zp_add (zp_add x y) z.
@@ -433,7 +365,6 @@ Module Zpfield.
       refine (construct_zp  _ _ _ _ _).
       exact Hx.
     Qed.
-
 
     Lemma zp_add_zero_right_identity : 
       forall x, zp_add x zero = x.
@@ -521,7 +452,6 @@ Module Zpfield.
       refine (construct_zp  _ _ _ _ _).
       rewrite Z.mul_1_r; exact Hx.
     Qed.
-
 
     Global Instance zp_mul_proper: Proper (eq ==> eq ==> eq) zp_mul.
     Proof.
@@ -639,7 +569,6 @@ Module Zpfield.
     Qed.
    
 
-
     Lemma zero_neq_one : zero <> one.
     Proof.
       intro Hx. 
@@ -657,10 +586,7 @@ Module Zpfield.
       intros x y Hxy; subst; reflexivity.
     Qed.
 
-
-
       
-
 
     (* Now, I need to establish that it's a Field *)
 
@@ -701,7 +627,6 @@ Module Zpfield.
 
 End Zpfield.
 
-
 Module Schnorr.
 
   
@@ -724,7 +649,6 @@ Module Schnorr.
     Record Schnorr_group := 
       mk_schnorr 
       {v : Z; Ha : 0 < v < p; Hb : (Zpow_mod v q p = 1)}.
-
 
     
 
@@ -775,23 +699,6 @@ Module Schnorr.
       apply uniqueness_of_schnorr_proof_second.
     Qed. 
 
-    (* Defined, not Qed: computational content, see dec_zpstar above. *)
-    Lemma dec_zpstar :
-      forall x y : Schnorr_group,
-      {x = y} + {x <> y}.
-    Proof.
-      intros [x Hxa Hxb] [y Hya Hyb].
-      destruct (Z.eq_dec x y) as [Hl | Hr].
-      + left; subst.
-        apply construct_schnorr_group;
-        reflexivity.
-      + right; subst.
-        intros Hf.
-        inversion Hf as (Hft).
-        congruence.
-    Defined.
-
-
     Lemma one_mod_p : 0 < 1 < p.
     Proof.
       pose proof @Hp_2_p p Hp as Ha.
@@ -810,8 +717,6 @@ Module Schnorr.
       + abstract nia.
       + abstract nia. 
     Qed. 
-
-
 
     (* Neutral Element *)
     Definition one : Schnorr_group.
@@ -864,7 +769,6 @@ Module Schnorr.
       nia.
     Qed.
 
-
     Lemma inv_schnorr_group_subproof_second_aux : 
       forall au, 
       0 < au < p ->
@@ -895,7 +799,6 @@ Module Schnorr.
       abstract nia.
     Qed.
 
-
     Lemma inv_schnorr_group_subproof_second : 
       forall (au : Z), 0 < au < p -> Zpow_mod au q p = 1 ->
       Zpow_mod 
@@ -910,7 +813,6 @@ Module Schnorr.
       try assumption.
       all:nia.
     Qed.
-
 
     
 
@@ -1030,7 +932,6 @@ Module Schnorr.
       apply schnorr_left_inv.
     Qed.
 
-
     (* Schnorr is a commutative Group *)
     Global Instance schnorr_comm : @commutative_group 
       Schnorr_group (@eq Schnorr_group) 
@@ -1051,15 +952,12 @@ Module Schnorr.
       + intros x y. apply schnorr_mul_commutative.
     Qed. 
 
-
   End SchnorrGroup.
 End Schnorr.
-
 
 Module Vspace.
 
   Section VectorSpace.
-
 
     Context 
       {k p q : Z}
@@ -1096,7 +994,6 @@ Module Vspace.
       Unshelve.
       exact Hq.
     Qed.
-
 
     Lemma pow_subproof_second_aux : 
       forall au yt,
@@ -1150,7 +1047,6 @@ Module Vspace.
       all:nia.
     Qed.
 
-
     Definition pow (g : @Schnorr.Schnorr_group p q) 
       (y : @Zpfield.Zp q) : @Schnorr.Schnorr_group p q.
       refine 
@@ -1163,7 +1059,6 @@ Module Vspace.
         end.
     Defined.
   
-
 
     Lemma is_field_one_proof : 
       forall (u : @Schnorr.Schnorr_group p q), 
@@ -1183,9 +1078,6 @@ Module Vspace.
       nia. 
     Qed.
 
-
-
-
     Lemma is_field_zero_proof : 
       forall (u : @Schnorr.Schnorr_group p q), 
       pow u (@Zpfield.zero q Hq) = @Schnorr.one p q Hp Hq.
@@ -1197,8 +1089,6 @@ Module Vspace.
     Qed.
 
    
-
-
 
     (* g ^ (x₁ * x₂) = (g^x₁)^x₂ *)
     Lemma is_smul_associative_fmul_proof : 
@@ -1266,9 +1156,6 @@ Module Vspace.
       all: try (exact Hp); try (exact Hq).
     Qed.
 
-
-
-
     (* g ^ (u + v) = g^u . g^v *)
     Lemma is_smul_distributive_fadd_proof : 
       forall 
@@ -1330,9 +1217,6 @@ Module Vspace.
       all: try (exact Hp); try (exact Hq).
     Qed.
 
-
-
-
     (* pow (u * v ) r = pow u r *G pow v r *)
     Lemma is_smul_distributive_vadd_proof : 
       forall 
@@ -1360,7 +1244,6 @@ Module Vspace.
       exact Hq.
     Qed.
     
-
 
     (* Proof that it's Vector Space *)
 

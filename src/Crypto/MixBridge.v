@@ -37,24 +37,24 @@ Section MixBridge.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation dot := (@dot F zero add mul).
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation nF := (@nF F zero one add).
-  Local Notation cube := (@cube F zero one).
-  Local Notation pt := (@pt F zero one).
-  Local Notation idr := (@idr F zero one add mul).
-  Local Notation proj := (@proj F zero add mul).
-  Local Notation cadd := (@cadd F add).
-  Local Notation enc0 := (@enc0 F zero add mul opp).
-  Local Notation wdot := (@wdot F zero add mul opp).
-  Local Notation rho_r := (@rho_r F add mul opp).
-  Local Notation rho_e1 := (@rho_e1 F mul).
-  Local Notation rho_e2 := (@rho_e2 F mul).
-  Local Notation form := (@form F one opp).
-  Local Notation point := (@point F).
-  Local Notation htab := (@htab F zero one add mul sub).
-  Local Notation hhtab := (@hhtab F add mul sub).
-  Local Notation ctx := (@ctx F).
+  Local Abbreviation dot := (@dot F zero add mul).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation pt := (@pt F zero one).
+  Local Abbreviation idr := (@idr F zero one add mul).
+  Local Abbreviation proj := (@proj F zero add mul).
+  Local Abbreviation cadd := (@cadd F add).
+  Local Abbreviation enc0 := (@enc0 F zero add mul opp).
+  Local Abbreviation wdot := (@wdot F zero add mul opp).
+  Local Abbreviation rho_r := (@rho_r F add mul opp).
+  Local Abbreviation rho_e1 := (@rho_e1 F mul).
+  Local Abbreviation rho_e2 := (@rho_e2 F mul).
+  Local Abbreviation form := (@form F one opp).
+  Local Abbreviation point := (@point F).
+  Local Abbreviation htab := (@htab F zero one add mul sub).
+  Local Abbreviation hhtab := (@hhtab F add mul sub).
+  Local Abbreviation ctx := (@ctx F).
 
   Lemma dot_seq : forall (f : nat -> F) (n s : nat) (l : list F),
     dot l (map f (seq s n)) = fsum (map (fun y => nth (y - s) l zero * f y) (seq s n)).
@@ -93,8 +93,8 @@ Section MixBridge.
 
   Variables (a b : list F) (pp : F).        (* public key and plaintext modulus *)
   Variables n1 ell : nat.
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
   Variables cin cout : nat -> ctx.
   Variables W1 W2 W3 sg : list F -> F.
 

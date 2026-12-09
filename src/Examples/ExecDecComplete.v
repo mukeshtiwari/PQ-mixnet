@@ -27,7 +27,7 @@ Section DParse.
   Variables n1 ell lo1 kd base : nat.
   Variables (kB nB nqB kS nS nqS : nat).
 
-  Local Notation SO := (SOX n1 ell lo1 kd).
+  Local Abbreviation SO := (SOX n1 ell lo1 kd).
 
   Definition wf_dparts (P : dparts) : Prop :=
     List.length (proot_big P) = 32%nat /\ List.length (proot_small P) = 32%nat
@@ -86,14 +86,14 @@ Section DTranscript.
   Variables (s e : list Z) (E : list (list Z)).
   Variable k : dcoins.
 
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation SO := (SOX n1 ell lo1 kd).
-  Local Notation rw := (rwX n1 ell lo1).
-  Local Notation bBx := (btBD lo1 kd base nB omB off E k).
-  Local Notation bSx := (btSD lo2 nS omS s e k).
-  Local Notation GDx := (GD n1 ell kd base k).
-  Local Notation gGx := (gGD n1 ell kd base k).
-  Local Notation gTx := (gTD n1 ell kd base k).
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation SO := (SOX n1 ell lo1 kd).
+  Local Abbreviation rw := (rwX n1 ell lo1).
+  Local Abbreviation bBx := (btBD lo1 kd base nB omB off E k).
+  Local Abbreviation bSx := (btSD lo2 nS omS s e k).
+  Local Abbreviation GDx := (GD n1 ell kd base k).
+  Local Abbreviation gGx := (gGD n1 ell kd base k).
+  Local Abbreviation gTx := (gTD n1 ell kd base k).
 
   Definition f0T (T : dtrace) : dfront :=
     front0 (dt_th T) (dt_th1 T) (dt_th2 T) (dt_tz T) (dt_kG T ++ dt_rhoG T) (dt_rz T) (dt_tt T) (dt_kT T ++ dt_rhoT T)
@@ -227,18 +227,70 @@ Section DTranscript.
     reflexivity.
   Qed.
 
+  (* the same, for any challenger gF, gI, without the front end (the verifier's replay uses get_F) *)
+  Variable gF : chal -> bytes -> nat -> option (list xf * chal).
+  Variable gI : chal -> bytes -> nat -> Z -> option (list Z * chal).
+
+  Definition ddrawnG (T : dtrace) : Prop :=
+    let dF (nm : string) (n : nat) (x : list xf) := exists c c', gF c (sb nm) n = Some (x, c') in
+    let dI (nm : string) (n : nat) (bd : Z) (x : list Z) := exists c c', gI c (sb nm) n bd = Some (x, c') in
+    dF "theta"%string ell (dt_th T) /\ dF "theta1"%string n1 (dt_th1 T) /\ dF "theta2"%string n1 (dt_th2 T)
+    /\ dF "tz"%string m (dt_tz T) /\ dF "kG"%string kd (dt_kG T) /\ dF "rhoG"%string 1%nat (dt_rhoG T)
+    /\ dF "tt"%string n1 (dt_tt T) /\ dF "kT"%string 2%nat (dt_kT T) /\ dF "rhoT"%string 1%nat (dt_rhoT T)
+    /\ dF "pcs.kappa"%string (kd + 6)%nat (dt_kp T) /\ dF "pcs.c"%string 1%nat (dt_cl T)
+    /\ dF "pcs.gamma.big"%string (kd * rw + 6)%nat (dt_gB T) /\ dF "pcs.gamma.small"%string 11%nat (dt_gS T)
+    /\ dI "pcs.J.big"%string nqB (Z.of_nat nB) (dt_JB T) /\ dI "pcs.J.small"%string nqS (Z.of_nat nS) (dt_JS T).
+
+  Definition dptransG (P : dparts) (T : dtrace) : Prop :=
+    P = dparts_of T /\ ddrawnG T
+    /\ xnz (nth 0 (dt_rhoG T) xzero) = true /\ xnz (nth 0 (dt_rhoT T) xzero) = true
+    /\ (exists c0 c1, sc_loop (fun c nm => gF c nm 1) "G" (tmaskG kd k) (termsG kd base (dt_kG T)) (fst gGx) (snd gGx)
+                        (nth 0 (dt_rhoG T) xzero) (dGX n1 ell base) 0 (tablesG kd base off E (dt_tz T)) [] c0
+                      = Some (dt_mG T, dt_rz T, dt_finG T, c1))
+    /\ (exists c0 c1, sc_loop (fun c nm => gF c nm 1) "T" (tmaskT kd k) (termsT (dt_kT T)) (fst gTx) (snd gTx)
+                        (nth 0 (dt_rhoT T) xzero) (dTX n1) 0 (tablesT s e (dt_tt T)) [] c0
+                      = Some (dt_mT T, dt_rt T, dt_finT T, c1)).
+
+  Theorem dprove_transcriptG : forall P,
+    xdec_prove_partsG n1 ell lo1 lo2 kd base nB nqB nS nqS omB omS tag pplain off a b us ts s e E k gF gI = Some P ->
+    exists T, dptransG P T.
+  Proof.
+    intros P H. unfold xdec_prove_partsG in H. cbv zeta in H.
+    stepF H gF th c1 e1. stepF H gF th1 c2 e2. stepF H gF th2 c3 e3. stepF H gF tz c4 e4.
+    stepF H gF kG c5 e5. stepF H gF rhoG c6 e6.
+    stepIf H enG.
+    stepS H mG rz finG cG eG.
+    stepF H gF ttv c7 e7. stepF H gF kT c8 e8. stepF H gF rhoT c9 e9.
+    stepIf H enT.
+    stepS H mT rt finT cT eT.
+    stepF H gF kp c10 e10. stepF H gF cl c11 e11. stepF H gF gBv c12 e12. stepF H gF gSv c13 e13.
+    stepI H gI JB c14 e14. stepI H gI JS c15 e15.
+    apply (f_equal (fun o => match o with Some x => x | None => P end)) in H. cbv beta iota in H.
+    exists (mk_dtrace th th1 th2 tz kG rhoG mG rz finG ttv kT rhoT mT rt finT kp cl gBv gSv JB JS).
+    unfold xsc_proveG in eG, eT.
+    destruct (sc_loop_chals _ _ _ _ _ _ _ _ 0 _ [] _ _ _ _ _ eq_refl eG) as (hG & _).
+    destruct (sc_loop_chals _ _ _ _ _ _ _ _ 0 _ [] _ _ _ _ _ eq_refl eT) as (hT & _).
+    subst P.
+    split; [reflexivity |].
+    split; [unfold ddrawnG; cbv zeta; repeat split; do 2 eexists; eassumption |].
+    split; [exact enG |]. split; [exact enT |].
+    split; [exists c6, cG; exact eG | exists c9, cT; exact eT].
+  Qed.
+
+
 End DTranscript.
+
 
 (* ---------------------------------------------------------------------- *)
 (* step D, part 1: the expanded range terms *)
 
 Add Field fieldF2dc : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation pevalF := (@PolyRoots.eval Fq2 fzero fadd fmul).
-Local Notation pwF := (@Negacyclic.pw Fq2 fone fmul).
-Local Notation fsumF := (@LogDer.fsum Fq2 fzero fadd).
-Local Notation gmask2 := (@gmask Fq2 fzero fadd fmul).
-Local Notation Zp2 := (@Zp Fq2 fone fmul fsub).
+Local Abbreviation pevalF := (@PolyRoots.eval Fq2 fzero fadd fmul).
+Local Abbreviation pwF := (@Negacyclic.pw Fq2 fone fmul).
+Local Abbreviation fsumF := (@LogDer.fsum Fq2 fzero fadd).
+Local Abbreviation gmask2 := (@gmask Fq2 fzero fadd fmul).
+Local Abbreviation Zp2 := (@Zp Fq2 fone fmul fsub).
 
 Lemma xrcoefs_length : forall k, List.length (xrcoefs k) = S k.
 Proof.
@@ -294,11 +346,6 @@ Qed.
 (* ---------------------------------------------------------------------- *)
 (* step D, part 2: the two sumchecks of the prover pass the verifier's round checks *)
 
-Lemma nth_map_seq0 : forall {A : Type} (f : nat -> A) n i d, (i < n)%nat -> nth i (map f (seq 0 n)) d = f i.
-Proof.
-  intros A f n i d hi. rewrite (nth_indep _ d (f 0%nat)) by (rewrite length_map, length_seq; exact hi).
-  rewrite map_nth, seq_nth by exact hi. reflexivity.
-Qed.
 
 Lemma nth_map_dflt : forall {A B : Type} (f : A -> B) l n0 d0 db, f d0 = db -> nth n0 (map f l) db = f (nth n0 l d0).
 Proof. intros A B f l n0 d0 db <-. apply map_nth. Qed.
@@ -310,11 +357,11 @@ Proof. intros. unfold dTX. rewrite length_map, length_seq. reflexivity. Qed.
 Lemma dGX_nth : forall n1 ell base i, (i < n1 + ell)%nat ->
   nth i (dGX n1 ell base) 0%nat = if Nat.eqb (S i) (n1 + ell) then (2 * base + 1)%nat else (base + 1)%nat.
 Proof.
-  intros n1 ell base i hi. unfold dGX. rewrite nth_map_seq0 by exact hi. reflexivity.
+  intros n1 ell base i hi. unfold dGX. rewrite nth_map_seq by exact hi. reflexivity.
 Qed.
 Lemma dTX_nth : forall n1 i, (i < n1)%nat -> nth i (dTX n1) 0%nat = if Nat.eqb (S i) n1 then 7%nat else 4%nat.
 Proof.
-  intros n1 i hi. unfold dTX. rewrite nth_map_seq0 by exact hi. reflexivity.
+  intros n1 i hi. unfold dTX. rewrite nth_map_seq by exact hi. reflexivity.
 Qed.
 
 Lemma digit_range : forall base off d x, (1 <= base)%nat -> (0 <= digit base off d x < Z.of_nat base)%Z.
@@ -373,14 +420,15 @@ Section DSum.
   Variables (a b : list Z) (us ts : list (list Z)).
   Variables (s e : list Z) (E : list (list Z)).
   Variable k : dcoins.
+  Variable gF : chal -> bytes -> nat -> option (list xf * chal).
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation gGx := (gGD n1 ell kd base k).
-  Local Notation gTx := (gTD n1 ell kd base k).
-  Local Notation dG := (dGX n1 ell base).
-  Local Notation dT := (dTX n1).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation gGx := (gGD n1 ell kd base k).
+  Local Abbreviation gTx := (gTD n1 ell kd base k).
+  Local Abbreviation dG := (dGX n1 ell base).
+  Local Abbreviation dT := (dTX n1).
 
   Hypothesis Hn1 : (1 <= n1)%nat.
   Hypothesis Hbase : (1 <= base)%nat.
@@ -427,7 +475,7 @@ Section DSum.
     intros d hd. apply in_seq in hd.
     unfold colF, tF, tablesG.
     rewrite (nth_map_dflt (fun t : list Fq2 => nth i t fzero) _ (S d) [] fzero ltac:(destruct i; reflexivity)).
-    rewrite (nth_map_dflt (map to_F) _ (S d) [] [] eq_refl). cbn [nth]. rewrite nth_map_seq0 by lia.
+    rewrite (nth_map_dflt (map to_F) _ (S d) [] [] eq_refl). cbn [nth]. rewrite nth_map_seq by lia.
     rewrite (nth_map_dflt to_F _ i xzero fzero to_F_zero), (nth_map_dflt bx _ i 0%Z xzero eq_refl).
     destruct (Tdig_digit base off E d i Hbase) as (v & hv & ev). rewrite ev.
     rewrite peval_rcoefs, xrangep_root by exact hv. field.
@@ -470,7 +518,7 @@ Section DSum.
   (* sumcheck G: the round checks pass, and the final values are the masked evaluations *)
   Theorem dscG : forall tz kG rhoG mG rz finG c0 c1,
     List.length tz = m -> List.length kG = kd -> List.length rhoG = 1%nat ->
-    sc_loop (fun c nm => get_F c nm 1) "G" (tmaskG kd k) (termsG kd base kG) (fst gGx) (snd gGx)
+    sc_loop (fun c nm => gF c nm 1) "G" (tmaskG kd k) (termsG kd base kG) (fst gGx) (snd gGx)
             (nth 0 rhoG xzero) dG 0 (tablesG kd base off E tz) [] c0 = Some (mG, rz, finG, c1) ->
     exists clG,
       xsc_verify mG rz (xmul (xkk (kG ++ rhoG) kd) (nth 0 (GD n1 ell kd base k) xzero)) = Some clG
@@ -492,7 +540,7 @@ Section DSum.
       unfold GD. cbn [nth]. rewrite to_F_mul, to_F_mtotal.
       + rewrite hcsl. cbn [map]. field.
       + intro ec. rewrite ec in hcsl. cbn in hcsl. lia. }
-    destruct (sc_loop_complete (fun c nm => get_F c nm 1) "G"%string (tmaskG kd k) (termsG kd base kG) (fst gGx) (snd gGx)
+    destruct (sc_loop_complete (fun c nm => gF c nm 1) "G"%string (tmaskG kd k) (termsG kd base kG) (fst gGx) (snd gGx)
                 (nth 0 rhoG xzero) dG 0 (tablesG kd base off E tz) [] c0 mG rz finG c1
                 (xmul (xkk (kG ++ rhoG) kd) (nth 0 (GD n1 ell kd base k) xzero))) as ((clG & hv1 & hv2) & _ & _ & hpt & hmsg & hfin).
     - intro ec. pose proof (f_equal (@List.length nat) ec) as e'. rewrite dGX_len in e'. cbn in e'. lia.
@@ -532,7 +580,7 @@ Section DSum.
   Theorem dscT : forall tt kT rhoT mT rt finT c0 c1,
     ternZ s -> ternZ e ->
     List.length tt = n1 -> List.length kT = 2%nat -> List.length rhoT = 1%nat ->
-    sc_loop (fun c nm => get_F c nm 1) "T" (tmaskT kd k) (termsT kT) (fst gTx) (snd gTx)
+    sc_loop (fun c nm => gF c nm 1) "T" (tmaskT kd k) (termsT kT) (fst gTx) (snd gTx)
             (nth 0 rhoT xzero) dT 0 (tablesT s e tt) [] c0 = Some (mT, rt, finT, c1) ->
     exists clT,
       xsc_verify mT rt (xmul (xkk (kT ++ rhoT) 2) (nth 1 (GD n1 ell kd base k) xzero)) = Some clT
@@ -553,7 +601,7 @@ Section DSum.
       unfold GD. cbn [nth]. rewrite to_F_mul, to_F_mtotal.
       + rewrite hcsl. cbn [map]. field.
       + intro ec. rewrite ec in hcsl. cbn in hcsl. lia. }
-    destruct (sc_loop_complete (fun c nm => get_F c nm 1) "T"%string (tmaskT kd k) (termsT kT) (fst gTx) (snd gTx)
+    destruct (sc_loop_complete (fun c nm => gF c nm 1) "T"%string (tmaskT kd k) (termsT kT) (fst gTx) (snd gTx)
                 (nth 0 rhoT xzero) dT 0 (tablesT s e tt) [] c0 mT rt finT c1
                 (xmul (xkk (kT ++ rhoT) 2) (nth 1 (GD n1 ell kd base k) xzero))) as ((clT & hv1 & hv2) & _ & _ & hpt & hmsg & hfin).
     - intro ec. pose proof (f_equal (@List.length nat) ec) as e'. rewrite dTX_len in e'. cbn in e'. lia.
@@ -586,9 +634,9 @@ Section DSum.
     List.length kG = kd -> List.length rhoG = 1%nat -> List.length tt = n1 -> List.length kT = 2%nat ->
     List.length rhoT = 1%nat ->
     xnz (nth 0 rhoG xzero) = true -> xnz (nth 0 rhoT xzero) = true ->
-    sc_loop (fun c nm => get_F c nm 1) "G" (tmaskG kd k) (termsG kd base kG) (fst gGx) (snd gGx)
+    sc_loop (fun c nm => gF c nm 1) "G" (tmaskG kd k) (termsG kd base kG) (fst gGx) (snd gGx)
             (nth 0 rhoG xzero) dG 0 (tablesG kd base off E tz) [] c0 = Some (mG, rz, finG, c1) ->
-    sc_loop (fun c nm => get_F c nm 1) "T" (tmaskT kd k) (termsT kT) (fst gTx) (snd gTx)
+    sc_loop (fun c nm => gF c nm 1) "T" (tmaskT kd k) (termsT kT) (fst gTx) (snd gTx)
             (nth 0 rhoT xzero) dT 0 (tablesT s e tt) [] c2 = Some (mT, rt, finT, c3) ->
     exists g1 g2,
       xdec_derive n1 ell kd base (map bx b) (bx pplain) (bx off) (map (map bx) ts) th th1 th2 tz (kG ++ rhoG) rz tt
@@ -716,15 +764,15 @@ Section DOpen.
   Variables (s e : list Z) (E : list (list Z)).
   Variable k : dcoins.
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
-  Local Notation C1 := (2 ^ lo1)%nat.
-  Local Notation C2 := (2 ^ lo2)%nat.
-  Local Notation SO := (SOX n1 ell lo1 kd).
-  Local Notation rw := (rwX n1 ell lo1).
-  Local Notation bBx := (btBD lo1 kd base nB omB off E k).
-  Local Notation bSx := (btSD lo2 nS omS s e k).
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
+  Local Abbreviation C1 := (2 ^ lo1)%nat.
+  Local Abbreviation C2 := (2 ^ lo2)%nat.
+  Local Abbreviation SO := (SOX n1 ell lo1 kd).
+  Local Abbreviation rw := (rwX n1 ell lo1).
+  Local Abbreviation bBx := (btBD lo1 kd base nB omB off E k).
+  Local Abbreviation bSx := (btSD lo2 nS omS s e k).
 
   Definition dpok : Prop :=
     kB = (C1 + nqB)%nat /\ kS = (C2 + nqS)%nat
@@ -810,7 +858,7 @@ Section DOpen.
     rewrite flat_map_concat_map.
     rewrite (Nat.add_comm (d * rw) t), (Nat.mul_comm d rw).
     rewrite (ExecDec.nth_concat_uniform _ rw t d []).
-    - rewrite nth_map_seq0 by exact hd. reflexivity.
+    - rewrite nth_map_seq by exact hd. reflexivity.
     - intros l hl. apply in_map_iff in hl. destruct hl as (d' & <- & _). exact (proj1 (dig_split d')).
     - exact ht.
     - rewrite length_map, length_seq. exact hd.
@@ -830,9 +878,9 @@ Section DOpen.
   (* ---------------------------------------------------------------- *)
   (* tables read off the honest rows *)
 
-  Local Notation rdt := (@rdtab Fq2 fzero fone Fq2_dec).
-  Local Notation pt2 := (@pt Fq2 fzero fone).
-  Local Notation nmulF := (@nmul Fq2 fzero fadd fmul fopp).
+  Local Abbreviation rdt := (@rdtab Fq2 fzero fone Fq2_dec).
+  Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+  Local Abbreviation nmulF := (@nmul Fq2 fzero fadd fmul fopp).
 
   Lemma digT_tab : forall d X, (d < kd)%nat -> (X < 2 ^ m)%nat ->
     rdt PFD (d * rw) m lo1 (pt2 m X) = to_F (bx (nth X (Tdig base off E d) 0%Z)).
@@ -877,10 +925,10 @@ Section DOpen.
           = fadd (nth x (nmulF (map to_F (map bx a)) (map to_F (map bx s))) fzero)
                  (fmul (to_F (bx pplain)) (to_F (bx (nth x e 0%Z))))).
 
-  Local Notation ppF := (to_F (bx pplain)).
-  Local Notation offF := (to_F (bx off)).
-  Local Notation usF := (fun i => map to_F (nth i (usX us) [])).
-  Local Notation tsF := (fun i => map to_F (nth i (tsX ts) [])).
+  Local Abbreviation ppF := (to_F (bx pplain)).
+  Local Abbreviation offF := (to_F (bx off)).
+  Local Abbreviation usF := (fun i => map to_F (nth i (usX us) [])).
+  Local Abbreviation tsF := (fun i => map to_F (nth i (tsX ts) [])).
 
   Lemma cube_pt_ex : forall bq, In bq (@Mle.cube Fq2 fzero fone m) -> exists X, (X < 2 ^ m)%nat /\ bq = pt2 m X.
   Proof.
@@ -926,7 +974,7 @@ Section DOpen.
     apply nth_ext with (d := fzero) (d' := fzero).
     - unfold DecSound.sK. rewrite !length_map, length_seq, hs. reflexivity.
     - intros x hx. unfold DecSound.sK in hx. rewrite length_map, length_seq in hx.
-      unfold DecSound.sK. rewrite nth_map_seq0 by exact hx.
+      unfold DecSound.sK. rewrite nth_map_seq by exact hx.
       unfold stabT, rS. rewrite (@rowT_pt Fq2 fzero fone fadd fmul fsub fdiv fopp finv Fq2_dec Fq2_field PFD n1 SO x hx).
       rewrite <-(Nat.add_0_r SO), (row_val 0 x) by lia. cbn [nth].
       rewrite (nth_map_dflt to_F _ x xzero fzero to_F_zero), (nth_map_dflt bx _ x 0%Z xzero eq_refl). reflexivity.
@@ -938,7 +986,7 @@ Section DOpen.
     apply nth_ext with (d := fzero) (d' := fzero).
     - unfold DecSound.eK. rewrite !length_map, length_seq, he. reflexivity.
     - intros x hx. unfold DecSound.eK in hx. rewrite length_map, length_seq in hx.
-      unfold DecSound.eK. rewrite nth_map_seq0 by exact hx.
+      unfold DecSound.eK. rewrite nth_map_seq by exact hx.
       unfold etabT, rE. rewrite (@rowT_pt Fq2 fzero fone fadd fmul fsub fdiv fopp finv Fq2_dec Fq2_field PFD n1 (SO + 1) x hx).
       rewrite (row_val 1 x) by lia. cbn [nth].
       rewrite (nth_map_dflt to_F _ x xzero fzero to_F_zero), (nth_map_dflt bx _ x 0%Z xzero eq_refl). reflexivity.
@@ -1014,7 +1062,7 @@ Section DOpen.
     rewrite to_F_bx_zm. reflexivity.
   Qed.
 
-  Local Notation gtvalD := (fun ptD rz => @gtval Fq2 fzero fadd fmul PFD kindD (@LtD Fq2 fzero fone fadd fmul fsub n1 ell lo1 ptD rz)).
+  Local Abbreviation gtvalD := (fun ptD rz => @gtval Fq2 fzero fadd fmul PFD kindD (@LtD Fq2 fzero fone fadd fmul fsub n1 ell lo1 ptD rz)).
 
   Theorem dlayout : dvalid -> forall (th th1 th2 tz rz tt rt finG finT : list xf) (g1 g2 : xf),
     List.length th = ell -> List.length th1 = n1 -> List.length th2 = n1 -> List.length rz = m -> List.length rt = n1 ->
@@ -1074,14 +1122,14 @@ Section DOpen.
           assert (lzG : List.length (firstn kd (tl finG)) = kd) by (rewrite length_firstn; destruct finG; cbn in lfG |- *; lia).
           apply nth_ext with (d := fzero) (d' := fzero); [rewrite !length_map, length_seq, lzG; reflexivity |].
           intros d hd. rewrite length_map, length_seq in hd.
-          rewrite nth_map_seq0 by exact hd.
+          rewrite nth_map_seq by exact hd.
           rewrite (nth_map_dflt to_F _ d xzero fzero to_F_zero), nth_firstn.
           destruct (Nat.ltb_spec d kd) as [_ | h]; [| lia].
           destruct finG as [| f0 fs]; [cbn in lfG; lia |]. cbn [tl].
           change (nth d fs xzero) with (nth (S d) (f0 :: fs) xzero).
           rewrite (hfG (S d)) by lia.
           unfold mstar. rewrite mle_dig by (lia || exact hrz).
-          unfold tablesG. cbn [nth]. rewrite nth_map_seq0 by exact hd.
+          unfold tablesG. cbn [nth]. rewrite nth_map_seq by exact hd.
           unfold maskv, tmaskG. cbn [nth].
           assert (hadl : List.length (a_dig kd k) = kd)
             by (unfold a_dig; rewrite length_firstn; destruct Hk as (_ & _ & _ & hm & _); rewrite hm; unfold n_maskD; lia).
@@ -1123,8 +1171,8 @@ Section DOpen.
   (* ---------------------------------------------------------------- *)
   (* the opening: helpers *)
 
-  Local Notation F2 := Fq2.
-  Local Notation pevalF2 := (@PolyRoots.eval Fq2 fzero fadd fmul).
+  Local Abbreviation F2 := Fq2.
+  Local Abbreviation pevalF2 := (@PolyRoots.eval Fq2 fzero fadd fmul).
 
   Lemma combD_msum : forall cb, map to_F (combD bBx bSx cb) = @msum Fq2 fadd fmul PFD (map pairF cb).
   Proof.
@@ -1161,12 +1209,12 @@ Section DOpen.
     unfold PFD. rewrite AMD_eq, (app_nth2 (msgsBD lo1 kd base off E k)) by (rewrite hlB; lia). rewrite hlB. reflexivity.
   Qed.
 
-  Local Notation PT := (fun T => dparts_of n1 ell lo1 lo2 kd base nB nS omB omS pplain off a us s e E k T).
-  Local Notation clsF := (fun f => map (map ExecClaims.tF) (clsX n1 ell lo1 kd base pplain a us f)).
-  Local Notation claimsT := (fun T => @claimsD Fq2 fzero fone fadd fmul fsub fopp ftg n1 ell lo1 SO kd base (map to_F (aDX a)) ppF usF
+  Local Abbreviation PT := (fun T => dparts_of n1 ell lo1 lo2 kd base nB nS omB omS pplain off a us s e E k T).
+  Local Abbreviation clsF := (fun f => map (map ExecClaims.tF) (clsX n1 ell lo1 kd base pplain a us f)).
+  Local Abbreviation claimsT := (fun T => @claimsD Fq2 fzero fone fadd fmul fsub fopp ftg n1 ell lo1 SO kd base (map to_F (aDX a)) ppF usF
                                   (dGX n1 ell base) (dTX n1) (map to_F (dt_th1 T ++ dt_th T)) (map to_F (dt_th2 T))
                                   (map to_F (dt_rz T)) (map to_F (dt_rt T))).
-  Local Notation LtT := (fun T => @LtD Fq2 fzero fone fadd fmul fsub n1 ell lo1 (map to_F (dt_th1 T ++ dt_th T)) (map to_F (dt_rz T))).
+  Local Abbreviation LtT := (fun T => @LtD Fq2 fzero fone fadd fmul fsub n1 ell lo1 (map to_F (dt_th1 T ++ dt_th T)) (map to_F (dt_rz T))).
 
   Lemma clsF_T : forall T, List.length (dt_th T) = ell -> List.length (dt_th1 T) = n1 -> List.length (dt_th2 T) = n1 ->
     List.length (dt_rz T) = m -> List.length (dt_rt T) = n1 ->
@@ -1274,7 +1322,7 @@ Section DOpen.
     - destruct hv as [-> | [-> | ->]]; cbn in h; destruct h as [<- | [<- | []]]; cbn [fst]; lia.
   Qed.
 
-  Local Notation fD := (fun T => dfmk n1 ell lo1 kd (dparts_of n1 ell lo1 lo2 kd base nB nS omB omS pplain off a us s e E k T) T).
+  Local Abbreviation fD := (fun T => dfmk n1 ell lo1 kd (dparts_of n1 ell lo1 lo2 kd base nB nS omB omS pplain off a us s e E k T) T).
 
   Theorem dopen_complete : forall T vals,
     List.length (dt_th T) = ell -> List.length (dt_th1 T) = n1 -> List.length (dt_th2 T) = n1 ->
@@ -1526,8 +1574,8 @@ Section DFinal.
   Variables (s e : list Z) (E : list (list Z)).
   Variable k : dcoins.
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
 
   (* Completeness of the decryption proof: for parameters and coins of the right shapes and a witness
      (s, e, E) of the relation, if the extracted prover returns proof bytes, the extracted verifier
@@ -1559,7 +1607,7 @@ Section DFinal.
     pose proof hk as (_ & _ & _ & hmask & _).
     pose proof hv as (hts' & hte' & _).
     (* the sumcheck layer *)
-    destruct (dderive n1 ell kd base pplain off b ts s e E k hn1 hbase hdmax (conj hE1 hE2) hs he hmask
+    destruct (dderive n1 ell kd base pplain off b ts s e E k get_F hn1 hbase hdmax (conj hE1 hE2) hs he hmask
                 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ c0 c1 c2 c3 hb hts htl hts' hte' dth dth1 dth2 dtz dkG drG dtt dkT drT hnG hnT eG eT)
       as (g1 & g2 & eD & hg1 & hg2 & lrz & lrt & hfG & hfT).
     (* the shape of the output, and the parse *)

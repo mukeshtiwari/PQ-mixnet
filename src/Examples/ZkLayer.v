@@ -29,19 +29,19 @@ Import ListNotations.
 
 Add Field fieldF2z : (@field_theory_for_stdlib_tactic Fq2 eq fzero fone fopp fadd fmul fsub finv fdiv Fq2_field).
 
-Local Notation F := Fq2.
-Local Notation fsum := (@LogDer.fsum Fq2 fzero fadd).
-Local Notation pt2 := (@pt Fq2 fzero fone).
-Local Notation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
-Local Notation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
-Local Notation cube2 := (@cube Fq2 fzero fone).
-Local Notation mstar2 := (@mstar Fq2 fzero fone fadd fmul fsub).
-Local Notation Zp2 := (@Zp Fq2 fone fmul fsub).
-Local Notation tsum2 := (fun g => @tsum Fq2 fzero fone fadd g).
-Local Notation rnd2 := (fun g => @rnd Fq2 fzero fone fadd g).
-Local Notation nF2 := (@nF Fq2 fzero fone fadd).
-Local Notation lagr2 := (@lagr Fq2 fzero fone fadd fmul fsub fopp finv).
-Local Notation tabOf := ExecPublic.tabOf.
+Local Abbreviation F := Fq2.
+Local Abbreviation fsum := (@LogDer.fsum Fq2 fzero fadd).
+Local Abbreviation pt2 := (@pt Fq2 fzero fone).
+Local Abbreviation mle2 := (@mle Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation eqp2 := (@eqp Fq2 fone fadd fmul fsub).
+Local Abbreviation cube2 := (@cube Fq2 fzero fone).
+Local Abbreviation mstar2 := (@mstar Fq2 fzero fone fadd fmul fsub).
+Local Abbreviation Zp2 := (@Zp Fq2 fone fmul fsub).
+Local Abbreviation tsum2 := (fun g => @tsum Fq2 fzero fone fadd g).
+Local Abbreviation rnd2 := (fun g => @rnd Fq2 fzero fone fadd g).
+Local Abbreviation nF2 := (@nF Fq2 fzero fone fadd).
+Local Abbreviation lagr2 := (@lagr Fq2 fzero fone fadd fmul fsub fopp finv).
+Local Abbreviation tabOf := ExecPublic.tabOf.
 
 (* sums over the cube as sums over indices *)
 Lemma tsum_seq : forall (g : list F -> F) k, tsum2 g [] k = fsum (map (fun i => g (pt2 k i)) (seq 0 (2 ^ k))).
@@ -80,9 +80,9 @@ Section Layer.
   Variables wr we1 we2 : list (list Z).
   Variable sigma : list nat.
 
-  Local Notation N := (2 ^ n1)%nat.
-  Local Notation tau := (2 ^ ell)%nat.
-  Local Notation m := (n1 + ell)%nat.
+  Local Abbreviation N := (2 ^ n1)%nat.
+  Local Abbreviation tau := (2 ^ ell)%nat.
+  Local Abbreviation m := (n1 + ell)%nat.
 
   (* the fixed challenges *)
   Variables ru rv : list xf.
@@ -91,12 +91,12 @@ Section Layer.
   Variables rhoA rhoB rhoC : xf.
   Variables rA ry tz kC rz : list xf.
 
-  Local Notation hPx := (hP ell pplain a b cin wr we1 we2 ru rv al be).
-  Local Notation hhPx := (hhP cout sig ru rv al be).
-  Local Notation uPx := (uP ell pplain a b cin wr we1 we2 ru rv al be).
-  Local Notation uhPx := (uhP cout sig ru rv al be).
-  Local Notation validx := (valid n1 ell pplain a b cin cout sig wr we1 we2 sigma).
-  Local Notation wshape := (witness_shape n1 ell cout sig wr we1 we2).
+  Local Abbreviation hPx := (hP ell pplain a b cin wr we1 we2 ru rv al be).
+  Local Abbreviation hhPx := (hhP cout sig ru rv al be).
+  Local Abbreviation uPx := (uP ell pplain a b cin wr we1 we2 ru rv al be).
+  Local Abbreviation uhPx := (uhP cout sig ru rv al be).
+  Local Abbreviation validx := (valid n1 ell pplain a b cin cout sig wr we1 we2 sigma).
+  Local Abbreviation wshape := (witness_shape n1 ell cout sig wr we1 we2).
 
   (* the tables *)
   Definition TU : list F -> F := tabOf (map to_F uPx).
@@ -107,14 +107,14 @@ Section Layer.
   Definition TW (k : nat) : list F -> F := tabOf (map to_F (map bx (nth k (Wk wr we1 we2) []))).
   Definition TRP (k : nat) : list F -> F := tabOf (map to_F (nth k (rpP pplain a b ru rv) [])).
 
-  Local Notation rAF := (map to_F rA).
-  Local Notation rzF := (map to_F rz).
-  Local Notation kk := (fun (l : list xf) i => to_F (nth i l xzero)).
+  Local Abbreviation rAF := (map to_F rA).
+  Local Abbreviation rzF := (map to_F rz).
+  Local Abbreviation kk := (fun (l : list xf) i => to_F (nth i l xzero)).
 
   Definition specsL : list (@evspec F) :=
     [(ell, TU, rAF); (ell, TUh, rAF); (ell, TS, rAF); (ell, TH, rAF); (m, TW 0, rzF); (m, TW 1, rzF); (m, TW 2, rzF)].
 
-  Local Notation av := (fun (avs : list F) i => nth i avs fzero).
+  Local Abbreviation av := (fun (avs : list F) i => nth i avs fzero).
 
   (* the unmasked summands *)
   Definition fA (avs : list F) : list F -> F :=
@@ -180,10 +180,10 @@ Section Layer.
       rewrite nth_comb_rows.
       rewrite (fsum_combine _ _ _ xzero []) by (rewrite xeq_table_length, length_map, hlw, hrA; reflexivity).
       rewrite xeq_table_length, hrA. apply fsum_seq_ext. intros i hi. cbn [fst snd].
-      rewrite (nth_map_seq_any _ tau i xzero hi), to_F_nth. reflexivity.
+      rewrite (nth_map_seq _ tau i xzero hi), to_F_nth. reflexivity.
     - intros i hi. rewrite <-pt_split by exact hy.
       rewrite tabOf_pt by (rewrite Nat.pow_add_r; nia).
-      rewrite nth_row_F, (nth_map_seq_any _ tau i xzero hi).
+      rewrite nth_row_F, (nth_map_seq _ tau i xzero hi).
       rewrite (nth_concat_uniform _ N i y hlq hy) by (rewrite length_map; lia). reflexivity.
   Qed.
 
@@ -243,8 +243,8 @@ Section Layer.
   (* ------------------------------------------------------------------ *)
   (* the round functions as coefficient lists *)
 
-  Local Notation dgA := (MixSummands.degA ell).
-  Local Notation dgC := (MixSummands.degC m).
+  Local Abbreviation dgA := (MixSummands.degA ell).
+  Local Abbreviation dgC := (MixSummands.degC m).
   Definition dgB (i : nat) : nat := 2%nat.
 
   Definition rvals (f : list F -> F) (mm d : nat) (pre : list F) : list F :=
@@ -333,8 +333,8 @@ Section Layer.
   (* ------------------------------------------------------------------ *)
   (* the parameters of the masked round messages *)
 
-  Local Notation okp := (@okparams Fq2 fzero).
-  Local Notation prm := (@params Fq2 fone fadd fmul).
+  Local Abbreviation okp := (@okparams Fq2 fzero).
+  Local Abbreviation prm := (@params Fq2 fone fadd fmul).
 
   Lemma two_nz : fadd fone fone <> fzero.
   Proof. intro e. apply (char8 2); [lia |]. etransitivity; [| exact e]. cbn [LogDer.nF]. field. Qed.
@@ -358,10 +358,10 @@ Section Layer.
     apply gen. lia.
   Qed.
 
-  Local Notation dsA := (map dgA (seq 0 ell)).
-  Local Notation dsB := (map dgB (seq 0 n1)).
-  Local Notation dsC := (map dgC (seq 0 m)).
-  Local Notation ryF := (map to_F ry).
+  Local Abbreviation dsA := (map dgA (seq 0 ell)).
+  Local Abbreviation dsB := (map dgB (seq 0 n1)).
+  Local Abbreviation dsC := (map dgC (seq 0 m)).
+  Local Abbreviation ryF := (map to_F ry).
 
   (* Theorem 5.3 for the sumcheck layer of the shuffle proof *)
   Theorem mix_layer_zk : validx -> wshape -> stmt_ok n1 ell a b cin ->
@@ -403,7 +403,7 @@ Section Layer.
                        (to_F rhoA) (to_F rhoB) (to_F rhoC) rAF ryF rzF.
   (* a notation, not a definition: a kernel conversion that has to unfold a constant standing for
      this list goes into the enumeration of GF(q^2) (lf2) and takes minutes *)
-  Local Notation RLx := (@RL Fq2 lf2 specsL dsA dsB dsC).
+  Local Abbreviation RLx := (@RL Fq2 lf2 specsL dsA dsB dsC).
 
 
   (* the pieces of mix_layer_zk, for the composition with the opening *)

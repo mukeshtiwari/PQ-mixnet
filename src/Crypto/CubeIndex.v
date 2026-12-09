@@ -32,11 +32,11 @@ Section CubeIndex.
   Local Infix "+" := add.
   Local Infix "*" := mul.
   Local Infix "-" := sub.
-  Local Notation fsum := (@fsum F zero add).
-  Local Notation nF := (@nF F zero one add).
-  Local Notation cube := (@cube F zero one).
-  Local Notation mle := (@mle F zero one add mul sub).
-  Local Notation eqp := (@eqp F one add mul sub).
+  Local Abbreviation fsum := (@fsum F zero add).
+  Local Abbreviation nF := (@nF F zero one add).
+  Local Abbreviation cube := (@cube F zero one).
+  Local Abbreviation mle := (@mle F zero one add mul sub).
+  Local Abbreviation eqp := (@eqp F one add mul sub).
 
   Lemma fsum_perm : forall l l' : list F, Permutation l l' -> fsum l = fsum l'.
   Proof.
@@ -60,6 +60,19 @@ Section CubeIndex.
 
   Lemma pt_length : forall l i, length (pt l i) = l.
   Proof. induction l as [| l ih]; intro i; cbn; [reflexivity | rewrite ih; reflexivity]. Qed.
+
+  (* the point of y + 2^a t splits into the points of y and t; shared by the shuffle and decryption files *)
+  Lemma pt_split : forall a b y t, (y < 2 ^ a)%nat -> pt (a + b) (y + 2 ^ a * t) = pt a y ++ pt b t.
+  Proof.
+    induction a as [| a ih]; intros b y t hy.
+    + cbn in hy. replace y with 0%nat by lia. cbn. f_equal. lia.
+    + cbn [Nat.add pt app].
+      replace (y + 2 ^ S a * t)%nat with (y + 2 * (2 ^ a * t))%nat by (rewrite Nat.pow_succ_r'; lia).
+      f_equal.
+      - unfold bit. rewrite Nat.odd_add_mul_2. reflexivity.
+      - rewrite <-ih by (rewrite Nat.div2_div; apply Nat.Div0.div_lt_upper_bound; rewrite Nat.pow_succ_r' in hy; lia).
+        f_equal. rewrite !Nat.div2_div. rewrite (Nat.mul_comm 2 (2 ^ a * t)), Nat.div_add by lia. reflexivity.
+  Qed.
 
   Lemma pt_cube : forall l i, In (pt l i) (cube l).
   Proof.

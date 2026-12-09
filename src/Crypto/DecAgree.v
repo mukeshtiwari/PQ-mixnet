@@ -30,11 +30,11 @@ Section DecAgree.
   Variables stratT zsT stratT' zsT' : @P2 F -> list F * list F -> list F -> list F.
 
   Variable w : @WD F.
-  Local Notation wTh := (@wTh F w).
-  Local Notation wcG := (@wcG F w).
-  Local Notation wrG := (@wrG F w).
-  Local Notation wcT := (@wcT F w).
-  Local Notation wrT := (@wrT F w).
+  Local Abbreviation wTh := (@wTh F w).
+  Local Abbreviation wcG := (@wcG F w).
+  Local Abbreviation wrG := (@wrG F w).
+  Local Abbreviation wcT := (@wcT F w).
+  Local Abbreviation wrT := (@wrT F w).
 
   Hypothesis HGG : GGG wTh = GGG' wTh.
   Hypothesis HGT : GGT (fst w) = GGT' (fst w).

@@ -1,6 +1,6 @@
 # fp-mixnet in Rocq
 
-Formalisation of `paper/main.tex`, following `docs/ROCQ_PLAN.md`. Rocq 9.2, Stdlib, ExtLib and CoqPrime
+Formalisation of `paper/main.tex`, following `docs/ROCQ_PLAN.md`. Rocq 9.2, Stdlib and CoqPrime
 (only `ConcreteField.v` uses CoqPrime: the positive-number certificate checker
 `PocklingtonCertificat`, which needs no axioms; the `Pock` variant on primitive integers does).
 `THEOREMS.md` maps each paper claim to its Rocq name and says what is and is not proven.
@@ -25,7 +25,7 @@ The layout follows SigmaProtocol: generic code, instances, extraction, executabl
 
 | Directory | Content |
 | --- | --- |
-| `src/Algebra/`, `src/Utility/`, `src/Probability/`, `src/Crypto/PolyRoots.v` | copied unchanged from `SigmaProtocol` (commit 0c10dd3, 11 November 2026; that working tree had uncommitted changes outside these files) |
+| `src/Algebra/`, `src/Utility/`, `src/Crypto/PolyRoots.v` | copied from `SigmaProtocol` (commit 0c10dd3, 11 November 2026; that working tree had uncommitted changes outside these files). Changes since: abbreviations are declared with `Abbreviation` instead of `Notation` (Rocq 9.2), and the eight files no theorem uses (`src/Probability/`, `Sha256.v`, `SchnorrOrder.v`, `Insert.v`, the three vector-space files) were moved to `archive/src/` on 7 December 2026; the items of `src/Utility/` that nothing outside it reaches (about 2800 lines, among them the `generate_pairs` proofs) were removed on 8 December 2026 |
 | `src/Crypto/` (theory `Crypto`) | the generic development, over any field: sumcheck, masks, Reed-Solomon opening, the layouts, soundness (Theorems 5.2, 7.1) and zero knowledge (`ZkTranscript`, `ZkJoin`, ...) |
 | `src/Examples/` (theory `Examples`) | instances at GF(q^2): the concrete field (`ConcreteField`, `ConcreteInstance`), the executable verifiers and prover (`Exec*.v`), zero knowledge for the layout of `mix_derive` (`ZkLayer`, `ZkOpenMix`, `ZkMixJoin`) and its refinement to the extracted prover (`ExecZkSC`, `ExecZkTables`, `ExecZkMsgs`, `ExecZkOpen`, `ExecZkMain`, `ExecZkCoins`) |
 | `src/Extraction/` | one directory per extracted OCaml library, each with its `Extraction.v`: `Fpexeclib` (verifiers, field arithmetic, test entry points), `Fpprovelib` (the shuffle prover); `Hshalib` is the OCaml binding of HACL*'s SHA-256 that both use (not verified) |
@@ -42,8 +42,9 @@ A file in `src/Crypto` never imports one in `src/Examples`.
 - Proofs about executable code that draws Fiat-Shamir challenges keep the drawing operations abstract (`sc_chalsG`,
   `xmix_trG`, `xmix_prove_partsG` take them as arguments). With the concrete `get_F`, a case split on a draw can make
   the kernel evaluate SHA-256 on symbolic data when it checks the proof (seen: `Qed` not finishing in 20 minutes).
-- No `Axiom`, no `Admitted`. Results that the paper cites (the line lemma) are hypotheses of a
-  `Section` and appear as premises of the theorems that use them.
+- No `Axiom`, no `Admitted`. Results that the paper cites and that are not proven here (the line lemma
+  beyond 3e < d, the Delta = 2 proximity gap) are hypotheses of a `Section` and appear as premises of
+  the theorems that use them.
 - Inside a section, `*`, `+`, `-` are the field operations. Write nat arithmetic inside `(...)%nat`.
 - Do not call `lia` with a hypothesis in context that has a power with a 78-bit exponent: it does
   not return. Clear it, or give the side conditions by `vm_compute`.
